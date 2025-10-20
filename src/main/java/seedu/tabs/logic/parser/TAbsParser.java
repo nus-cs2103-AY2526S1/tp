@@ -14,7 +14,7 @@ import seedu.tabs.logic.commands.ClearCommand;
 import seedu.tabs.logic.commands.Command;
 import seedu.tabs.logic.commands.DeleteStudentCommand;
 import seedu.tabs.logic.commands.DeleteTutorialCommand;
-import seedu.tabs.logic.commands.EditCommand;
+import seedu.tabs.logic.commands.EditTutorialCommand;
 import seedu.tabs.logic.commands.ExitCommand;
 import seedu.tabs.logic.commands.FindCommand;
 import seedu.tabs.logic.commands.HelpCommand;
@@ -59,8 +59,8 @@ public class TAbsParser {
         case AddTutorialCommand.COMMAND_WORD:
             return new AddTutorialCommandParser().parse(arguments);
 
-        case EditCommand.COMMAND_WORD:
-            return new EditCommandParser().parse(arguments);
+        case EditTutorialCommand.COMMAND_WORD:
+            return new EditTutorialCommandParser().parse(arguments);
 
         case DeleteTutorialCommand.COMMAND_WORD:
             return new DeleteTutorialCommandParser().parse(arguments);
