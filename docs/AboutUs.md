@@ -9,51 +9,51 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Jarell Liaw
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/liawjarell.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/liawjarell)]
 
-* Role: Project Advisor
+* Role: Team Lead, Developer
+* Responsibilities: Deliverables and Deadlines
 
-### Jane Doe
+### Mai Kai Ler
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/kailermai.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/kailermai)]
 
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Documentation
 
-### Jean Doe
+### Jarret Phon
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jarretphon.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/jarretphon)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Testing
+
+### Jerry Toh
+
+<img src="images/jerrytys.png" width="200px">
+
+[[github](http://github.com/Jerrytys)]
+
+
+* Role: Developer
+* Responsibilities: Code Quality
+
+### Li Qingrui
+
+<img src="images/lqr1019.png" width="200px">
+
+[[github](http://github.com/lqr1019)]
+
+
+* Role: Developer
+* Responsibilities: Storage, Integration

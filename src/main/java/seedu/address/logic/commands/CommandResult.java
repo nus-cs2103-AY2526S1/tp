@@ -4,6 +4,7 @@ import static java.util.Objects.requireNonNull;
 
 import java.util.Objects;
 
+import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.ToStringBuilder;
 
 /**
@@ -19,6 +20,15 @@ public class CommandResult {
     /** The application should exit. */
     private final boolean exit;
 
+    /** The student detail should be shown to user*/
+    private final boolean showStudent;
+
+    /** The student whose details are to be shown. */
+    private final Index studentIndex;
+
+    /** Trend information should be shown to the user */
+    private final boolean showTrend;
+
     /**
      * Constructs a {@code CommandResult} with the specified fields.
      */
@@ -26,6 +36,33 @@ public class CommandResult {
         this.feedbackToUser = requireNonNull(feedbackToUser);
         this.showHelp = showHelp;
         this.exit = exit;
+        this.showStudent = false;
+        this.studentIndex = null;
+        this.showTrend = false;
+    }
+
+    /**
+     * Constructs a {@code CommandResult} with the specified fields.
+     */
+    public CommandResult(String feedbackToUser, boolean showStudent, Index studentIndex) {
+        this.feedbackToUser = requireNonNull(feedbackToUser);
+        this.showStudent = showStudent;
+        this.studentIndex = studentIndex;
+        this.showHelp = false;
+        this.exit = false;
+        this.showTrend = false;
+    }
+
+    /**
+     * Constructs a {@code CommandResult} with the specified fields.
+     */
+    public CommandResult(String feedbackToUser, boolean showTrend) {
+        this.feedbackToUser = requireNonNull(feedbackToUser);
+        this.showHelp = false;
+        this.exit = false;
+        this.showStudent = false;
+        this.studentIndex = null;
+        this.showTrend = showTrend;
     }
 
     /**
@@ -46,6 +83,18 @@ public class CommandResult {
 
     public boolean isExit() {
         return exit;
+    }
+
+    public boolean isShowStudent() {
+        return showStudent;
+    }
+
+    public boolean isShowTrend() {
+        return showTrend;
+    }
+
+    public Index getStudentIndex() {
+        return studentIndex;
     }
 
     @Override

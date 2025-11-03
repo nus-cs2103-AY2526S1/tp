@@ -2,20 +2,29 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.core.index.Index;
 import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.ui.panel.HelpPanel;
+import seedu.address.ui.panel.StudentListPanel;
+import seedu.address.ui.panel.TrendPanel;
+import seedu.address.ui.panel.ViewPanel;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -31,9 +40,13 @@ public class MainWindow extends UiPart<Stage> {
     private Logic logic;
 
     // Independent Ui parts residing in this Ui container
-    private PersonListPanel personListPanel;
+    private StudentListPanel studentListPanel;
     private ResultDisplay resultDisplay;
-    private HelpWindow helpWindow;
+
+    // Embedded right-side panels
+    private HelpPanel helpPanel;
+    private TrendPanel trendPanel;
+    private ViewPanel viewPanel;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -42,13 +55,19 @@ public class MainWindow extends UiPart<Stage> {
     private MenuItem helpMenuItem;
 
     @FXML
-    private StackPane personListPanelPlaceholder;
+    private StackPane studentListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
 
     @FXML
     private StackPane statusbarPlaceholder;
+
+    @FXML
+    private SplitPane bottomSplit;
+
+    @FXML
+    private StackPane rightPanelPlaceholder;
 
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
@@ -65,7 +84,9 @@ public class MainWindow extends UiPart<Stage> {
 
         setAccelerators();
 
-        helpWindow = new HelpWindow();
+        helpPanel = new HelpPanel();
+        viewPanel = new ViewPanel();
+        trendPanel = new TrendPanel();
     }
 
     public Stage getPrimaryStage() {
@@ -110,8 +131,8 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        studentListPanel = new StudentListPanel(logic.getFilteredStudentList());
+        studentListPanelPlaceholder.getChildren().add(studentListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -121,6 +142,20 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        //Default right-side content
+        showInRight(new Label("No information currently!"));
+
+        // Enforce 40-60 split after the first layout
+        Platform.runLater(() -> bottomSplit.setDividerPositions(0.4));
+    }
+
+    /**
+     * Displays the given node in the right-side panel.
+     * @param node to be displayed
+     */
+    private void showInRight(Region node) {
+        rightPanelPlaceholder.getChildren().setAll(node);
     }
 
     /**
@@ -136,15 +171,12 @@ public class MainWindow extends UiPart<Stage> {
     }
 
     /**
-     * Opens the help window or focuses on it if it's already opened.
+     * Displays the HelpPanel in the right-side panel.
      */
     @FXML
     public void handleHelp() {
-        if (!helpWindow.isShowing()) {
-            helpWindow.show();
-        } else {
-            helpWindow.focus();
-        }
+        logger.info("Showing help window on right-side panel");
+        showInRight(helpPanel.getRoot());
     }
 
     void show() {
@@ -159,12 +191,31 @@ public class MainWindow extends UiPart<Stage> {
         GuiSettings guiSettings = new GuiSettings(primaryStage.getWidth(), primaryStage.getHeight(),
                 (int) primaryStage.getX(), (int) primaryStage.getY());
         logic.setGuiSettings(guiSettings);
-        helpWindow.hide();
         primaryStage.hide();
     }
+    /**
+     * Opens the view window or focuses on it if it's already opened.
+     */
+    @FXML
+    private void handleViewStudent(Index studentIndex) {
+        logger.info("Showing view window on right-side panel");
+        viewPanel.setStudent(logic, studentIndex);
+        viewPanel.fillInnerPart();
+        showInRight(viewPanel.getRoot());
+    }
 
-    public PersonListPanel getPersonListPanel() {
-        return personListPanel;
+    /**
+     * Opens the trend window or focuses on it if it's already opened
+     */
+    @FXML
+    private void handleTrend() {
+        logger.info("Showing trend window on right-side panel");
+        trendPanel.fillInnerPart(logic.getFilteredStudentList());
+        showInRight(trendPanel.getRoot());
+    }
+
+    public StudentListPanel getStudentListPanel() {
+        return studentListPanel;
     }
 
     /**
@@ -181,7 +232,12 @@ public class MainWindow extends UiPart<Stage> {
             if (commandResult.isShowHelp()) {
                 handleHelp();
             }
-
+            if (commandResult.isShowStudent()) {
+                handleViewStudent(commandResult.getStudentIndex());
+            }
+            if (commandResult.isShowTrend()) {
+                handleTrend();
+            }
             if (commandResult.isExit()) {
                 handleExit();
             }

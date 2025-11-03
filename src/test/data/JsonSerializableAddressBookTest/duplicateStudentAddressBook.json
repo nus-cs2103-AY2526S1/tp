@@ -1,0 +1,18 @@
+{
+  "students": [ {
+    "name": "Alice Pauline",
+    "phone": "94351253",
+    "email": "alice@example.com",
+    "tags": [ "friends" ],
+    "studentNumber": "A0123456Z",
+    "telegram": "alice_pauline",
+    "records": [ ]
+  }, {
+    "name": "Alice Pauline",
+    "phone": "94351253",
+    "email": "pauline@example.com",
+    "studentNumber": "A0123456Z",
+    "telegram": "alice_pauline",
+    "records": [ ]
+  } ]
+}

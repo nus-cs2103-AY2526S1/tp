@@ -1,0 +1,10 @@
+{
+  "students": [ {
+    "name": "Hans Muster",
+    "phone": "9482424",
+    "email": "invalid@email!3e",
+    "studentNumber": "A0123456Z",
+    "telegram": "hans_muster",
+    "records": [ ]
+  } ]
+}
