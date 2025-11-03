@@ -88,12 +88,29 @@ public class PersonTest {
         // different tags -> returns false
         editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_HUSBAND).build();
         assertFalse(ALICE.equals(editedAlice));
+
+        // different payment status -> returns false
+        editedAlice = new PersonBuilder(ALICE).withPaymentStatus(true).build();
+        assertFalse(ALICE.equals(editedAlice));
     }
 
     @Test
     public void toStringMethod() {
-        String expected = Person.class.getCanonicalName() + "{name=" + ALICE.getName() + ", phone=" + ALICE.getPhone()
-                + ", email=" + ALICE.getEmail() + ", address=" + ALICE.getAddress() + ", tags=" + ALICE.getTags() + "}";
-        assertEquals(expected, ALICE.toString());
+        StringBuilder expected = new StringBuilder(Person.class.getCanonicalName())
+                .append("{type=").append(ALICE.getType())
+                .append(", name=").append(ALICE.getName())
+                .append(", phone=").append(ALICE.getPhone())
+                .append(", email=").append(ALICE.getEmail())
+                .append(", address=").append(ALICE.getAddress())
+                .append(", note=").append(ALICE.getNote())
+                .append(", cost=").append(ALICE.getCost())
+                .append(", paymentStatus=").append(ALICE.getPaymentStatus());
+
+        expected.append(", tags=").append(ALICE.getTags()).append("}");
+
+        if (ALICE instanceof Student) {
+            expected.append("; Schedule: ").append(((Student) ALICE).getSchedule());
+        }
+        assertEquals(expected.toString(), ALICE.toString());
     }
 }

@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_NOTE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_SCHEDULE;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 
@@ -22,9 +25,15 @@ import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.NoteCommand;
+import seedu.address.logic.commands.PaidCommand;
+import seedu.address.logic.commands.ScheduleCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.Name;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Note;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Schedule;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
 import seedu.address.testutil.PersonUtil;
@@ -83,9 +92,16 @@ public class AddressBookParserTest {
     }
 
     @Test
-    public void parseCommand_list() throws Exception {
-        assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD) instanceof ListCommand);
-        assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD + " 3") instanceof ListCommand);
+    public void parseCommand_listSuccess() throws Exception {
+        assertTrue(parser.parseCommand("list") instanceof ListCommand);
+        assertTrue(parser.parseCommand("list paid") instanceof ListCommand);
+        assertTrue(parser.parseCommand("list unpaid") instanceof ListCommand);
+    }
+
+    @Test
+    public void parseCommand_listThrowsParseException() {
+        assertThrows(ParseException.class, () -> parser.parseCommand("list 3"));
+        assertThrows(ParseException.class, () -> parser.parseCommand("list abc"));
     }
 
     @Test
@@ -98,4 +114,47 @@ public class AddressBookParserTest {
     public void parseCommand_unknownCommand_throwsParseException() {
         assertThrows(ParseException.class, MESSAGE_UNKNOWN_COMMAND, () -> parser.parseCommand("unknownCommand"));
     }
+
+    @Test
+    public void parseCommand_note() throws Exception {
+        final Note note = new Note("Some Note.");
+
+        NoteCommand command = (NoteCommand) parser.parseCommand(NoteCommand.COMMAND_WORD + " "
+                + INDEX_FIRST_PERSON.getOneBased() + " " + PREFIX_NOTE + note.value);
+        assertEquals(new NoteCommand(INDEX_FIRST_PERSON, note), command);
+    }
+
+    @Test
+    public void parseCommand_paid() throws Exception {
+        Name name = new Name("Alice Pauline");
+        PaidCommand command = (PaidCommand) parser.parseCommand(PaidCommand.COMMAND_WORD + " "
+                + PREFIX_NAME + name.fullName);
+        assertEquals(new PaidCommand(name), command);
+    }
+
+    @Test
+    public void parseCommand_paidIndex() throws Exception {
+        PaidCommand command = (PaidCommand) parser.parseCommand(
+                PaidCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new PaidCommand(INDEX_FIRST_PERSON), command);
+    }
+
+    @Test
+    public void parseCommand_paidCaseInsensitive() throws Exception {
+        Name name = new Name("Alice Pauline");
+        PaidCommand command = (PaidCommand) parser.parseCommand("PAID " + PREFIX_NAME + name.fullName);
+        assertEquals(new PaidCommand(name), command);
+    }
+
+    @Test
+    public void parseCommand_schedule() throws Exception {
+        final Schedule schedule = new Schedule("Monday 14:00-16:00");
+
+        ScheduleCommand command = (ScheduleCommand) parser.parseCommand(
+                ScheduleCommand.COMMAND_WORD + " "
+                        + INDEX_FIRST_PERSON.getOneBased() + " "
+                        + PREFIX_SCHEDULE + schedule.value);
+        assertEquals(new ScheduleCommand(INDEX_FIRST_PERSON, schedule), command);
+    }
+
 }

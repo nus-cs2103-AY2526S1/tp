@@ -1,7 +1,9 @@
 package seedu.address.storage;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -11,7 +13,9 @@ import com.fasterxml.jackson.annotation.JsonRootName;
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.person.Parent;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Student;
 
 /**
  * An Immutable AddressBook that is serializable to JSON format.
@@ -22,6 +26,8 @@ class JsonSerializableAddressBook {
     public static final String MESSAGE_DUPLICATE_PERSON = "Persons list contains duplicate person(s).";
 
     private final List<JsonAdaptedPerson> persons = new ArrayList<>();
+
+    private final List<Person> modelPersons = new ArrayList<>();
 
     /**
      * Constructs a {@code JsonSerializableAddressBook} with the given persons.
@@ -52,8 +58,39 @@ class JsonSerializableAddressBook {
             if (addressBook.hasPerson(person)) {
                 throw new IllegalValueException(MESSAGE_DUPLICATE_PERSON);
             }
-            addressBook.addPerson(person);
+            modelPersons.add(person);
         }
+
+        for (Person person : modelPersons) {
+            if (person instanceof Student student) {
+                Set<String> processedParentNames = new HashSet<>();
+                for (String parentNameRaw : student.getLinkedNames()) {
+                    if (parentNameRaw == null) {
+                        continue;
+                    }
+                    String parentName = parentNameRaw.trim();
+                    if (parentName.isEmpty() || !processedParentNames.add(parentName)) {
+                        continue; // skip empty or duplicate names from malformed data
+                    }
+                    for (Person possibleParent : modelPersons) {
+                        if (possibleParent instanceof Parent parent
+                                && parent.getName().fullName.equals(parentName)) {
+                            if (!student.getParents().contains(parent)) {
+                                student.addParent(parent);
+                            }
+                            if (!parent.getChildren().contains(student)) {
+                                parent.addChild(student);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        for (Person p : modelPersons) {
+            addressBook.addPerson(p);
+        }
+
         return addressBook;
     }
 

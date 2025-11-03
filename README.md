@@ -1,14 +1,48 @@
-[![CI Status](https://github.com/se-edu/addressbook-level3/workflows/Java%20CI/badge.svg)](https://github.com/se-edu/addressbook-level3/actions)
+[![CI Status](https://github.com/AY2526S1-CS2103T-W10-1/tp/actions/workflows/gradle.yml/badge.svg)](https://github.com/AY2526S1-CS2103T-W10-1/tp/actions/workflows/gradle.yml)
 
-![Ui](docs/images/Ui.png)
+![readMeUi.png](docs/images/readMeUi.png)
 
-* This is **a sample project for Software Engineering (SE) students**.<br>
-  Example usages:
-  * as a starting point of a course project (as opposed to writing everything from scratch)
-  * as a case study
-* The project simulates an ongoing software project for a desktop application (called _AddressBook_) used for managing contact details.
-  * It is **written in OOP fashion**. It provides a **reasonably well-written** code base **bigger** (around 6 KLoC) than what students usually write in beginner-level SE modules, without being overwhelmingly big.
-  * It comes with a **reasonable level of user and developer documentation**.
-* It is named `AddressBook Level 3` (`AB3` for short) because it was initially created as a part of a series of `AddressBook` projects (`Level 1`, `Level 2`, `Level 3` ...).
-* For the detailed documentation of this project, see the **[Address Book Product Website](https://se-education.org/addressbook-level3)**.
-* This project is a **part of the se-education.org** initiative. If you would like to contribute code to this project, see [se-education.org](https://se-education.org/#contributing-to-se-edu) for more info.
+TutorHub is a desktop application for private tutors to manage their students, parents, schedules, and payments more efficiently.
+It is built on top of the AddressBook-Level3
+project and follows the same typing-first, command-line-driven approach.
+
+Target Users:
+
+* Private tutors handling multiple students.
+
+* Tutors who need to organize student/parent details, manage lesson schedules, and track payments with minimal effort.
+
+Value Proposition
+
+* A fast, typing-first address book for private tutors to:
+
+* Organize student and parent information.
+
+* Track lesson schedules and payments.
+
+* Reduce time spent on admin work so they can focus on teaching.
+
+Features
+
+* Categorize contacts: Separate students and parents (using Childof relationships).
+
+* Add parent: add parent n/John Doe p/98765432 e/john@email a/123 Street
+
+* Add student: add student n/Jane Doe p/91234567 e/jane@email a/456 Street
+
+* Assign schedule: Attach day/time to a student when adding.
+
+* Payment tracking: Record lesson cost, mark payments made (paid /n), reset, and check unpaid students (list unpaid).
+
+* Personal notes: Add notes about students to track progress or reminders.
+
+Documentation
+
+* User Guide
+(coming soon)
+
+* Developer Guide
+(coming soon)
+
+Acknowledgements
+* This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org).

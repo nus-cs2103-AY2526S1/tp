@@ -13,12 +13,21 @@ Class ModelManager
 Class UserPrefs
 
 Class UniquePersonList
-Class Person
+Class "{abstract}\nPerson" as Person
+Class Student
+Class Parent
+Class Type
+Class Schedule
+Class Note
+Class Cost
+Class PaymentStatus
 Class Address
 Class Email
 Class Name
 Class Phone
 Class Tag
+Class Parents
+Class Children
 
 Class I #FFFFFF
 }
@@ -37,11 +46,24 @@ UserPrefs .up.|> ReadOnlyUserPrefs
 
 AddressBook *--> "1" UniquePersonList
 UniquePersonList --> "~* all" Person
+
+Person *--> Type
 Person *--> Name
 Person *--> Phone
 Person *--> Email
 Person *--> Address
 Person *--> "*" Tag
+Person *--> "0..1" Note
+Person *--> PaymentStatus
+Person *--> "0..1" Cost
+
+Student --|> Person
+Parent --|> Person
+
+Parent *--> "*" Children
+
+Student *--> "0..1" Schedule
+Student *--> "*" Parents
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I

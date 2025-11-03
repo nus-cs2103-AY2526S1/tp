@@ -14,10 +14,51 @@ import seedu.address.commons.core.LogsCenter;
  * Controller for a help page
  */
 public class HelpWindow extends UiPart<Stage> {
-
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
-    public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
-
+    public static final String HELP_MESSAGE = "▶ Add\n"
+                + "add type/(s/p) n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS [note/NOTE] [pay/COST] "
+                + "[schedule/SCHEDULE] [t/TAG]\n\n"
+                + "▶ Clear\n"
+                + "clear\n\n"
+                + "▶ Delete\n"
+                + "delete INDEX\n\n"
+                + "▶ Edit\n"
+                + "edit INDEX [n/NAME] [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [note/NOTE] [pay/COST] "
+                + "[schedule/SCHEDULE] [t/TAG]\n\n"
+                + "▶ Exit\n"
+                + "exit\n\n"
+                + "▶ Find\n"
+                + "find KEYWORD [MORE_KEYWORDS]\n\n"
+                + "▶ Help\n"
+                + "help\n\n"
+                + "▶ Link\n"
+                + "link student/INDEX parent/INDEX\n\n"
+                + "▶ List\n"
+                + "list\n\n"
+                + "▶ List Paid/Unpaid\n"
+                + "list paid\n"
+                + "list unpaid\n\n"
+                + "▶ List Schedule\n"
+                + "list schedule\n"
+                + "list <DAY>\n"
+                + "list <DATE>\n\n"
+                + "▶ Note\n"
+                + "note INDEX note/NOTE\n"
+                + "note INDEX [deletes note]\n\n"
+                + "▶ Paid\n"
+                + "paid INDEX\n"
+                + "paid n/NAME\n\n"
+                + "▶ Reset All\n"
+                + "reset all\n\n"
+                + "▶ Schedule\n"
+                + "schedule INDEX schedule/DAY STARTTIME-ENDTIME [adds schedule with specific day and time]\n"
+                + "schedule INDEX schedule/DATE STARTTIME-ENDTIME [adds schedule with specific date and time]\n"
+                + "schedule INDEX [deletes schedule]\n\n"
+                + "▶ Unlink\n"
+                + "unlink student/INDEX parent/INDEX\n\n"
+                + "-----------------------------------------------------------\n"
+                + "For detailed information, refer to the User Guide below:";
+    public static final String USERGUIDE_URL =
+            "https://ay2526s1-cs2103t-w10-1.github.io/tp/UserGuide.html";
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
     private static final String FXML = "HelpWindow.fxml";
 
@@ -64,8 +105,18 @@ public class HelpWindow extends UiPart<Stage> {
      */
     public void show() {
         logger.fine("Showing help page about the application.");
-        getRoot().show();
-        getRoot().centerOnScreen();
+
+        Stage stage = getRoot();
+        stage.setResizable(false);
+        stage.setFullScreen(false);
+        stage.setMaximized(false);
+        stage.setMinWidth(600);
+        stage.setMinHeight(450);
+        stage.setWidth(720);
+        stage.setHeight(560);
+
+        stage.centerOnScreen();
+        stage.show();
     }
 
     /**

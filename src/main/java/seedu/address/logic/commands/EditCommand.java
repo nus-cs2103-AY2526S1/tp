@@ -4,10 +4,14 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_NOTE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PAY;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_SCHEDULE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -22,10 +26,17 @@ import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Cost;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Note;
+import seedu.address.model.person.Parent;
+import seedu.address.model.person.PaymentStatus;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Schedule;
+import seedu.address.model.person.Student;
+import seedu.address.model.person.Type;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -43,7 +54,10 @@ public class EditCommand extends Command {
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + "[" + PREFIX_TAG + "TAG]... "
+            + "[" + PREFIX_NOTE + "NOTE] "
+            + "[" + PREFIX_SCHEDULE + "SCHEDULE] "
+            + "[" + PREFIX_PAY + "COST]\n"
             + "Example: " + COMMAND_WORD + " 1 "
             + PREFIX_PHONE + "91234567 "
             + PREFIX_EMAIL + "johndoe@example.com";
@@ -51,6 +65,11 @@ public class EditCommand extends Command {
     public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
     public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_PARENT_SCHEDULE_ERROR = "Cannot edit schedule for a parent.";
+    public static final String MESSAGE_PARENT_COST_IMMUTABLE =
+            "Cannot edit cost for a parent. Parent cost is derived from their linked children.";
+    public static final String MESSAGE_EDIT_TYPE_FAILURE =
+            "You cannot edit a person's type (Student/Parent). Delete and re-add with the desired type.";
 
     private final Index index;
     private final EditPersonDescriptor editPersonDescriptor;
@@ -77,6 +96,11 @@ public class EditCommand extends Command {
         }
 
         Person personToEdit = lastShownList.get(index.getZeroBased());
+
+        if (editPersonDescriptor.getType().isPresent()) {
+            throw new CommandException(MESSAGE_EDIT_TYPE_FAILURE);
+        }
+
         Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
 
         if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
@@ -85,23 +109,85 @@ public class EditCommand extends Command {
 
         model.setPerson(personToEdit, editedPerson);
         model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+
+        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, editedPerson.getName()));
     }
 
     /**
      * Creates and returns a {@code Person} with the details of {@code personToEdit}
      * edited with {@code editPersonDescriptor}.
      */
-    private static Person createEditedPerson(Person personToEdit, EditPersonDescriptor editPersonDescriptor) {
+    private static Person createEditedPerson(Person personToEdit, EditPersonDescriptor editPersonDescriptor)
+            throws CommandException {
         assert personToEdit != null;
 
-        Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
+        Name updatedName = editPersonDescriptor.getName()
+                .map(EditCommand::capitalizeName)
+                .orElse(personToEdit.getName());
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
+        Note updatedNote = editPersonDescriptor.getNote().orElse(personToEdit.getNote());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
+        Cost updatedCost = editPersonDescriptor.getCost().orElse(personToEdit.getCost());
+        PaymentStatus updatedPaymentStatus = personToEdit.getPaymentStatus();
         Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        if (personToEdit instanceof Student) {
+            Student studentToEdit = (Student) personToEdit;
+            Schedule updatedSchedule = editPersonDescriptor.getSchedule()
+                    .orElse(studentToEdit.getSchedule());
+
+            Student updatedStudent = new Student(
+                    updatedName,
+                    updatedPhone,
+                    updatedEmail,
+                    updatedAddress,
+                    updatedNote,
+                    updatedSchedule,
+                    updatedCost,
+                    updatedPaymentStatus,
+                    updatedTags
+            );
+            studentToEdit.getParents().forEach(updatedStudent::addParent);
+            updatedStudent.setLinkedNames(new java.util.ArrayList<>(studentToEdit.getLinkedNames()));
+            return updatedStudent;
+        } else {
+            // If the user tries to edit schedule of a Parent, it returns an error
+            if (editPersonDescriptor.getSchedule().isPresent()) {
+                throw new CommandException(MESSAGE_PARENT_SCHEDULE_ERROR);
+            }
+            if (editPersonDescriptor.getCost().isPresent()) {
+                throw new CommandException(MESSAGE_PARENT_COST_IMMUTABLE);
+            }
+
+            Parent parentToEdit = (Parent) personToEdit;
+            Parent updatedParent = new Parent(
+                    updatedName,
+                    updatedPhone,
+                    updatedEmail,
+                    updatedAddress,
+                    updatedNote,
+                    updatedCost,
+                    updatedPaymentStatus,
+                    updatedTags
+            );
+            parentToEdit.getChildren().forEach(updatedParent::addChild);
+            return updatedParent;
+        }
+    }
+    /**
+     * Capitalizes the first letter of each word in the given name.
+     */
+    static Name capitalizeName(Name name) {
+        if (name == null || name.fullName == null || name.fullName.isBlank()) {
+            return name;
+        }
+        String original = name.fullName.trim();
+        String capitalized = Arrays.stream(original.split("\\s+"))
+                .map(word -> word.substring(0, 1).toUpperCase() + word.substring(1).toLowerCase())
+                .reduce((a, b) -> a + " " + b)
+                .orElse(original);
+        return new Name(capitalized);
     }
 
     @Override
@@ -133,11 +219,15 @@ public class EditCommand extends Command {
      * corresponding field value of the person.
      */
     public static class EditPersonDescriptor {
+        private Type type;
         private Name name;
         private Phone phone;
         private Email email;
         private Address address;
+        private Cost cost;
         private Set<Tag> tags;
+        private Note note;
+        private Schedule schedule;
 
         public EditPersonDescriptor() {}
 
@@ -146,18 +236,30 @@ public class EditCommand extends Command {
          * A defensive copy of {@code tags} is used internally.
          */
         public EditPersonDescriptor(EditPersonDescriptor toCopy) {
+            setType(toCopy.type);
             setName(toCopy.name);
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
+            setCost(toCopy.cost);
             setTags(toCopy.tags);
+            setNote(toCopy.note);
+            setSchedule(toCopy.schedule);
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(type, name, phone, email, address, cost, tags, schedule, note);
+        }
+
+        public void setType(Type type) {
+            this.type = type;
+        }
+
+        public Optional<Type> getType() {
+            return Optional.ofNullable(type);
         }
 
         public void setName(Name name) {
@@ -192,6 +294,29 @@ public class EditCommand extends Command {
             return Optional.ofNullable(address);
         }
 
+        public void setCost(Cost cost) {
+            this.cost = cost;
+        }
+
+        public Optional<Cost> getCost() {
+            return Optional.ofNullable(cost);
+        }
+
+        public void setNote(Note note) {
+            this.note = note;
+        }
+
+        public Optional<Note> getNote() {
+            return Optional.ofNullable(note);
+        }
+
+        public void setSchedule(Schedule schedule) {
+            this.schedule = schedule;
+        }
+
+        public Optional<Schedule> getSchedule() {
+            return Optional.ofNullable(schedule);
+        }
         /**
          * Sets {@code tags} to this object's {@code tags}.
          * A defensive copy of {@code tags} is used internally.
@@ -221,21 +346,29 @@ public class EditCommand extends Command {
             }
 
             EditPersonDescriptor otherEditPersonDescriptor = (EditPersonDescriptor) other;
-            return Objects.equals(name, otherEditPersonDescriptor.name)
+            return Objects.equals(type, otherEditPersonDescriptor.type)
+                    && Objects.equals(name, otherEditPersonDescriptor.name)
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
+                    && Objects.equals(cost, otherEditPersonDescriptor.cost)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(tags, otherEditPersonDescriptor.tags)
+                    && Objects.equals(note, otherEditPersonDescriptor.note)
+                    && Objects.equals(schedule, otherEditPersonDescriptor.schedule);
         }
 
         @Override
         public String toString() {
             return new ToStringBuilder(this)
+                    .add("type", type)
                     .add("name", name)
                     .add("phone", phone)
                     .add("email", email)
                     .add("address", address)
+                    .add("cost", cost)
                     .add("tags", tags)
+                    .add("note", note)
+                    .add("schedule", schedule)
                     .toString();
         }
     }
