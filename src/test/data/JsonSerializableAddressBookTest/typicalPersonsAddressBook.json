@@ -1,46 +1,50 @@
 {
-  "_comment": "AddressBook save file which contains the same Person values as in TypicalPersons#getTypicalAddressBook()",
+  "_comment": "AddressBook save file which contains the same Person values as in TypicalPersons#getTypicalAddressBook() and same Reminder values as in TypicalReminders#getTypicalAddressBook()",
   "persons" : [ {
     "name" : "Alice Pauline",
     "phone" : "94351253",
-    "email" : "alice@example.com",
-    "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "lessonTime": ["1000 Sun"],
+    "paymentStatus": "000000000000"
   }, {
     "name" : "Benson Meier",
     "phone" : "98765432",
-    "email" : "johnd@example.com",
-    "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "lessonTime": ["1200 Mon", "1400 Wed"]
   }, {
     "name" : "Carl Kurz",
     "phone" : "95352563",
-    "email" : "heinz@example.com",
-    "address" : "wall street",
-    "tags" : [ ]
+    "lessonTime": ["1430 Tue"]
   }, {
     "name" : "Daniel Meier",
     "phone" : "87652533",
-    "email" : "cornelia@example.com",
-    "address" : "10th street",
-    "tags" : [ "friends" ]
+    "lessonTime": ["1830 Thu", "1930 Fri", "2030 Sat"]
   }, {
     "name" : "Elle Meyer",
-    "phone" : "9482224",
-    "email" : "werner@example.com",
-    "address" : "michegan ave",
-    "tags" : [ ]
+    "phone" : "94822240",
+    "lessonTime": ["1500 Mon", "1600 Wed"]
   }, {
     "name" : "Fiona Kunz",
-    "phone" : "9482427",
-    "email" : "lydia@example.com",
-    "address" : "little tokyo",
-    "tags" : [ ]
+    "phone" : "94824270",
+    "lessonTime": ["1600 Tue"]
   }, {
     "name" : "George Best",
-    "phone" : "9482442",
-    "email" : "anna@example.com",
-    "address" : "4th street",
-    "tags" : [ ]
+    "phone" : "94824421",
+    "lessonTime": ["1700 Fri", "1800 Sun"]
+  } ],
+  "reminders" : [ {
+    "dueDate" : "2025-10-21 1530",
+    "description" : "Alice: Submit homework for Math",
+    "isModifiable" : true
+  }, {
+    "dueDate" : "2025-10-22 1000",
+    "description" : "Benson: Prepare for English lesson",
+    "isModifiable" : true
+  }, {
+    "dueDate" : "2025-10-25",
+    "description" : "Carl: Assignment review",
+    "isModifiable" : true
+  }, {
+    "dueDate" : "2026-11-01",
+    "description" : "Daniel: Feedback session",
+    "isModifiable" : true
   } ]
 }

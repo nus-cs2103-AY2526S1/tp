@@ -1,0 +1,28 @@
+.person-card { }
+
+.muted { -fx-opacity: 0.8; }
+.date { -fx-font-size: 12px; }
+
+.participation-box {
+    -fx-arc-height: 6;
+    -fx-arc-width: 6;
+    -fx-stroke: derive(-fx-text-base-color, 60%);
+    -fx-stroke-width: 1;
+    -fx-fill: rgba(255, 255, 255, 0.07);
+    -fx-min-width: 22;
+    -fx-min-height: 22;
+}
+
+.participation-score {
+    /* Clear, readable score on dark backgrounds */
+    -fx-fill: white;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-snap-to-pixel: true;
+}
+
+.date-mini {
+    -fx-font-size: 11px;
+    -fx-opacity: 0.95;
+}
+

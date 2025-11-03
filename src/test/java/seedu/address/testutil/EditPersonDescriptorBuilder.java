@@ -5,18 +5,15 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
+import seedu.address.model.person.LessonTime;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
 
 /**
  * A utility class to help with building EditPersonDescriptor objects.
  */
 public class EditPersonDescriptorBuilder {
-
     private EditPersonDescriptor descriptor;
 
     public EditPersonDescriptorBuilder() {
@@ -34,9 +31,7 @@ public class EditPersonDescriptorBuilder {
         descriptor = new EditPersonDescriptor();
         descriptor.setName(person.getName());
         descriptor.setPhone(person.getPhone());
-        descriptor.setEmail(person.getEmail());
-        descriptor.setAddress(person.getAddress());
-        descriptor.setTags(person.getTags());
+        descriptor.setLessonTime(person.getLessonTime());
     }
 
     /**
@@ -56,28 +51,32 @@ public class EditPersonDescriptorBuilder {
     }
 
     /**
-     * Sets the {@code Email} of the {@code EditPersonDescriptor} that we are building.
-     */
-    public EditPersonDescriptorBuilder withEmail(String email) {
-        descriptor.setEmail(new Email(email));
-        return this;
-    }
-
-    /**
-     * Sets the {@code Address} of the {@code EditPersonDescriptor} that we are building.
-     */
-    public EditPersonDescriptorBuilder withAddress(String address) {
-        descriptor.setAddress(new Address(address));
-        return this;
-    }
-
-    /**
-     * Parses the {@code tags} into a {@code Set<Tag>} and set it to the {@code EditPersonDescriptor}
+     * Parses the {@code lessonTime} into a {@code Set<LessonTime>} and set it to the {@code EditPersonDescriptor}
      * that we are building.
      */
-    public EditPersonDescriptorBuilder withTags(String... tags) {
-        Set<Tag> tagSet = Stream.of(tags).map(Tag::new).collect(Collectors.toSet());
-        descriptor.setTags(tagSet);
+    public EditPersonDescriptorBuilder withLessonTime(String... lessonTime) {
+        Set<LessonTime> lessonTimeSet = Stream.of(lessonTime).map(LessonTime::new).collect(Collectors.toSet());
+        descriptor.setLessonTime(lessonTimeSet);
+        return this;
+    }
+
+    /**
+     * Parses the {@code lessonTime} into a {@code Set<LessonTime>} and set it to the {@code EditPersonDescriptor}
+     * that we are building.
+     */
+    public EditPersonDescriptorBuilder withLessonTimeToAdd(String... lessonTime) {
+        Set<LessonTime> lessonTimeSet = Stream.of(lessonTime).map(LessonTime::new).collect(Collectors.toSet());
+        descriptor.setLessonTimesToAdd(lessonTimeSet);
+        return this;
+    }
+
+    /**
+     * Parses the {@code lessonTime} into a {@code Set<LessonTime>} and set it to the {@code EditPersonDescriptor}
+     * that we are building.
+     */
+    public EditPersonDescriptorBuilder withLessonTimeToRemove(String... lessonTime) {
+        Set<LessonTime> lessonTimeSet = Stream.of(lessonTime).map(LessonTime::new).collect(Collectors.toSet());
+        descriptor.setLessonTimesToRemove(lessonTimeSet);
         return this;
     }
 

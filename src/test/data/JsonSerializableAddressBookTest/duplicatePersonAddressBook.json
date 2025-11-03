@@ -2,13 +2,15 @@
   "persons": [ {
     "name": "Alice Pauline",
     "phone": "94351253",
-    "email": "alice@example.com",
-    "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "lessonTime": ["1000 Sun"]
   }, {
     "name": "Alice Pauline",
     "phone": "94351253",
-    "email": "pauline@example.com",
-    "address": "4th street"
+    "lessonTime": ["1000 Sun"]
+  } ],
+  "reminders" : [ {
+    "dueDate" : "2025-10-21 1530",
+    "description" : "Alice: Submit homework for Math",
+    "isModifiable" : true
   } ]
 }

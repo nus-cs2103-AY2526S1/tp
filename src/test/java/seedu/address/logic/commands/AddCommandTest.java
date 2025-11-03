@@ -4,16 +4,22 @@ import static java.util.Objects.requireNonNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.model.util.SampleDataUtil.getMonthName;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.Messages;
@@ -22,7 +28,12 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.attendance.AttendanceIndex;
+import seedu.address.model.group.Group;
+import seedu.address.model.group.GroupName;
 import seedu.address.model.person.Person;
+import seedu.address.model.reminder.Reminder;
+import seedu.address.model.reminder.UnmodifiablePaymentReminder;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -42,6 +53,7 @@ public class AddCommandTest {
         assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
                 commandResult.getFeedbackToUser());
         assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+        assertEquals(1, modelStub.reminderAdded.size());
     }
 
     @Test
@@ -124,6 +136,11 @@ public class AddCommandTest {
         }
 
         @Override
+        public void addReminder(Reminder reminder) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void setAddressBook(ReadOnlyAddressBook newData) {
             throw new AssertionError("This method should not be called.");
         }
@@ -149,13 +166,89 @@ public class AddCommandTest {
         }
 
         @Override
+        public boolean hasReminder(Reminder reminder) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteReminder(Reminder target) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setReminder(Reminder target, Reminder editedReminder) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public ObservableList<Person> getFilteredPersonList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<Reminder> getFilteredReminderList() {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateFilteredReminderList(Predicate<Reminder> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void refreshReminders() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public AttendanceIndex getAttendanceIndex() {
+            return new AttendanceIndex(); // harmless default for existing add tests
+        }
+
+        @Override
+        public boolean hasPersonName(String name) {
+            return false; // AddCommand tests don't rely on this
+        }
+
+        // ===== Groups (no-op implementations for tests) =====
+        @Override
+        public boolean hasGroup(GroupName name) {
+            return false;
+        }
+
+        @Override
+        public void createGroup(GroupName name) {
+            // no-op for tests
+        }
+
+        @Override
+        public void deleteGroup(GroupName name) {
+            // no-op for tests
+        }
+
+        @Override
+        public void addToGroup(GroupName name, List<Person> members) {
+            // no-op for tests
+        }
+
+        @Override
+        public void removeFromGroup(GroupName name, List<Person> members) {
+            // no-op for tests
+        }
+
+        @Override
+        public ObservableList<Group> getGroupList() {
+            return FXCollections.observableArrayList();
+        }
+
+        @Override
+        public Set<GroupName> getGroupsOf(Person person) {
+            return Collections.emptySet();
         }
     }
 
@@ -182,6 +275,7 @@ public class AddCommandTest {
      */
     private class ModelStubAcceptingPersonAdded extends ModelStub {
         final ArrayList<Person> personsAdded = new ArrayList<>();
+        final ArrayList<Reminder> reminderAdded = new ArrayList<>();
 
         @Override
         public boolean hasPerson(Person person) {
@@ -198,6 +292,18 @@ public class AddCommandTest {
         @Override
         public ReadOnlyAddressBook getAddressBook() {
             return new AddressBook();
+        }
+
+        @Override
+        public void refreshReminders() {
+            for (Person p : personsAdded) {
+                int currentMonth = LocalDate.now().getMonth().getValue();
+                UnmodifiablePaymentReminder reminder =
+                        UnmodifiablePaymentReminder.of(currentMonth, p, getMonthName(currentMonth));
+                if (!reminderAdded.contains(reminder)) {
+                    reminderAdded.add(reminder);
+                }
+            }
         }
     }
 

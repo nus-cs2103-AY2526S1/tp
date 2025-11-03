@@ -2,8 +2,11 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
@@ -16,13 +19,14 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.group.Group;
+import seedu.address.model.group.GroupName;
 
 /**
  * The Main Window. Provides the basic application layout containing
  * a menu bar and space where other JavaFX elements can be placed.
  */
 public class MainWindow extends UiPart<Stage> {
-
     private static final String FXML = "MainWindow.fxml";
 
     private final Logger logger = LogsCenter.getLogger(getClass());
@@ -32,6 +36,7 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private ReminderListPanel reminderListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -45,10 +50,16 @@ public class MainWindow extends UiPart<Stage> {
     private StackPane personListPanelPlaceholder;
 
     @FXML
+    private StackPane reminderListPanelPlaceholder;
+
+    @FXML
     private StackPane resultDisplayPlaceholder;
 
     @FXML
     private StackPane statusbarPlaceholder;
+
+    @FXML
+    private ComboBox<String> groupFilterBox;
 
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
@@ -78,6 +89,7 @@ public class MainWindow extends UiPart<Stage> {
 
     /**
      * Sets the accelerator of a MenuItem.
+     *
      * @param keyCombination the KeyCombination value of the accelerator
      */
     private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
@@ -110,8 +122,16 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
+        seedu.address.ui.UiAttendanceAccess.install((name, date) ->
+                logic.peekModel().getAttendanceIndex().get(name, date).orElse(null), () ->
+                logic.peekModel().getAttendanceIndex().getCurrentUiDate());
+
+        seedu.address.ui.UiGroupAccess.install(logic::getGroupsOf);
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+
+        reminderListPanel = new ReminderListPanel(logic.getFilteredReminderList());
+        reminderListPanelPlaceholder.getChildren().add(reminderListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -121,6 +141,55 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        // ---- Group dropdown filter wiring (minimal) ----
+        final String allStudent = "(All students)";
+
+        ObservableList<String> groupNames = FXCollections.observableArrayList();
+        groupNames.add(allStudent);
+
+        // initial population
+        for (Group g : logic.getGroupList()) {
+            groupNames.add(g.getName().toString());
+        }
+        groupFilterBox.setItems(groupNames);
+        groupFilterBox.getSelectionModel().select(allStudent);
+
+        // keep the dropdown list in sync when groups change
+        logic.getGroupList().addListener((javafx.collections.ListChangeListener<Group>) change -> {
+            groupNames.setAll(allStudent);
+            for (Group g : logic.getGroupList()) {
+                groupNames.add(g.getName().toString());
+            }
+            // keep selection stable if possible; otherwise fall back to allStudent
+            String sel = groupFilterBox.getSelectionModel().getSelectedItem();
+            if (sel == null || (!sel.equals(allStudent) && groupNames.stream().noneMatch(sel::equals))) {
+                groupFilterBox.getSelectionModel().select(allStudent);
+                logic.clearPersonFilter();
+            }
+        });
+
+        // apply/clear filter on selection
+        groupFilterBox.getSelectionModel().selectedItemProperty().addListener((obs, oldV, newV) -> {
+            if (newV == null || newV.equals(allStudent)) {
+                logic.clearPersonFilter();
+            } else {
+                try {
+                    logic.filterByGroup(GroupName.of(newV));
+                } catch (IllegalArgumentException ex) {
+                    // If name somehow invalid, clear filter gracefully
+                    logic.clearPersonFilter();
+                    groupFilterBox.getSelectionModel().select(allStudent);
+                }
+            }
+        });
+
+        // Give the group filter a custom style hook
+        groupFilterBox.getStyleClass().add("group-filter");
+
+        // (Optional) Better placeholder on dark UI
+        groupFilterBox.setPromptText("Filter by group…");
+
     }
 
     /**
@@ -168,6 +237,23 @@ public class MainWindow extends UiPart<Stage> {
     }
 
     /**
+     * Forces the {@code PersonListPanel} and {@code ReminderListPanel} to refresh its visible cells.
+     * <p>
+     * This ensures UI elements such as attendance checkboxes update immediately
+     * after commands like {@code attendance} are executed.
+     * </p>
+     */
+    public void refreshPanel() {
+        if (personListPanel != null) {
+            personListPanel.refresh();
+        }
+
+        if (reminderListPanel != null) {
+            reminderListPanel.refresh();
+        }
+    }
+
+    /**
      * Executes the command and returns the result.
      *
      * @see seedu.address.logic.Logic#execute(String)
@@ -177,6 +263,7 @@ public class MainWindow extends UiPart<Stage> {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+            refreshPanel();
 
             if (commandResult.isShowHelp()) {
                 handleHelp();

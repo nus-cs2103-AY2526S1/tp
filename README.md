@@ -1,14 +1,49 @@
-[![CI Status](https://github.com/se-edu/addressbook-level3/workflows/Java%20CI/badge.svg)](https://github.com/se-edu/addressbook-level3/actions)
+# ClassConnect
+
+[![Java CI](https://github.com/AY2526S1-CS2103T-F12-2/tp/actions/workflows/gradle.yml/badge.svg?branch=master)](https://github.com/AY2526S1-CS2103T-F12-2/tp/actions/workflows/gradle.yml)
 
 ![Ui](docs/images/Ui.png)
 
-* This is **a sample project for Software Engineering (SE) students**.<br>
-  Example usages:
-  * as a starting point of a course project (as opposed to writing everything from scratch)
-  * as a case study
-* The project simulates an ongoing software project for a desktop application (called _AddressBook_) used for managing contact details.
-  * It is **written in OOP fashion**. It provides a **reasonably well-written** code base **bigger** (around 6 KLoC) than what students usually write in beginner-level SE modules, without being overwhelmingly big.
-  * It comes with a **reasonable level of user and developer documentation**.
-* It is named `AddressBook Level 3` (`AB3` for short) because it was initially created as a part of a series of `AddressBook` projects (`Level 1`, `Level 2`, `Level 3` ...).
-* For the detailed documentation of this project, see the **[Address Book Product Website](https://se-education.org/addressbook-level3)**.
-* This project is a **part of the se-education.org** initiative. If you would like to contribute code to this project, see [se-education.org](https://se-education.org/#contributing-to-se-edu) for more info.
+## Overview
+
+**ClassConnect** is a desktop app for **private tutors managing 20–40 students**.
+It streamlines the tracking of student profiles — including **contacts, tuition timings, homework deadlines, exam dates,
+payments, and performance notes** — all in a simple **command-line interface (CLI)**.
+
+Unlike tuition-center management systems, ClassConnect is built for **speed, simplicity, and solo use**. Tutors can
+manage lessons and admin tasks efficiently without bloated dashboards.
+
+👉 To get started, check out the [User Guide](docs/UserGuide.md)
+👉 For code/design details, see the [Developer Guide](docs/DeveloperGuide.md)
+
+---
+
+## Target User
+
+- **Private tutors** with small to medium groups of students.
+- Need to handle **student + parent contact details, lesson times, homework, payments, and progress notes**.
+- Prefer **fast CLI commands** over heavy GUIs.
+
+---
+
+## Value Proposition
+
+- **Unified system**: All student data and progress in one place.
+- **Speed-focused**: Lightweight commands optimized for tutor workflows.
+- **Error prevention**: Input validation for names, times, dates, and payments.
+- **Flexibility**: Archive/recover students, filter/search, and group by sessions.
+
+---
+
+## Tech & Documentation
+
+- **Written in Java, OOP-based**, adapted from [AB3](https://se-education.org/addressbook-level3).
+- **Gradle-based project** with CI/CD via GitHub Actions.
+- User Guide (UG) and Developer Guide (DG) in `/docs`.
+
+---
+
+## Credits
+
+This project builds upon the [se-edu AddressBook Level 3](https://se-education.org/addressbook-level3) codebase created
+by the [SE-EDU initiative](https://se-education.org) and adapts it for the NUS CS2103T team project.
