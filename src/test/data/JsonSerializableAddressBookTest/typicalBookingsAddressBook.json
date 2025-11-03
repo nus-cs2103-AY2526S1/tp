@@ -1,0 +1,149 @@
+{
+  "_comment": "AddressBook save file which contains the same Person and Booking values as in TypicalPersons#getTypicalAddressBook() and TypicalBookings#getTypicalBookings()",
+  "persons": [
+    {
+      "name": "Alice Pauline",
+      "phone": "94351253",
+      "email": "alice@example.com",
+      "status": "ACTIVE",
+      "address": "123, Jurong West Ave 6, #08-111",
+      "tags": [
+        "friends"
+      ]
+    },
+    {
+      "name": "Benson Meier",
+      "phone": "98765432",
+      "email": "johnd@example.com",
+      "status": "ACTIVE",
+      "address": "311, Clementi Ave 2, #02-25",
+      "tags": [
+        "owesMoney",
+        "friends"
+      ]
+    },
+    {
+      "name": "Carl Kurz",
+      "phone": "95352563",
+      "email": "heinz@example.com",
+      "status": "ACTIVE",
+      "address": "wall street",
+      "tags": [
+        "Stupid"
+      ]
+    },
+    {
+      "name": "Daniel Meier",
+      "phone": "87652533",
+      "email": "cornelia@example.com",
+      "status": "ACTIVE",
+      "address": "10th street",
+      "tags": [
+        "friends"
+      ]
+    },
+    {
+      "name": "Elle Meyer",
+      "phone": "9482224",
+      "email": "werner@example.com",
+      "status": "ACTIVE",
+      "address": "michegan ave",
+      "tags": [
+        "Stupid"
+      ]
+    },
+    {
+      "name": "Fiona Kunz",
+      "phone": "9482427",
+      "email": "lydia@example.com",
+      "status": "ACTIVE",
+      "address": "little tokyo",
+      "tags": [
+        "Stupid"
+      ]
+    },
+    {
+      "name": "George Best",
+      "phone": "9482442",
+      "email": "anna@example.com",
+      "status": "ACTIVE",
+      "address": "4th street",
+      "tags": [
+        "Stupid"
+      ]
+    }
+  ],
+  "bookings": [
+    {
+      "name": "Alice Pauline",
+      "description": "Alice birthday",
+      "dateTime": "15/12/2024 1400",
+      "packageType": "BIRTHDAY",
+      "tags": [
+        "party"
+      ],
+      "isPaid": false
+    },
+    {
+      "name": "Benson Meier",
+      "description": "Benson corporate",
+      "dateTime": "20/11/2024 1800",
+      "packageType": "CORPORATE",
+      "tags": [
+        "product"
+      ],
+      "isPaid": false
+    },
+    {
+      "name": "Carl Kurz",
+      "description": "Carl wedding",
+      "dateTime": "10/01/2025 1900",
+      "packageType": "WEDDING",
+      "tags": [
+        "hotel",
+        "fountain"
+      ],
+      "isPaid": false
+    },
+    {
+      "name": "Daniel Meier",
+      "description": "Daniel anniversary",
+      "dateTime": "25/12/2024 2000",
+      "packageType": "ANNIVERSARY",
+      "tags": [
+        "candlelight"
+      ],
+      "isPaid": false
+    },
+    {
+      "name": "Elle Meyer",
+      "description": "Elle graduation",
+      "dateTime": "14/02/2025 1500",
+      "packageType": "GRADUATION",
+      "tags": [
+        "school"
+      ],
+      "isPaid": false
+    },
+    {
+      "name": "Fiona Kunz",
+      "description": "Fiona baby shower",
+      "dateTime": "08/03/2025 1300",
+      "packageType": "BABY",
+      "tags": [
+        "Andrew"
+      ],
+      "isPaid": false
+    },
+    {
+      "name": "George Best",
+      "description": "George retirement",
+      "dateTime": "05/04/2025 1830",
+      "packageType": "FAMILY",
+      "tags": [
+        "largegroup"
+      ],
+      "isPaid": false
+    }
+  ]
+}

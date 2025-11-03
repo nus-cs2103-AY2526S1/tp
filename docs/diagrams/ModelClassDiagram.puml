@@ -3,6 +3,7 @@
 skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
+scale 1.3
 
 Package Model as ModelPackage <<Rectangle>>{
 Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
@@ -13,12 +14,9 @@ Class ModelManager
 Class UserPrefs
 
 Class UniquePersonList
+Class UniqueBookingList
 Class Person
-Class Address
-Class Email
-Class Name
-Class Phone
-Class Tag
+Class Booking
 
 Class I #FFFFFF
 }
@@ -30,25 +28,33 @@ AddressBook .up.|> ReadOnlyAddressBook
 
 ModelManager .up.|> Model
 Model .right.> ReadOnlyUserPrefs
-Model .left.> ReadOnlyAddressBook
+Model .right.> ReadOnlyAddressBook
 ModelManager -left-> "1" AddressBook
 ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
 AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+AddressBook *--> "1" UniqueBookingList
+AddressBook *-[hidden]-> Booking
 
-Person -[hidden]up--> I
+' Collections to entities
+UniqueBookingList -down-> "~* all" Booking
+
+UniquePersonList -[hidden]down-> "~* all" Person
+UniquePersonList -down-> "~* all" Person
+UniquePersonList -[hidden]down-> Booking
+
+Booking "*"-right--> "1" Person
+note right of Booking
+  A Booking object is created based
+  on an existing Person object.
+  It stores a copy of the Person's Name,
+  but does not keep a direct reference to the Person.
+end note
+
+ModelManager -down-> "~* modified" Person
+ModelManager --> "~* modified" Booking
+
+Person -[hidden]up-> I
 UniquePersonList -[hidden]right-> I
-
-Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
-
-ModelManager --> "~* filtered" Person
 @enduml

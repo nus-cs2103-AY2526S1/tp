@@ -1,33 +1,50 @@
 package seedu.address.logic.parser;
 
+import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
 
 /**
- * Parses input arguments and creates a new FindCommand object
+ * Parses input objects and returns a new FindCommand object
  */
 public class FindCommandParser implements Parser<FindCommand> {
 
-    /**
-     * Parses the given {@code String} of arguments in the context of the FindCommand
-     * and returns a FindCommand object for execution.
-     * @throws ParseException if the user input does not conform the expected format
-     */
+    @Override
     public FindCommand parse(String args) throws ParseException {
-        String trimmedArgs = args.trim();
+        requireNonNull(args);
+
+        final String trimmedArgs = args.trim();
         if (trimmedArgs.isEmpty()) {
             throw new ParseException(
                     String.format(MESSAGE_INVALID_COMMAND_FORMAT, FindCommand.MESSAGE_USAGE));
         }
 
-        String[] nameKeywords = trimmedArgs.split("\\s+");
+        // Split into key and remainder
+        final String[] firstAndRest = trimmedArgs.split("\\s+", 2);
+        if (firstAndRest.length < 2 || firstAndRest[1].trim().isEmpty()) {
+            throw new ParseException(
+                    String.format(MESSAGE_INVALID_COMMAND_FORMAT, FindCommand.MESSAGE_USAGE));
+        }
 
-        return new FindCommand(new NameContainsKeywordsPredicate(Arrays.asList(nameKeywords)));
+        final String findBy = ParserUtil.parseFindBy(firstAndRest[0]).toUpperCase(); // may throw ParseException
+        final String[] rawKeywords = firstAndRest[1].trim().split("\\s+");
+
+        final List<String> keywords = new ArrayList<>(rawKeywords.length);
+        if ("NAME".equals(findBy)) {
+            for (String kw : rawKeywords) {
+                keywords.add(ParserUtil.parseNameToString(kw)); // may throw ParseException
+            }
+        } else {
+            for (String kw : rawKeywords) {
+                keywords.add(ParserUtil.parseStatusToString(kw)); // use status parser for non-NAME
+            }
+        }
+
+        return new FindCommand(findBy, keywords);
     }
-
 }

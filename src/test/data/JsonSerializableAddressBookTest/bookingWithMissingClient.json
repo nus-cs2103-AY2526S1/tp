@@ -1,0 +1,11 @@
+{
+  "persons": [],
+  "bookings" : [ {
+    "description" : "Wedding Shoot",
+    "name" : "Alice Pauline",
+    "dateTime" : "14/10/2025 1200",
+    "packageType" : "PORTRAIT",
+    "tags" : [ "outdoor", "summer" ],
+    "isPaid" : "false"
+  } ]
+}

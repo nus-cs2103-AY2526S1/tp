@@ -11,8 +11,10 @@ import seedu.address.model.Model;
 public class ClearCommand extends Command {
 
     public static final String COMMAND_WORD = "clear";
-    public static final String MESSAGE_SUCCESS = "Address book has been cleared!";
-
+    public static final String MESSAGE_SUCCESS = "InSight has been cleared! Client and booking lists are now empty.";
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Clears InSight. \n"
+            + "Parameters: NIL \n"
+            + "Example: " + COMMAND_WORD;
 
     @Override
     public CommandResult execute(Model model) {

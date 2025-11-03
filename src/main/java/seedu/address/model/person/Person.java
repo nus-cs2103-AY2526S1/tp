@@ -23,18 +23,24 @@ public class Person {
 
     // Data fields
     private final Address address;
+    private final Status status;
     private final Set<Tag> tags = new HashSet<>();
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Status status, Address address, Set<Tag> tags) {
+        requireAllNonNull(name, phone, email, status, address, tags);
         this.name = name;
         this.phone = phone;
+        this.status = status;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+    }
+
+    public Status getStatus() {
+        return status;
     }
 
     public Name getName() {
@@ -85,14 +91,14 @@ public class Person {
         }
 
         // instanceof handles nulls
-        if (!(other instanceof Person)) {
+        if (!(other instanceof Person otherPerson)) {
             return false;
         }
 
-        Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
+                && status.equals(otherPerson.status)
                 && address.equals(otherPerson.address)
                 && tags.equals(otherPerson.tags);
     }
@@ -100,7 +106,7 @@ public class Person {
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, status, address, tags);
     }
 
     @Override
@@ -109,6 +115,7 @@ public class Person {
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
+                .add("status", status)
                 .add("address", address)
                 .add("tags", tags)
                 .toString();

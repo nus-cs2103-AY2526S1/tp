@@ -8,15 +8,24 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.logic.commands.AddBookingCommand;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.Command;
+import seedu.address.logic.commands.DeleteBookingCommand;
 import seedu.address.logic.commands.DeleteCommand;
+import seedu.address.logic.commands.EditBookingCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
+import seedu.address.logic.commands.ListBookingCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.MarkBookingCommand;
+import seedu.address.logic.commands.SortBookingCommand;
+import seedu.address.logic.commands.SortCommand;
+import seedu.address.logic.commands.UnmarkBookingCommand;
+import seedu.address.logic.commands.ViewBookingCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -56,11 +65,20 @@ public class AddressBookParser {
         case AddCommand.COMMAND_WORD:
             return new AddCommandParser().parse(arguments);
 
+        case AddBookingCommand.COMMAND_WORD:
+            return new AddBookingCommandParser().parse(arguments);
+
         case EditCommand.COMMAND_WORD:
             return new EditCommandParser().parse(arguments);
 
+        case EditBookingCommand.COMMAND_WORD:
+            return new EditBookingCommandParser().parse(arguments);
+
         case DeleteCommand.COMMAND_WORD:
             return new DeleteCommandParser().parse(arguments);
+
+        case DeleteBookingCommand.COMMAND_WORD:
+            return new DeleteBookingCommandParser().parse(arguments);
 
         case ClearCommand.COMMAND_WORD:
             return new ClearCommand();
@@ -71,11 +89,26 @@ public class AddressBookParser {
         case ListCommand.COMMAND_WORD:
             return new ListCommand();
 
+        case ListBookingCommand.COMMAND_WORD:
+            return new ListBookingCommand();
+
+        case ViewBookingCommand.COMMAND_WORD:
+            return new ViewBookingCommandParser().parse(arguments);
+
+        case MarkBookingCommand.COMMAND_WORD:
+            return new MarkBookingCommandParser().parse(arguments);
+
+        case UnmarkBookingCommand.COMMAND_WORD:
+            return new UnmarkBookingCommandParser().parse(arguments);
+
         case ExitCommand.COMMAND_WORD:
             return new ExitCommand();
-
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
+        case SortCommand.COMMAND_WORD:
+            return new SortCommand();
+        case SortBookingCommand.COMMAND_WORD:
+            return new SortBookingCommand();
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);
