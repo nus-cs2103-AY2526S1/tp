@@ -3,17 +3,37 @@
 }
 
 #copyButton {
-    -fx-background-color: dimgray;
+    -fx-background-color: #1B3A4B;
+    -fx-border-color: rgba(255,255,255,0.6);
+    -fx-border-width: 1;
+    -fx-border-radius: 0;
+    -fx-background-radius: 0;
+    -fx-padding: 4 10;
+    -fx-font-size: 11pt;
+    -fx-font-family: "Segoe UI Semibold", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 10, 0.2, 0, 1);
 }
 
 #copyButton:hover {
-    -fx-background-color: gray;
+    -fx-background-color: #2E9CA5;
 }
 
 #copyButton:armed {
-    -fx-background-color: darkgray;
+    -fx-background-color: #265E68;
 }
 
 #helpMessageContainer {
-    -fx-background-color: derive(#1d1d1d, 20%);
+    -fx-background-color: derive(#0d1b26, 20%);
+    -fx-border-color: rgba(255,255,255,0.35);
+    -fx-border-width: 1;
+    -fx-padding: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 12, 0.2, 0, 2);
+}
+
+#helpMessage {
+    -fx-text-fill: white;
+    -fx-font-size: 11pt;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    -fx-line-spacing: 2px;
 }

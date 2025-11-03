@@ -11,7 +11,8 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
-import seedu.address.model.person.Person;
+import seedu.address.model.appointment.Appointment;
+import seedu.address.model.patient.Patient;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -19,25 +20,29 @@ import seedu.address.model.person.Person;
 public class ModelManager implements Model {
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
 
-    private final AddressBook addressBook;
+    private final DoctorBase doctorBase;
     private final UserPrefs userPrefs;
-    private final FilteredList<Person> filteredPersons;
+    private final FilteredList<Patient> filteredPatients;
+    private Patient selectedPatient;
+    private ViewMode currentViewMode;
 
     /**
-     * Initializes a ModelManager with the given addressBook and userPrefs.
+     * Initializes a ModelManager with the given doctorBase and userPrefs.
      */
-    public ModelManager(ReadOnlyAddressBook addressBook, ReadOnlyUserPrefs userPrefs) {
-        requireAllNonNull(addressBook, userPrefs);
+    public ModelManager(ReadOnlyDoctorBase doctorBase, ReadOnlyUserPrefs userPrefs) {
+        requireAllNonNull(doctorBase, userPrefs);
 
-        logger.fine("Initializing with address book: " + addressBook + " and user prefs " + userPrefs);
+        logger.fine("Initializing with address book: " + doctorBase + " and user prefs " + userPrefs);
 
-        this.addressBook = new AddressBook(addressBook);
+        this.doctorBase = new DoctorBase(doctorBase);
         this.userPrefs = new UserPrefs(userPrefs);
-        filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        filteredPatients = new FilteredList<>(this.doctorBase.getPatientList());
+        selectedPatient = null;
+        currentViewMode = ViewMode.PATIENT_LIST;
     }
 
     public ModelManager() {
-        this(new AddressBook(), new UserPrefs());
+        this(new DoctorBase(), new UserPrefs());
     }
 
     //=========== UserPrefs ==================================================================================
@@ -65,67 +70,72 @@ public class ModelManager implements Model {
     }
 
     @Override
-    public Path getAddressBookFilePath() {
-        return userPrefs.getAddressBookFilePath();
+    public Path getDoctorBaseFilePath() {
+        return userPrefs.getDoctorBaseFilePath();
     }
 
     @Override
-    public void setAddressBookFilePath(Path addressBookFilePath) {
-        requireNonNull(addressBookFilePath);
-        userPrefs.setAddressBookFilePath(addressBookFilePath);
+    public void setDoctorBaseFilePath(Path doctorBaseFilePath) {
+        requireNonNull(doctorBaseFilePath);
+        userPrefs.setDoctorBaseFilePath(doctorBaseFilePath);
     }
 
-    //=========== AddressBook ================================================================================
+    //=========== DoctorBase ================================================================================
 
     @Override
-    public void setAddressBook(ReadOnlyAddressBook addressBook) {
-        this.addressBook.resetData(addressBook);
-    }
-
-    @Override
-    public ReadOnlyAddressBook getAddressBook() {
-        return addressBook;
+    public void setDoctorBase(ReadOnlyDoctorBase doctorBase) {
+        this.doctorBase.resetData(doctorBase);
     }
 
     @Override
-    public boolean hasPerson(Person person) {
-        requireNonNull(person);
-        return addressBook.hasPerson(person);
+    public ReadOnlyDoctorBase getDoctorBase() {
+        return doctorBase;
     }
 
     @Override
-    public void deletePerson(Person target) {
-        addressBook.removePerson(target);
+    public boolean hasPatient(Patient patient) {
+        requireNonNull(patient);
+        return doctorBase.hasPatient(patient);
     }
 
     @Override
-    public void addPerson(Person person) {
-        addressBook.addPerson(person);
-        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    public void deletePatient(Patient target) {
+        doctorBase.removePatient(target);
     }
 
     @Override
-    public void setPerson(Person target, Person editedPerson) {
-        requireAllNonNull(target, editedPerson);
-
-        addressBook.setPerson(target, editedPerson);
+    public void addPatient(Patient patient) {
+        doctorBase.addPatient(patient);
+        updateFilteredPatientList(PREDICATE_SHOW_ALL_PATIENTS);
     }
 
-    //=========== Filtered Person List Accessors =============================================================
+    @Override
+    public void setPatient(Patient target, Patient editedPatient) {
+        requireAllNonNull(target, editedPatient);
+
+        doctorBase.setPatient(target, editedPatient);
+    }
+
+    //=========== Filtered Patient List Accessors =============================================================
 
     /**
-     * Returns an unmodifiable view of the list of {@code Person} backed by the internal list of
-     * {@code versionedAddressBook}
+     * Returns an unmodifiable view of the list of {@code Patient} backed by the internal list of
+     * {@code versionedDoctorBase}
      */
     @Override
-    public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+    public ObservableList<Patient> getFilteredPatientList() {
+        return filteredPatients;
     }
 
     @Override
-    public void updateFilteredPersonList(Predicate<Person> predicate) {
+    public void updateFilteredPatientList(Predicate<Patient> predicate) {
         requireNonNull(predicate);
-        filteredPersons.setPredicate(predicate);
+        filteredPatients.setPredicate(predicate);
+    }
+
+    @Override
+    public ObservableList<Appointment> getUpcomingAppointments() {
+        return doctorBase.getUpcomingAppointmentList();
     }
 
     @Override
@@ -140,9 +150,40 @@ public class ModelManager implements Model {
         }
 
         ModelManager otherModelManager = (ModelManager) other;
-        return addressBook.equals(otherModelManager.addressBook)
+        return doctorBase.equals(otherModelManager.doctorBase)
                 && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+                && filteredPatients.equals(otherModelManager.filteredPatients);
     }
 
+    @Override
+    public Patient findPatientByNric(String targetNric) {
+        requireNonNull(targetNric);
+        for (Patient patient : doctorBase.getPatientList()) {
+            if (patient.getNric().toString().equalsIgnoreCase(targetNric)) {
+                return patient;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public Patient getSelectedPatient() {
+        return selectedPatient;
+    }
+
+    @Override
+    public void setSelectedPatient(Patient patient) {
+        selectedPatient = patient;
+    }
+
+    @Override
+    public ViewMode getViewMode() {
+        return currentViewMode;
+    }
+
+    @Override
+    public void setViewMode(ViewMode viewMode) {
+        requireNonNull(viewMode);
+        this.currentViewMode = viewMode;
+    }
 }

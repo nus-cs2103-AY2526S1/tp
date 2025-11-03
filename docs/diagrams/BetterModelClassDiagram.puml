@@ -4,18 +4,20 @@ skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
-AddressBook *-right-> "1" UniquePersonList
-AddressBook *-right-> "1" UniqueTagList
-UniqueTagList -[hidden]down- UniquePersonList
-UniqueTagList -[hidden]down- UniquePersonList
+DoctorBase *-right-> "1" UniquePatientList
+UniquePatientList -right-> Patient
+DoctorBase *-right-> "1" UniqueMedicalHistoryList
+UniqueMedicalHistoryList -right-> "*" MedicalHistory
+Patient -up-> "*" MedicalHistory
+Patient *--> Name
+Patient *--> Nric
+Patient *--> Gender
+Patient *--> Phone
+Patient *--> Email
+Patient *--> DateOfBirth
+Patient *--> Address
 
-UniqueTagList -right-> "*" Tag
-UniquePersonList -right-> Person
-
-Person -up-> "*" Tag
-
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+Patient -down-> "*" Appointment
+Appointment *--> Title
+Appointment *--> LocalDateTime
 @enduml
