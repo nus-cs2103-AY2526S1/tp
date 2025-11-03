@@ -6,10 +6,14 @@ import java.util.stream.Stream;
 
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.BloodType;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.EmergencyContact;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Organ;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Priority;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -36,7 +40,10 @@ public class EditPersonDescriptorBuilder {
         descriptor.setPhone(person.getPhone());
         descriptor.setEmail(person.getEmail());
         descriptor.setAddress(person.getAddress());
+        descriptor.setOrgan(person.getOrgan());
+        descriptor.setBloodType(person.getBloodType());
         descriptor.setTags(person.getTags());
+        descriptor.setPriority(person.getPriority());
     }
 
     /**
@@ -68,6 +75,93 @@ public class EditPersonDescriptorBuilder {
      */
     public EditPersonDescriptorBuilder withAddress(String address) {
         descriptor.setAddress(new Address(address));
+        return this;
+    }
+    /**
+     * Sets the {@code Organ} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withOrgan(String organ) {
+        descriptor.setOrgan(new Organ(organ));
+        return this;
+    }
+
+    /**
+     * Sets the {@code BloodType} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withBloodType(String bloodType) {
+        descriptor.setBloodType(new BloodType(bloodType));
+        return this;
+    }
+
+    /**
+     * Sets the {@code Priority} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withPriority(Integer priority) {
+        descriptor.setPriority(new Priority(priority));
+        return this;
+    }
+
+    /**
+     * Sets the {@code EmergencyContact} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withEmergencyContact(EmergencyContact emergencyContact) {
+        descriptor.setEmergencyContact(emergencyContact);
+        return this;
+    }
+
+    /**
+     * Sets the {@code EmergencyContact} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withEmergencyContact(String name, String phone, String relationship) {
+        descriptor.setEmergencyContact(new EmergencyContact(new Name(name), new Phone(phone), relationship));
+        return this;
+    }
+
+    /**
+     * Sets the {@code EmergencyContact} name of the {@code EditPersonDescriptor}
+     * that we are building.
+     */
+    public EditPersonDescriptorBuilder withEmergencyContactName(String name) {
+        descriptor.setEmergencyContactUpdate(
+            name, // name
+            "", // phone
+            "", // relationship
+            true, // hasNameUpdate
+            false, // hasPhoneUpdate
+            false // hasRelationUpdate
+        );
+        return this;
+    }
+
+    /**
+     * Sets the {@code EmergencyContact} phone of the {@code EditPersonDescriptor}
+     * that we are building.
+     */
+    public EditPersonDescriptorBuilder withEmergencyContactPhone(String phone) {
+        descriptor.setEmergencyContactUpdate(
+            "", // name
+            phone, // phone
+            "", // relationship
+            false, // hasNameUpdate
+            true, // hasPhoneUpdate
+            false // hasRelationUpdate
+        );
+        return this;
+    }
+
+    /**
+     * Sets the {@code EmergencyContact} relationship of the {@code EditPersonDescriptor}
+     * that we are building.
+     */
+    public EditPersonDescriptorBuilder withEmergencyContactRelationship(String relationship) {
+        descriptor.setEmergencyContactUpdate(
+            "", // name
+            "", // phone
+            relationship,
+            false, // hasNameUpdate
+            false, // hasPhoneUpdate
+            true // hasRelationUpdate
+        );
         return this;
     }
 

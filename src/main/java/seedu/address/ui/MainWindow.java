@@ -72,6 +72,10 @@ public class MainWindow extends UiPart<Stage> {
         return primaryStage;
     }
 
+    public ResultDisplay getResultDisplay() {
+        return resultDisplay;
+    }
+
     private void setAccelerators() {
         setAccelerator(helpMenuItem, KeyCombination.valueOf("F1"));
     }
@@ -119,7 +123,7 @@ public class MainWindow extends UiPart<Stage> {
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
-        CommandBox commandBox = new CommandBox(this::executeCommand);
+        CommandBox commandBox = new CommandBox(this::executeCommand, new HistoryNavigator(logic.getCommandHistory()));
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
     }
 

@@ -1,10 +1,17 @@
 package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_BLOODTYPE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_RELATION;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ORGAN;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PRIORITY;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
@@ -22,10 +29,14 @@ import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.BloodType;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.EmergencyContact;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Organ;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Priority;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -43,6 +54,12 @@ public class EditCommand extends Command {
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
+            + "[" + PREFIX_ORGAN + "ORGAN] "
+            + "[" + PREFIX_BLOODTYPE + "BLOOD TYPE] "
+            + "[" + PREFIX_PRIORITY + "PRIORITY] "
+            + "[" + PREFIX_EMERGENCY_NAME + "EMERGENCY_NAME] "
+            + "[" + PREFIX_EMERGENCY_PHONE + "EMERGENCY_PHONE] "
+            + "[" + PREFIX_EMERGENCY_RELATION + "EMERGENCY_RELATION] "
             + "[" + PREFIX_TAG + "TAG]...\n"
             + "Example: " + COMMAND_WORD + " 1 "
             + PREFIX_PHONE + "91234567 "
@@ -73,7 +90,7 @@ public class EditCommand extends Command {
         List<Person> lastShownList = model.getFilteredPersonList();
 
         if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+            throw new CommandException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, EditCommand.MESSAGE_USAGE));
         }
 
         Person personToEdit = lastShownList.get(index.getZeroBased());
@@ -92,16 +109,60 @@ public class EditCommand extends Command {
      * Creates and returns a {@code Person} with the details of {@code personToEdit}
      * edited with {@code editPersonDescriptor}.
      */
-    private static Person createEditedPerson(Person personToEdit, EditPersonDescriptor editPersonDescriptor) {
+    private static Person createEditedPerson(
+            Person personToEdit, EditPersonDescriptor editPersonDescriptor) throws CommandException {
         assert personToEdit != null;
 
         Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
+        Organ updatedOrgan = editPersonDescriptor.getOrgan().orElse(personToEdit.getOrgan());
+        BloodType updatedBloodType = editPersonDescriptor.getBloodType().orElse(personToEdit.getBloodType());
         Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Priority updatedPriority = editPersonDescriptor.getPriority().orElse(personToEdit.getPriority());
+        EmergencyContact updatedEmergencyContact;
+        if (editPersonDescriptor.hasEmergencyContactUpdate()) {
+            EmergencyContact currentEc = personToEdit.getEmergencyContact();
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+            if (editPersonDescriptor.hasEmergencyContactRelationUpdate()
+                && !editPersonDescriptor.hasEmergencyContactNameUpdate()
+                && !editPersonDescriptor.hasEmergencyContactPhoneUpdate()) {
+                if (currentEc == null) {
+                    throw new CommandException(
+                            "Cannot edit emergency contact relationship when no emergency contact exists.");
+                }
+            }
+
+            String newName = editPersonDescriptor.hasEmergencyContactNameUpdate()
+                    ? editPersonDescriptor.getEmergencyContactName() : (
+                    currentEc != null ? currentEc.getName().toString() : "");
+            String newPhone = editPersonDescriptor.hasEmergencyContactPhoneUpdate()
+                    ? editPersonDescriptor.getEmergencyContactPhone() : (
+                    currentEc != null ? currentEc.getPhone().toString() : "");
+            String newRelation = editPersonDescriptor.hasEmergencyContactRelationUpdate()
+                    ? editPersonDescriptor.getEmergencyContactRelation() : (
+                    currentEc != null ? currentEc.getRelationship() : "");
+
+            if (newName.isEmpty() && newPhone.isEmpty()) {
+                updatedEmergencyContact = null;
+            } else if (newName.isEmpty() || newPhone.isEmpty()) {
+                throw new CommandException(EmergencyContact.MESSAGE_CONSTRAINTS);
+            } else {
+                updatedEmergencyContact = new EmergencyContact(new Name(newName), new Phone(newPhone), newRelation);
+            }
+        } else {
+            updatedEmergencyContact = editPersonDescriptor.getEmergencyContact()
+                    .orElse(personToEdit.getEmergencyContact());
+        }
+
+        if (updatedEmergencyContact != null && updatedEmergencyContact.getPhone().equals(updatedPhone)) {
+            throw new CommandException(EmergencyContact.EMERGENCY_CONTACT_IS_RECIPIENT);
+        }
+
+        return new Person(updatedName,
+                updatedPhone, updatedEmail, updatedAddress, updatedOrgan, updatedBloodType,
+                updatedPriority, updatedTags, updatedEmergencyContact);
     }
 
     @Override
@@ -137,7 +198,18 @@ public class EditCommand extends Command {
         private Phone phone;
         private Email email;
         private Address address;
+        private Organ organ;
+        private BloodType bloodType;
         private Set<Tag> tags;
+        private Priority priority;
+        private EmergencyContact emergencyContact;
+
+        private String emergencyContactName;
+        private String emergencyContactPhone;
+        private String emergencyContactRelation;
+        private boolean hasEmergencyContactNameUpdate;
+        private boolean hasEmergencyContactPhoneUpdate;
+        private boolean hasEmergencyContactRelationUpdate;
 
         public EditPersonDescriptor() {}
 
@@ -150,14 +222,67 @@ public class EditCommand extends Command {
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
+            setOrgan(toCopy.organ);
+            setBloodType(toCopy.bloodType);
             setTags(toCopy.tags);
+            setPriority(toCopy.priority);
+            setEmergencyContact(toCopy.emergencyContact);
+
+            this.emergencyContactName = toCopy.emergencyContactName;
+            this.emergencyContactPhone = toCopy.emergencyContactPhone;
+            this.emergencyContactRelation = toCopy.emergencyContactRelation;
+            this.hasEmergencyContactNameUpdate = toCopy.hasEmergencyContactNameUpdate;
+            this.hasEmergencyContactPhoneUpdate = toCopy.hasEmergencyContactPhoneUpdate;
+            this.hasEmergencyContactRelationUpdate = toCopy.hasEmergencyContactRelationUpdate;
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, address, organ, bloodType, priority, tags,
+                    emergencyContact)
+                    || hasEmergencyContactNameUpdate
+                    || hasEmergencyContactPhoneUpdate
+                    || hasEmergencyContactRelationUpdate;
+        }
+
+        public void setEmergencyContactUpdate(String name, String phone, String relation,
+                                    boolean hasNameUpdate, boolean hasPhoneUpdate, boolean hasRelationUpdate) {
+            this.emergencyContactName = name;
+            this.emergencyContactPhone = phone;
+            this.emergencyContactRelation = relation;
+            this.hasEmergencyContactNameUpdate = hasNameUpdate;
+            this.hasEmergencyContactPhoneUpdate = hasPhoneUpdate;
+            this.hasEmergencyContactRelationUpdate = hasRelationUpdate;
+        }
+
+        public boolean hasEmergencyContactUpdate() {
+            return hasEmergencyContactNameUpdate || hasEmergencyContactPhoneUpdate || hasEmergencyContactRelationUpdate;
+        }
+
+        public boolean hasEmergencyContactNameUpdate() {
+            return hasEmergencyContactNameUpdate;
+        }
+
+        public boolean hasEmergencyContactPhoneUpdate() {
+            return hasEmergencyContactPhoneUpdate;
+        }
+
+        public boolean hasEmergencyContactRelationUpdate() {
+            return hasEmergencyContactRelationUpdate;
+        }
+
+        public String getEmergencyContactName() {
+            return emergencyContactName;
+        }
+
+        public String getEmergencyContactPhone() {
+            return emergencyContactPhone;
+        }
+
+        public String getEmergencyContactRelation() {
+            return emergencyContactRelation;
         }
 
         public void setName(Name name) {
@@ -192,6 +317,22 @@ public class EditCommand extends Command {
             return Optional.ofNullable(address);
         }
 
+        public void setOrgan(Organ organ) {
+            this.organ = organ;
+        }
+
+        public Optional<Organ> getOrgan() {
+            return Optional.ofNullable(organ);
+        }
+
+        public void setBloodType(BloodType bloodType) {
+            this.bloodType = bloodType;
+        }
+
+        public Optional<BloodType> getBloodType() {
+            return Optional.ofNullable(bloodType);
+        }
+
         /**
          * Sets {@code tags} to this object's {@code tags}.
          * A defensive copy of {@code tags} is used internally.
@@ -209,13 +350,28 @@ public class EditCommand extends Command {
             return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
         }
 
+        public void setPriority(Priority priority) {
+            this.priority = priority;
+        }
+
+        public Optional<Priority> getPriority() {
+            return Optional.ofNullable(priority);
+        }
+
+        public void setEmergencyContact(EmergencyContact emergencyContact) {
+            this.emergencyContact = emergencyContact;
+        }
+
+        public Optional<EmergencyContact> getEmergencyContact() {
+            return Optional.ofNullable(emergencyContact);
+        }
+
         @Override
         public boolean equals(Object other) {
             if (other == this) {
                 return true;
             }
 
-            // instanceof handles nulls
             if (!(other instanceof EditPersonDescriptor)) {
                 return false;
             }
@@ -225,7 +381,11 @@ public class EditCommand extends Command {
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(organ, otherEditPersonDescriptor.organ)
+                    && Objects.equals(tags, otherEditPersonDescriptor.tags)
+                    && Objects.equals(priority, otherEditPersonDescriptor.priority)
+                    && Objects.equals(bloodType, otherEditPersonDescriptor.bloodType)
+                    && Objects.equals(emergencyContact, otherEditPersonDescriptor.emergencyContact);
         }
 
         @Override
@@ -235,6 +395,10 @@ public class EditCommand extends Command {
                     .add("phone", phone)
                     .add("email", email)
                     .add("address", address)
+                    .add("organ", organ)
+                    .add("blood type", bloodType)
+                    .add("priority", priority)
+                    .add("emergency contact", emergencyContact)
                     .add("tags", tags)
                     .toString();
         }

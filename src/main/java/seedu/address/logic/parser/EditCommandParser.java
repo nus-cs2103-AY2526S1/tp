@@ -3,9 +3,15 @@ package seedu.address.logic.parser;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_BLOODTYPE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_RELATION;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ORGAN;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PRIORITY;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 
 import java.util.Collection;
@@ -17,6 +23,8 @@ import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.EmergencyContact;
+import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -32,7 +40,9 @@ public class EditCommandParser implements Parser<EditCommand> {
     public EditCommand parse(String args) throws ParseException {
         requireNonNull(args);
         ArgumentMultimap argMultimap =
-                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG);
+                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_ORGAN,
+                        PREFIX_BLOODTYPE, PREFIX_PRIORITY, PREFIX_TAG,
+                        PREFIX_EMERGENCY_NAME, PREFIX_EMERGENCY_PHONE, PREFIX_EMERGENCY_RELATION);
 
         Index index;
 
@@ -42,7 +52,9 @@ public class EditCommandParser implements Parser<EditCommand> {
             throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, EditCommand.MESSAGE_USAGE), pe);
         }
 
-        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS);
+        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_ORGAN,
+                PREFIX_BLOODTYPE, PREFIX_PRIORITY, PREFIX_EMERGENCY_NAME, PREFIX_EMERGENCY_PHONE,
+                PREFIX_EMERGENCY_RELATION);
 
         EditPersonDescriptor editPersonDescriptor = new EditPersonDescriptor();
 
@@ -58,7 +70,52 @@ public class EditCommandParser implements Parser<EditCommand> {
         if (argMultimap.getValue(PREFIX_ADDRESS).isPresent()) {
             editPersonDescriptor.setAddress(ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get()));
         }
+        if (argMultimap.getValue(PREFIX_ORGAN).isPresent()) {
+            editPersonDescriptor.setOrgan(ParserUtil.parseOrgan(argMultimap.getValue(PREFIX_ORGAN).get()));
+        }
+        if (argMultimap.getValue(PREFIX_BLOODTYPE).isPresent()) {
+            editPersonDescriptor.setBloodType(ParserUtil.parseBloodType(argMultimap.getValue(PREFIX_BLOODTYPE).get()));
+        }
+        if (argMultimap.getValue(PREFIX_PRIORITY).isPresent()) {
+            editPersonDescriptor.setPriority(ParserUtil.parsePriority(argMultimap.getValue(PREFIX_PRIORITY).get()));
+        }
+
         parseTagsForEdit(argMultimap.getAllValues(PREFIX_TAG)).ifPresent(editPersonDescriptor::setTags);
+        boolean hasEcName = argMultimap.getValue(PREFIX_EMERGENCY_NAME).isPresent();
+        boolean hasEcPhone = argMultimap.getValue(PREFIX_EMERGENCY_PHONE).isPresent();
+        boolean hasEcRelation = argMultimap.getValue(PREFIX_EMERGENCY_RELATION).isPresent();
+
+        if (hasEcName || hasEcPhone || hasEcRelation) {
+            String ecNameValue = argMultimap.getValue(PREFIX_EMERGENCY_NAME).orElse("");
+            String ecPhoneValue = argMultimap.getValue(PREFIX_EMERGENCY_PHONE).orElse("");
+            String ecRelationValue = argMultimap.getValue(PREFIX_EMERGENCY_RELATION).orElse("");
+            if (!ecNameValue.isEmpty()) {
+                ParserUtil.parseName(ecNameValue);
+            }
+            if (!ecPhoneValue.isEmpty()) {
+                ParserUtil.parsePhone(ecPhoneValue);
+            }
+            if (!ecNameValue.isEmpty() && !ecPhoneValue.isEmpty()) {
+                editPersonDescriptor.setEmergencyContact(
+                    new EmergencyContact(
+                        ParserUtil.parseName(ecNameValue),
+                        ParserUtil.parsePhone(ecPhoneValue),
+                        ecRelationValue
+                    )
+                );
+            } else {
+                editPersonDescriptor.setEmergencyContactUpdate(ecNameValue, ecPhoneValue, ecRelationValue,
+                                                            hasEcName, hasEcPhone, hasEcRelation);
+            }
+        }
+
+        if (editPersonDescriptor.getEmergencyContact().isPresent() && editPersonDescriptor.getPhone().isPresent()) {
+            EmergencyContact ec = editPersonDescriptor.getEmergencyContact().get();
+            Phone recipientPhone = editPersonDescriptor.getPhone().get();
+            if (ec != null && ec.getPhone().equals(recipientPhone)) {
+                throw new ParseException(EmergencyContact.EMERGENCY_CONTACT_IS_RECIPIENT);
+            }
+        }
 
         if (!editPersonDescriptor.isAnyFieldEdited()) {
             throw new ParseException(EditCommand.MESSAGE_NOT_EDITED);

@@ -3,9 +3,15 @@ package seedu.address.logic.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_BLOODTYPE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_RELATION;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ORGAN;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PRIORITY;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.testutil.Assert.assertThrows;
 
@@ -32,10 +38,24 @@ public class CommandTestUtil {
     public static final String VALID_PHONE_BOB = "22222222";
     public static final String VALID_EMAIL_AMY = "amy@example.com";
     public static final String VALID_EMAIL_BOB = "bob@example.com";
+    public static final String VALID_EMERGENCY_NAME_AMY = "Amy Emergency";
+    public static final String VALID_EMERGENCY_NAME_BOB = "Bob Emergency";
+    public static final String VALID_EMERGENCY_PHONE_AMY = "91234567";
+    public static final String VALID_EMERGENCY_PHONE_BOB = "98765432";
+    public static final String VALID_EMERGENCY_RELATION_AMY = "spouse";
+    public static final String VALID_EMERGENCY_RELATION_BOB = "parent";
     public static final String VALID_ADDRESS_AMY = "Block 312, Amy Street 1";
     public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
+    public static final String VALID_ORGAN_AMY = "liver";
+    public static final String VALID_ORGAN_BOB = "kidney";
     public static final String VALID_TAG_HUSBAND = "husband";
     public static final String VALID_TAG_FRIEND = "friend";
+    public static final Integer VALID_PRIORITY_AMY = 1;
+    public static final Integer VALID_PRIORITY_BOB = 3;
+    public static final Integer VALID_PRIORITY_HIGH = 1;
+    public static final Integer VALID_PRIORITY_LOW = 5;
+    public static final String VALID_BLOODTYPE_AMY = "O+";
+    public static final String VALID_BLOODTYPE_BOB = "O-";
 
     public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
     public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
@@ -43,17 +63,37 @@ public class CommandTestUtil {
     public static final String PHONE_DESC_BOB = " " + PREFIX_PHONE + VALID_PHONE_BOB;
     public static final String EMAIL_DESC_AMY = " " + PREFIX_EMAIL + VALID_EMAIL_AMY;
     public static final String EMAIL_DESC_BOB = " " + PREFIX_EMAIL + VALID_EMAIL_BOB;
+    public static final String EMERGENCY_NAME_DESC_AMY = " " + PREFIX_EMERGENCY_NAME + VALID_EMERGENCY_NAME_AMY;
+    public static final String EMERGENCY_NAME_DESC_BOB = " " + PREFIX_EMERGENCY_NAME + VALID_EMERGENCY_NAME_BOB;
+    public static final String EMERGENCY_PHONE_DESC_AMY = " " + PREFIX_EMERGENCY_PHONE + VALID_EMERGENCY_PHONE_AMY;
+    public static final String EMERGENCY_PHONE_DESC_BOB = " " + PREFIX_EMERGENCY_PHONE + VALID_EMERGENCY_PHONE_BOB;
+    public static final String EMERGENCY_RELATION_DESC_AMY = " " + PREFIX_EMERGENCY_RELATION
+            + VALID_EMERGENCY_RELATION_AMY;
+    public static final String EMERGENCY_RELATION_DESC_BOB = " " + PREFIX_EMERGENCY_RELATION
+            + VALID_EMERGENCY_RELATION_BOB;
     public static final String ADDRESS_DESC_AMY = " " + PREFIX_ADDRESS + VALID_ADDRESS_AMY;
     public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
+    public static final String ORGAN_DESC_AMY = " " + PREFIX_ORGAN + VALID_ORGAN_AMY;
+    public static final String ORGAN_DESC_BOB = " " + PREFIX_ORGAN + VALID_ORGAN_BOB;
+    public static final String PRIORITY_DESC_AMY = " " + PREFIX_PRIORITY + VALID_PRIORITY_AMY;
+    public static final String PRIORITY_DESC_BOB = " " + PREFIX_PRIORITY + VALID_PRIORITY_BOB;
     public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
     public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String BLOODTYPE_DESC_AMY = " " + PREFIX_BLOODTYPE + VALID_BLOODTYPE_AMY;
+    public static final String BLOODTYPE_DESC_BOB = " " + PREFIX_BLOODTYPE + VALID_BLOODTYPE_BOB;
 
     public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
     public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
     public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
+    public static final String INVALID_EMERGENCY_NAME_DESC = " "
+            + PREFIX_EMERGENCY_NAME + "John&"; // '&' not allowed in names
+    public static final String INVALID_EMERGENCY_PHONE_DESC = " "
+            + PREFIX_EMERGENCY_PHONE + "911a"; // 'a' not allowed in phones
     public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
+    public static final String INVALID_ORGAN_DESC = " "
+            + PREFIX_ORGAN + "21"; // numeric characters not allowed for organ
     public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
-
+    public static final String INVALID_BLOODTYPE_DESC = " " + PREFIX_BLOODTYPE + "Z-";
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";
 
@@ -63,10 +103,13 @@ public class CommandTestUtil {
     static {
         DESC_AMY = new EditPersonDescriptorBuilder().withName(VALID_NAME_AMY)
                 .withPhone(VALID_PHONE_AMY).withEmail(VALID_EMAIL_AMY).withAddress(VALID_ADDRESS_AMY)
+                .withOrgan(VALID_ORGAN_AMY).withBloodType(VALID_BLOODTYPE_AMY).withPriority(VALID_PRIORITY_LOW)
                 .withTags(VALID_TAG_FRIEND).build();
         DESC_BOB = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
                 .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB)
-                .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND).build();
+                .withOrgan(VALID_ORGAN_BOB).withBloodType(VALID_BLOODTYPE_BOB).withPriority(VALID_PRIORITY_HIGH)
+                .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND)
+                .build();
     }
 
     /**
