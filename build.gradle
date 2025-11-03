@@ -40,6 +40,12 @@ task coverage(type: JacocoReport) {
     }
 }
 
+tasks.register('verifyAll') {
+    group = 'verification'  // shows up under "verification" in IntelliJ’s Gradle tool window
+    description = 'Runs tests and Checkstyle on both main and test sources.'
+    dependsOn 'checkstyleMain', 'checkstyleTest', 'test'
+}
+
 dependencies {
     String jUnitVersion = '5.4.0'
     String javaFxVersion = '17.0.7'
@@ -63,10 +69,17 @@ dependencies {
     testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter-api', version: jUnitVersion
 
     testRuntimeOnly group: 'org.junit.jupiter', name: 'junit-jupiter-engine', version: jUnitVersion
+
+    testImplementation "org.openjfx:javafx-controls:20:linux"
+    testImplementation "org.openjfx:javafx-swing:20:linux"
 }
 
 shadowJar {
-    archiveFileName = 'addressbook.jar'
+    archiveFileName = 'PropertyPal.jar'
+}
+
+run {
+    enableAssertions = true
 }
 
 defaultTasks 'clean', 'test'

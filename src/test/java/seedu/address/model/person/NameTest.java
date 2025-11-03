@@ -29,13 +29,17 @@ public class NameTest {
         assertFalse(Name.isValidName(" ")); // spaces only
         assertFalse(Name.isValidName("^")); // only non-alphanumeric characters
         assertFalse(Name.isValidName("peter*")); // contains non-alphanumeric characters
+        assertFalse(Name.isValidName("12345")); // starts with a non-letter
 
         // valid name
         assertTrue(Name.isValidName("peter jack")); // alphabets only
-        assertTrue(Name.isValidName("12345")); // numbers only
         assertTrue(Name.isValidName("peter the 2nd")); // alphanumeric characters
         assertTrue(Name.isValidName("Capital Tan")); // with capital letters
         assertTrue(Name.isValidName("David Roger Jackson Ray Jr 2nd")); // long names
+        assertTrue(Name.isValidName("Anne-Marie")); // with dash
+        assertTrue(Name.isValidName("Anna O'Hara")); // with apostrophe
+        assertTrue(Name.isValidName("S. T. Smith")); // with period
+        assertTrue(Name.isValidName("S. T. S/O Teo")); // with slash
     }
 
     @Test
@@ -44,6 +48,9 @@ public class NameTest {
 
         // same values -> returns true
         assertTrue(name.equals(new Name("Valid Name")));
+
+        // same values but lowercase -> returns true
+        assertTrue(name.equals(new Name("valid name")));
 
         // same object -> returns true
         assertTrue(name.equals(name));

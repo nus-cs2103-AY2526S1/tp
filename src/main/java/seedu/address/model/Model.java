@@ -53,6 +53,16 @@ public interface Model {
     ReadOnlyAddressBook getAddressBook();
 
     /**
+     * Returns true if a person with the same address as {@code person} exists in the address book.
+     */
+    boolean hasAddress(Person person);
+
+    /**
+     * Returns true if a person with the same name as {@code person} exists in the address book.
+     */
+    boolean hasName(Person person);
+
+    /**
      * Returns true if a person with the same identity as {@code person} exists in the address book.
      */
     boolean hasPerson(Person person);
@@ -84,4 +94,9 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Sorts the filtered person list by name in alphabetical order.
+     */
+    void sortFilteredPersonListByName();
 }
