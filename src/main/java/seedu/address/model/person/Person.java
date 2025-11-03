@@ -2,39 +2,58 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.booking.Booking;
 import seedu.address.model.tag.Tag;
 
 /**
  * Represents a Person in the address book.
- * Guarantees: details are present and not null, field values are validated, immutable.
+ * Guarantees: name is present and not null, field values are validated, immutable.
+ * Phone and Email are optional and can be null.
  */
 public class Person {
 
+    public static final int MAX_TAGS = 20;
+
     // Identity fields
     private final Name name;
-    private final Phone phone;
-    private final Email email;
+    private final Phone phone; // Can be null
+    private final Email email; // Can be null
 
     // Data fields
-    private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final List<Booking> bookings = new ArrayList<>();
 
     /**
-     * Every field must be present and not null.
+     * Name must be present. Phone and Email are optional (can be null).
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Set<Tag> tags) {
+        this(name, phone, email, tags, new ArrayList<>());
+    }
+
+    /**
+     * Constructor with bookings. Phone and Email are optional (can be null).
+     */
+    public Person(Name name, Phone phone, Email email, Set<Tag> tags, List<Booking> bookings) {
+        requireAllNonNull(name, tags);
+        if (tags.size() > MAX_TAGS) {
+            throw new IllegalArgumentException("Tag limit reached for " + name
+                    + ". Maximum 20 tags allowed. Remove existing tags before adding new ones.");
+        }
         this.name = name;
-        this.phone = phone;
-        this.email = email;
-        this.address = address;
+        this.phone = phone; // Can be null
+        this.email = email; // Can be null
         this.tags.addAll(tags);
+        if (bookings != null) {
+            this.bookings.addAll(bookings);
+        }
     }
 
     public Name getName() {
@@ -49,16 +68,20 @@ public class Person {
         return email;
     }
 
-    public Address getAddress() {
-        return address;
-    }
-
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
      */
     public Set<Tag> getTags() {
         return Collections.unmodifiableSet(tags);
+    }
+
+    /**
+     * Returns an immutable booking list, which throws {@code UnsupportedOperationException}
+     * if modification is attempted.
+     */
+    public List<Booking> getBookings() {
+        return Collections.unmodifiableList(bookings);
     }
 
     /**
@@ -91,16 +114,16 @@ public class Person {
 
         Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
-                && phone.equals(otherPerson.phone)
-                && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && Objects.equals(phone, otherPerson.phone)
+                && Objects.equals(email, otherPerson.email)
+                && tags.equals(otherPerson.tags)
+                && bookings.equals(otherPerson.bookings);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, tags, bookings);
     }
 
     @Override
@@ -109,8 +132,8 @@ public class Person {
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
-                .add("address", address)
                 .add("tags", tags)
+                .add("bookings", bookings)
                 .toString();
     }
 

@@ -1,5 +1,7 @@
 # Gradle build files
 /.gradle/
+/bin/
+**/*.class
 /build/
 src/main/resources/docs/
 
@@ -7,6 +9,9 @@ src/main/resources/docs/
 /.idea/
 /out/
 /*.iml
+
+# VSCode files
+.vscode/
 
 # Storage/log files
 /data/
@@ -21,3 +26,11 @@ src/test/data/sandbox/
 # MacOS custom attributes files created by Finder
 .DS_Store
 docs/_site/
+
+# Compiled class files
+*.class
+
+# VSCode workspace settings
+.vscode/
+
+eclipse-java-formatter.xml

@@ -22,6 +22,15 @@ checkstyle {
 
 test {
     useJUnitPlatform()
+    testLogging {
+        events "passed", "skipped", "failed"
+
+        showExceptions true
+        exceptionFormat "full"
+        showCauses true
+        showStackTraces true
+        showStandardStreams = false
+    }
     finalizedBy jacocoTestReport
 }
 
@@ -66,7 +75,12 @@ dependencies {
 }
 
 shadowJar {
-    archiveFileName = 'addressbook.jar'
+    archiveFileName = 'FirstImpressions.jar'
+}
+
+run {
+    jvmArgs = ['-ea']
+    enableAssertions = true
 }
 
 defaultTasks 'clean', 'test'
