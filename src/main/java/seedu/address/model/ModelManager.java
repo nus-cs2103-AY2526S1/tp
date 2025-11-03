@@ -4,6 +4,7 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -17,7 +18,12 @@ import seedu.address.model.person.Person;
  * Represents the in-memory model of the address book data.
  */
 public class ModelManager implements Model {
+
+
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
+
+    private final java.util.List<AddressBook> addressBookHistory = new java.util.ArrayList<>();
+    private int historyPointer = -1;
 
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
@@ -34,8 +40,12 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        commitAddressBook();
     }
-
+    /**
+     * Initializes a ModelManager with default address book and user preferences.
+     * Also commits the initial state to the undo/redo history.
+     */
     public ModelManager() {
         this(new AddressBook(), new UserPrefs());
     }
@@ -76,6 +86,52 @@ public class ModelManager implements Model {
     }
 
     //=========== AddressBook ================================================================================
+    private void pushCurrentStateToHistory() {
+        while (addressBookHistory.size() > historyPointer + 1) {
+            addressBookHistory.remove(addressBookHistory.size() - 1);
+        }
+        addressBookHistory.add(new AddressBook(this.addressBook));
+        historyPointer = addressBookHistory.size() - 1;
+    }
+
+    @Override
+    public void commitAddressBook() {
+        pushCurrentStateToHistory();
+        logger.fine("Committed address book state. historySize=" + addressBookHistory.size()
+                + " pointer=" + historyPointer);
+    }
+
+    @Override
+    public boolean canUndoAddressBook() {
+        return historyPointer > 0;
+    }
+
+    @Override
+    public void undoAddressBook() {
+        if (!canUndoAddressBook()) {
+            throw new IllegalStateException("No previous state to undo to");
+        }
+        historyPointer--;
+        AddressBook previous = addressBookHistory.get(historyPointer);
+        this.addressBook.resetData(previous);
+        this.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    }
+
+    @Override
+    public boolean canRedoAddressBook() {
+        return historyPointer < addressBookHistory.size() - 1;
+    }
+
+    @Override
+    public void redoAddressBook() {
+        if (!canRedoAddressBook()) {
+            throw new IllegalStateException("No next state to redo to");
+        }
+        historyPointer++;
+        AddressBook next = addressBookHistory.get(historyPointer);
+        this.addressBook.resetData(next);
+        this.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    }
 
     @Override
     public void setAddressBook(ReadOnlyAddressBook addressBook) {
@@ -111,11 +167,16 @@ public class ModelManager implements Model {
         addressBook.setPerson(target, editedPerson);
     }
 
+    @Override
+    public void sortPersonList(Comparator<Person> comparator) {
+        requireNonNull(comparator);
+        addressBook.sortPersons(comparator);
+    }
+
     //=========== Filtered Person List Accessors =============================================================
 
     /**
-     * Returns an unmodifiable view of the list of {@code Person} backed by the internal list of
-     * {@code versionedAddressBook}
+     * Returns an unmodifiable view of the list of {@code Person} backed by the internal filtered list.
      */
     @Override
     public ObservableList<Person> getFilteredPersonList() {
@@ -144,5 +205,4 @@ public class ModelManager implements Model {
                 && userPrefs.equals(otherModelManager.userPrefs)
                 && filteredPersons.equals(otherModelManager.filteredPersons);
     }
-
 }

@@ -1,0 +1,42 @@
+@startuml
+' NoteCommandParser Class Diagram
+
+hide circle
+skinparam classAttributeIconSize 0
+
+' -----------------
+' Classes
+' -----------------
+class NoteCommandParser {
+    +parse(args: String): NoteCommand
+}
+
+interface Parser<T> {
+    +parse(String): T
+}
+
+class NoteCommand {
+    +NoteCommand(index: Index, note: Note)
+    +execute(model: Model): CommandResult
+}
+
+class Index
+class Note
+class ParseException
+class ArgumentMultimap
+class ArgumentTokenizer
+class ParserUtil
+
+' -----------------
+' Relationships
+' -----------------
+NoteCommandParser ..|> Parser : implements
+NoteCommandParser ..> NoteCommand : creates >
+NoteCommandParser ..> Index : uses >
+NoteCommandParser ..> Note : uses >
+NoteCommandParser ..> ParseException : throws >
+NoteCommandParser ..> ArgumentMultimap : uses >
+NoteCommandParser ..> ArgumentTokenizer : uses >
+NoteCommandParser ..> ParserUtil : uses >
+
+@enduml

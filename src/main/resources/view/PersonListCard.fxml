@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.FlowPane?>
@@ -9,28 +10,78 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<HBox id="cardPane" fx:id="cardPane" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+<HBox fx:id="cardPane"
+      xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      style="-fx-border-radius: 12;
+             -fx-background-radius: 12;
+             -fx-padding: 12 16 12 16;
+             -fx-border-color: #ddd;
+             -fx-border-width: 1;">
+
   <GridPane HBox.hgrow="ALWAYS">
     <columnConstraints>
       <ColumnConstraints hgrow="SOMETIMES" minWidth="10" prefWidth="150" />
     </columnConstraints>
-    <VBox alignment="CENTER_LEFT" minHeight="105" GridPane.columnIndex="0">
+
+    <VBox alignment="TOP_LEFT" spacing="8" GridPane.columnIndex="0">
       <padding>
-        <Insets top="5" right="5" bottom="5" left="15" />
+        <Insets top="6" right="6" bottom="6" left="15" />
       </padding>
-      <HBox spacing="0.5" alignment="CENTER_LEFT">
-        <Label fx:id="id" styleClass="cell_big_label">
+
+      <!-- Name + ID -->
+      <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label fx:id="id" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: white;">
           <minWidth>
-            <!-- Ensures that the label text is never truncated -->
             <Region fx:constant="USE_PREF_SIZE" />
           </minWidth>
         </Label>
-        <Label fx:id="name" text="\$first" styleClass="cell_big_label" />
+        <Label fx:id="name" text="$first" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: white;" />
       </HBox>
-      <FlowPane fx:id="tags" />
-      <Label fx:id="phone" styleClass="cell_small_label" text="\$phone" />
-      <Label fx:id="address" styleClass="cell_small_label" text="\$address" />
-      <Label fx:id="email" styleClass="cell_small_label" text="\$email" />
+
+      <!-- Priority Badge -->
+      <Label fx:id="priority"
+             style="-fx-font-size: 11px; -fx-font-weight: bold;"
+             wrapText="false" />
+
+      <!-- Tags -->
+      <FlowPane fx:id="tags" hgap="6" vgap="4" style="-fx-background-color: transparent;"/>
+
+      <!-- Details -->
+      <Label fx:id="phone" style="-fx-font-size: 13px; -fx-text-fill: white;" text="$phone" />
+      <Label fx:id="address" style="-fx-font-size: 13px; -fx-text-fill: white;" text="$address" />
+      <Label fx:id="email" style="-fx-font-size: 13px; -fx-text-fill: white;" text="$email" />
+      <Label fx:id="company" style="-fx-font-size: 13px; -fx-text-fill: white;" text="$company" />
+
+      <!-- Note + Timestamp -->
+      <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label fx:id="note" style="-fx-font-size: 13px; -fx-text-fill: white;" text="$note" wrapText="true" maxWidth="400" />
+
+        <HBox spacing="4" alignment="CENTER_LEFT">
+          <!-- Clock icon -->
+          <Label fx:id="timestampIcon"
+                 text="🕒"
+                 style="-fx-font-size: 12px; -fx-text-fill: white;"
+                 visible="false"
+                 managed="false" />
+
+          <Label fx:id="noteTimestamp"
+                 style="-fx-font-size: 12px; -fx-text-fill: white;"
+                 visible="false"
+                 managed="false" />
+
+          <!-- Show Note Timestamp Button -->
+          <Button fx:id="showNoteTimeButton"
+                  text="⏱"
+                  style="-fx-background-color: transparent;
+                         -fx-cursor: hand;
+                         -fx-font-size: 12px;
+                         -fx-text-fill: white;
+                         -fx-padding: 0;"
+                  onAction="#handleShowNoteTime" />
+        </HBox>
+      </HBox>
+
     </VBox>
   </GridPane>
 </HBox>

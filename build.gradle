@@ -20,6 +20,10 @@ checkstyle {
     toolVersion = '11.0.0'
 }
 
+run {
+    enableAssertions = true
+}
+
 test {
     useJUnitPlatform()
     finalizedBy jacocoTestReport
@@ -67,6 +71,10 @@ dependencies {
 
 shadowJar {
     archiveFileName = 'addressbook.jar'
+}
+
+application {
+    mainClass.set("seedu/address/Main")
 }
 
 defaultTasks 'clean', 'test'

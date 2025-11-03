@@ -23,17 +23,38 @@ public class Person {
 
     // Data fields
     private final Address address;
+    private final Company company;
+    private final Note note;
+    private final Priority priority;
     private final Set<Tag> tags = new HashSet<>();
 
     /**
-     * Every field must be present and not null.
+     * Every field must be present and not null except email, address, company, note, and priority.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Address address, Company company, Set<Tag> tags) {
+        this(name, phone, email, address, company, tags, null, null);
+    }
+
+    /**
+     * Every field must be present and not null except email, address, company, note, and priority.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Company company, Set<Tag> tags, Note note) {
+        this(name, phone, email, address, company, tags, note, null);
+    }
+
+    /**
+     * Every field must be present and not null except email, address, company, note, and priority.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Company company,
+                  Set<Tag> tags, Note note, Priority priority) {
+        requireAllNonNull(name, phone, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.company = company;
+        this.note = note;
+        this.priority = priority;
         this.tags.addAll(tags);
     }
 
@@ -53,6 +74,18 @@ public class Person {
         return address;
     }
 
+    public Company getCompany() {
+        return company;
+    }
+
+    public Note getNote() {
+        return note;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
@@ -62,7 +95,7 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns true if both persons have the same name and phone number.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +104,8 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getName().equals(getName())
+                && otherPerson.getPhone().equals(getPhone());
     }
 
     /**
@@ -92,15 +126,17 @@ public class Person {
         Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
-                && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
+                && Objects.equals(email, otherPerson.email)
+                && Objects.equals(address, otherPerson.address)
+                && Objects.equals(company, otherPerson.company)
+                && Objects.equals(note, otherPerson.note)
+                && Objects.equals(priority, otherPerson.priority)
                 && tags.equals(otherPerson.tags);
     }
 
     @Override
     public int hashCode() {
-        // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, company, note, priority, tags);
     }
 
     @Override
@@ -110,8 +146,10 @@ public class Person {
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
+                .add("company", company)
+                .add("note", note)
+                .add("priority", priority)
                 .add("tags", tags)
                 .toString();
     }
-
 }
