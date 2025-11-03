@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.event.EventAlias;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -24,17 +25,27 @@ public class Person {
     // Data fields
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final EventAlias linkedEventAlias;
 
     /**
-     * Every field must be present and not null.
+     * Every field (except event) must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
+    public Person(Name name, Phone phone, Email email, Address address,
+                  Set<Tag> tags, EventAlias linkedEventAlias) {
         requireAllNonNull(name, phone, email, address, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+        this.linkedEventAlias = linkedEventAlias;
+    }
+
+    /**
+     * Another constructor for default
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
+        this(name, phone, email, address, tags, null);
     }
 
     public Name getName() {
@@ -59,6 +70,10 @@ public class Person {
      */
     public Set<Tag> getTags() {
         return Collections.unmodifiableSet(tags);
+    }
+
+    public EventAlias getEventAlias() {
+        return linkedEventAlias;
     }
 
     /**
@@ -111,6 +126,7 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("event", linkedEventAlias == null ? "No event" : linkedEventAlias.toString())
                 .toString();
     }
 

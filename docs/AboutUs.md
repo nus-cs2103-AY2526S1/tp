@@ -7,53 +7,53 @@ We are a team based in the [School of Computing, National University of Singapor
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
-## Project team
+## T10-2
 
-### John Doe
+### Zheng wei
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jaxwong.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
+[[github](https://github.com/jaxwong)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Team Lead
-* Responsibilities: UI
+* Responsibilities: Model
 
-### Johnny Doe
+### Low En Xi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/enxi-low.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Data
-
-### Jean Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/enxi-low)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Storage
 
-### James Doe
+### Chan Wei Lun
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/wailon18.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/wailon18)] [[portfolio](team/johndoe.md)]
+
+* Role: Developer
+* Responsibilities: Logic
+
+### Tan Jun Hao
+
+<img src="images/geekygooble.png" width="200px">
+
+[[github](http://github.com/geekygooble)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
 * Responsibilities: UI
+
+### Jerome Goh Rih Yu
+
+<img src="images/jeromegohry.png" width="200px">
+
+[[github](https://github.com/JeromeGohRY)]
+[[portfolio](team/johndoe.md)]
+
+* Role: Developer
+* Responsibilities: Model

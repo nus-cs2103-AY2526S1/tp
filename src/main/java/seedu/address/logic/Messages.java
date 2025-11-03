@@ -5,7 +5,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import seedu.address.logic.parser.Prefix;
+import seedu.address.model.event.Event;
 import seedu.address.model.person.Person;
+import seedu.address.model.todo.Todo;
 
 /**
  * Container for user visible messages.
@@ -14,10 +16,14 @@ public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
+    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided must be "
+            + "within the displayed range!";
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
+    public static final String MESSAGE_EVENTS_LISTED_OVERVIEW = "%1$d events listed!";
+    public static final String MESSAGE_INVALID_TODO_DISPLAYED_INDEX = "The todo index provided must be "
+            + "within the displayed range!";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -45,6 +51,35 @@ public class Messages {
                 .append(person.getAddress())
                 .append("; Tags: ");
         person.getTags().forEach(builder::append);
+        return builder.toString();
+    }
+
+    /**
+     * Formats the {@code event} for display to the user.
+     */
+    public static String format(Event event) {
+        final StringBuilder builder = new StringBuilder();
+        builder.append(event.getName())
+                .append("; Start: ")
+                .append(event.getStart())
+                .append("; End: ")
+                .append(event.getEnd())
+                .append("; Description: ")
+                .append(event.getDescription());
+        return builder.toString();
+    }
+
+    /**
+     * Formats the {@code todo} for display to the user.
+     * @return
+     */
+    public static String format(Todo todo) {
+        final StringBuilder builder = new StringBuilder();
+        builder.append(todo.getTodoName())
+                .append("; Description: ")
+                .append(todo.getTodoDescription())
+                .append("; Contact Name: ")
+                .append(todo.getContactNameDisplay());
         return builder.toString();
     }
 

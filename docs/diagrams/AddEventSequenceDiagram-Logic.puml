@@ -1,0 +1,64 @@
+@startuml
+!include style.puml
+skinparam ArrowFontStyle plain
+
+box Logic LOGIC_COLOR_T1
+participant ":LogicManager" as LogicManager LOGIC_COLOR
+participant ":AddressBookParser" as AddressBookParser LOGIC_COLOR
+participant ":AddEventCommandParser" as AddEventCommandParser LOGIC_COLOR
+participant "a:AddEventCommand" as AddEventCommand LOGIC_COLOR
+end box
+
+box Model MODEL_COLOR_T1
+participant ":Model" as Model MODEL_COLOR
+end box
+
+[-> LogicManager : execute("add-event...")
+activate LogicManager
+
+LogicManager -> AddressBookParser : parseCommand("add-event...")
+activate AddressBookParser
+
+create AddEventCommandParser
+AddressBookParser -> AddEventCommandParser
+activate AddEventCommandParser
+
+AddEventCommandParser --> AddressBookParser
+deactivate AddEventCommandParser
+
+AddressBookParser -> AddEventCommandParser : parse(arguments)
+activate AddEventCommandParser
+
+create AddEventCommand
+AddEventCommandParser -> AddEventCommand
+activate AddEventCommand
+
+AddEventCommand --> AddEventCommandParser : a
+deactivate AddEventCommand
+
+AddEventCommandParser --> AddressBookParser : a
+deactivate AddEventCommandParser
+
+AddEventCommandParser -[hidden]-> AddressBookParser
+destroy AddEventCommandParser
+
+AddressBookParser --> LogicManager : a
+deactivate AddressBookParser
+
+LogicManager -> AddEventCommand : execute(model)
+activate AddEventCommand
+
+AddEventCommand -> Model : addEvent(toAdd)
+activate Model
+
+Model --> AddEventCommand
+deactivate Model
+
+AddEventCommand --> LogicManager : result
+deactivate AddEventCommand
+AddEventCommand -[hidden]-> LogicManager : result
+destroy AddEventCommand
+
+[<--LogicManager
+deactivate LogicManager
+@enduml
