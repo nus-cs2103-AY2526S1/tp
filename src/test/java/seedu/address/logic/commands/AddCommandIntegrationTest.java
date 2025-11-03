@@ -45,4 +45,15 @@ public class AddCommandIntegrationTest {
                 AddCommand.MESSAGE_DUPLICATE_PERSON);
     }
 
+    @Test
+    public void execute_addPersonWithNonExistentTag_throwsCommandException() {
+        Person personWithBadTag = new PersonBuilder()
+                .withName("Bad Tag Person")
+                .withClassTags("NonExistentTag")
+                .build();
+        AddCommand addCommand = new AddCommand(personWithBadTag);
+
+        assertCommandFailure(addCommand, model,
+                String.format(Messages.MESSAGE_TAGS_NOT_FOUND, "NonExistentTag"));
+    }
 }

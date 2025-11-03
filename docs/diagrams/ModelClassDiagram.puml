@@ -13,14 +13,21 @@ Class ModelManager
 Class UserPrefs
 
 Class UniquePersonList
+Class UniqueClassTagList
 Class Person
 Class Address
 Class Email
 Class Name
 Class Phone
-Class Tag
-
-Class I #FFFFFF
+Class StudentId
+Class ClassTag
+Class AttendanceList
+Class Attendance
+Class Date
+Class FeeTracker
+Class Month
+Class PerformanceList
+Class PerformanceNote
 }
 
 Class HiddenOutside #FFFFFF
@@ -36,19 +43,29 @@ ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
 AddressBook *--> "1" UniquePersonList
+AddressBook *--> "1" UniqueClassTagList
+AddressBook *--> "1" FeeTracker
+
 UniquePersonList --> "~* all" Person
+UniqueClassTagList --> "~* all" ClassTag
 Person *--> Name
 Person *--> Phone
 Person *--> Email
 Person *--> Address
-Person *--> "*" Tag
+Person *--> StudentId
+Person --> "*" ClassTag
+Person *--> AttendanceList
+Person --> "1" Month : enrolledMonth
+Person *--> PerformanceList
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+AttendanceList --> "*" Attendance
+Attendance --> Date
+Attendance --> ClassTag
 
-Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+PerformanceList --> "*" PerformanceNote
+PerformanceNote --> Date
+PerformanceNote --> ClassTag
+
 
 ModelManager --> "~* filtered" Person
 @enduml

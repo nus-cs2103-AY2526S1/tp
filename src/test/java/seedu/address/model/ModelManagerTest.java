@@ -11,16 +11,42 @@ import static seedu.address.testutil.TypicalPersons.BENSON;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.model.fee.FeeState;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Person;
+import seedu.address.model.person.StudentId;
+import seedu.address.model.tag.ClassTag;
+import seedu.address.model.tag.exceptions.ClassTagNotFoundException;
+import seedu.address.model.tag.exceptions.DuplicateClassTagException;
+import seedu.address.model.time.Date;
+import seedu.address.model.time.Month;
 import seedu.address.testutil.AddressBookBuilder;
 
 public class ModelManagerTest {
 
     private ModelManager modelManager = new ModelManager();
+
+    /**
+     * Pays all months from the person's enrolled month up to (but not including) the target month.
+     * This is needed now that marking a later month as PAID requires all earlier months to be PAID first.
+     */
+    private void payAllMonthsBefore(ModelManager mm, Person p, Month target) {
+        Month enrolled = p.getEnrolledMonth();
+        if (enrolled == null) {
+            return;
+        }
+        Month cur = enrolled;
+        while (cur.isBefore(target)) {
+            mm.markPaid(p.getStudentId(), cur);
+            cur = cur.plusMonths(1);
+        }
+    }
 
     @Test
     public void constructor() {
@@ -93,6 +119,140 @@ public class ModelManagerTest {
         assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
     }
 
+    //=========== ClassTag Tests ===================================================================
+
+    @Test
+    public void hasClassTag_nullClassTag_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.hasClassTag(null));
+    }
+
+    @Test
+    public void hasClassTag_tagNotInAddressBook_returnsFalse() {
+        assertFalse(modelManager.hasClassTag(new ClassTag("NotInBook")));
+    }
+
+    @Test
+    public void hasClassTag_tagInAddressBook_returnsTrue() {
+        ClassTag tag = new ClassTag("InBook");
+        modelManager.addClassTag(tag);
+        assertTrue(modelManager.hasClassTag(tag));
+    }
+
+    @Test
+    public void addClassTag_duplicateTag_throwsDuplicateClassTagException() {
+        ClassTag tag = new ClassTag("Duplicate");
+        modelManager.addClassTag(tag);
+        assertThrows(DuplicateClassTagException.class, () -> modelManager.addClassTag(tag));
+    }
+
+    @Test
+    public void deleteClassTag_tagExists_removesTag() {
+        ClassTag tag = new ClassTag("ToDelete");
+        modelManager.addClassTag(tag);
+        assertTrue(modelManager.hasClassTag(tag));
+
+        modelManager.deleteClassTag(tag);
+        assertFalse(modelManager.hasClassTag(tag));
+    }
+
+    @Test
+    public void deleteClassTag_tagDoesNotExist_throwsClassTagNotFoundException() {
+        ClassTag tag = new ClassTag("NonExistent");
+        assertThrows(ClassTagNotFoundException.class, () -> modelManager.deleteClassTag(tag));
+    }
+
+    @Test
+    public void deleteClassTag_nullTag_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.deleteClassTag(null));
+    }
+
+    @Test
+    public void findClassTag_tagExistsExactCase_returnsTag() {
+        AddressBook addressBook = new AddressBook();
+        ClassTag tag = new ClassTag("Math_Sec3");
+        addressBook.addClassTag(tag);
+        modelManager = new ModelManager(addressBook, new UserPrefs());
+
+        Optional<ClassTag> found = modelManager.findClassTag(new ClassTag("Math_Sec3"));
+        assertTrue(found.isPresent());
+        assertEquals(tag, found.get()); // Should return the original object
+    }
+
+    @Test
+    public void findClassTag_tagExistsDifferentCase_returnsTag() {
+        AddressBook addressBook = new AddressBook();
+        ClassTag tag = new ClassTag("Math_Sec3");
+        addressBook.addClassTag(tag);
+        modelManager = new ModelManager(addressBook, new UserPrefs());
+
+        Optional<ClassTag> found = modelManager.findClassTag(new ClassTag("math_sec3")); // Search lowercase
+        assertTrue(found.isPresent());
+        assertEquals(tag, found.get()); // Should return the original object ("Math_Sec3")
+    }
+
+    @Test
+    public void findClassTag_tagDoesNotExist_returnsEmpty() {
+        AddressBook addressBook = new AddressBook();
+        addressBook.addClassTag(new ClassTag("Math_Sec3"));
+        modelManager = new ModelManager(addressBook, new UserPrefs());
+
+        Optional<ClassTag> found = modelManager.findClassTag(new ClassTag("Physics"));
+        assertTrue(found.isEmpty());
+    }
+
+    @Test
+    public void findClassTag_emptyTagList_returnsEmpty() {
+        // modelManager is already initialized with an empty address book by default setup
+        Optional<ClassTag> found = modelManager.findClassTag(new ClassTag("Anything"));
+        assertTrue(found.isEmpty());
+    }
+
+    @Test
+    public void findClassTag_nullTag_throwsNullPointerException() {
+        // The implementation uses requireNonNull, so this confirms that check
+        assertThrows(NullPointerException.class, () -> modelManager.findClassTag(null));
+    }
+
+    @Test
+    public void isClassTagInUse_tagNotUsedByAnyPerson_returnsFalse() {
+        ClassTag unusedTag = new ClassTag("UnusedTag");
+        modelManager.addClassTag(unusedTag);
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+        assertFalse(modelManager.isClassTagInUse(unusedTag));
+    }
+
+    @Test
+    public void isClassTagInUse_tagUsedByOnePerson_returnsTrue() {
+        ClassTag mathTag = new ClassTag("Sec3_Maths");
+        modelManager.addClassTag(mathTag);
+        modelManager.addPerson(ALICE);
+        assertTrue(modelManager.isClassTagInUse(mathTag));
+    }
+
+    @Test
+    public void isClassTagInUse_tagUsedByMultiplePersons_returnsTrue() {
+        ClassTag mathTag = new ClassTag("Sec3_Maths");
+        modelManager.addClassTag(mathTag);
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+        assertTrue(modelManager.isClassTagInUse(mathTag));
+    }
+
+    @Test
+    public void isClassTagInUse_tagNotInTagList_returnsFalse() {
+        ClassTag nonExistentTag = new ClassTag("NonExistent");
+        modelManager.addPerson(ALICE);
+        assertFalse(modelManager.isClassTagInUse(nonExistentTag));
+    }
+
+    @Test
+    public void isClassTagInUse_emptyPersonList_returnsFalse() {
+        ClassTag tag = new ClassTag("SomeTag");
+        modelManager.addClassTag(tag);
+        assertFalse(modelManager.isClassTagInUse(tag));
+    }
+
     @Test
     public void equals() {
         AddressBook addressBook = new AddressBookBuilder().withPerson(ALICE).withPerson(BENSON).build();
@@ -128,5 +288,276 @@ public class ModelManagerTest {
         UserPrefs differentUserPrefs = new UserPrefs();
         differentUserPrefs.setAddressBookFilePath(Paths.get("differentFilePath"));
         assertFalse(modelManager.equals(new ModelManager(addressBook, differentUserPrefs)));
+    }
+
+    @Test
+    public void getPersonById_existingAndNonExistingId_returnsCorrectResult() {
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+
+        // existing ID → should return Optional containing the correct person
+        assertTrue(modelManager.getPersonById(ALICE.getStudentId()).isPresent());
+        assertEquals(ALICE, modelManager.getPersonById(ALICE.getStudentId()).get());
+
+        // another existing ID
+        assertTrue(modelManager.getPersonById(BENSON.getStudentId()).isPresent());
+        assertEquals(BENSON, modelManager.getPersonById(BENSON.getStudentId()).get());
+
+        // non-existing ID → should return Optional.empty()
+        StudentId fakeId = new StudentId("4444");
+        assertTrue(modelManager.getPersonById(fakeId).isEmpty());
+    }
+
+    @Test
+    public void getPersonById_nullId_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.getPersonById(null));
+    }
+
+    @Test
+    public void paidAndUnpaidPredicates_currentMonth_basicBehaviour() {
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+
+        Month current = Month.now();
+
+        payAllMonthsBefore(modelManager, ALICE, current);
+        modelManager.markPaid(ALICE.getStudentId(), current);
+
+        Predicate<Person> paid = modelManager.paidStudents(current);
+        Predicate<Person> unpaid = modelManager.unpaidStudents(current);
+
+        assertTrue(paid.test(ALICE));
+        assertFalse(unpaid.test(ALICE));
+
+        assertFalse(paid.test(BENSON));
+        assertTrue(unpaid.test(BENSON));
+    }
+
+    @Test
+    public void getCurrentFeeState_defaultsAndOverrides() {
+        modelManager.addPerson(ALICE);
+        Month current = Month.now();
+
+        assertEquals(java.util.Optional.of(FeeState.UNPAID), modelManager.getCurrentFeeState(ALICE));
+
+        payAllMonthsBefore(modelManager, ALICE, current);
+        modelManager.markPaid(ALICE.getStudentId(), current);
+        assertEquals(java.util.Optional.of(FeeState.PAID), modelManager.getCurrentFeeState(ALICE));
+    }
+
+
+    @Test
+    public void markPaid_fails_whenEarlierMonthsUnpaid() {
+        modelManager.addPerson(ALICE);
+        Month current = Month.now();
+
+        assertThrows(IllegalStateException.class, () -> modelManager.markPaid(ALICE.getStudentId(), current));
+    }
+
+    @Test
+    public void markPaid_fails_whenAlreadyPaid() {
+        modelManager.addPerson(ALICE);
+        Month current = Month.now();
+
+        payAllMonthsBefore(modelManager, ALICE, current);
+        modelManager.markPaid(ALICE.getStudentId(), current);
+
+        assertThrows(IllegalStateException.class, () -> modelManager.markPaid(ALICE.getStudentId(), current));
+    }
+
+    @Test
+    public void markUnpaid_fails_whenAlreadyUnpaid() {
+        modelManager.addPerson(ALICE);
+        Month current = Month.now();
+
+        // With no explicit record, derived state is UNPAID; explicitly marking UNPAID again should fail
+        assertEquals(java.util.Optional.of(FeeState.UNPAID), modelManager.getCurrentFeeState(ALICE));
+        assertThrows(IllegalStateException.class, () -> modelManager.markUnpaid(ALICE.getStudentId(), current));
+    }
+
+    @Test
+    public void hasPersonWithId_existingAndNonExistingId_returnsCorrectResult() {
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+
+        // existing ID → should return true
+        assertTrue(modelManager.hasPersonWithId(ALICE.getStudentId()));
+        assertTrue(modelManager.hasPersonWithId(BENSON.getStudentId()));
+
+        // non-existing ID → should return false
+        StudentId fakeId = new StudentId("4444");
+        assertFalse(modelManager.hasPersonWithId(fakeId));
+    }
+
+    @Test
+    public void hasPersonWithId_nullId_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.hasPersonWithId(null));
+    }
+
+    //=========== Attendance Tests ===================================================================
+
+    @Test
+    public void markAttendance_validStudentAndDate_success() {
+        modelManager.addPerson(ALICE);
+        Date date = new Date("15012025");
+        ClassTag classTag = new ClassTag("Math");
+        modelManager.addClassTag(classTag);
+
+        modelManager.markAttendancePresent(ALICE.getStudentId(), date, classTag);
+
+        // Verify attendance was marked
+        Person updatedPerson = modelManager.getPersonById(ALICE.getStudentId()).get();
+        assertTrue(updatedPerson.getAttendanceList().hasAttendanceMarkedPresent(date, classTag));
+    }
+
+    @Test
+    public void markAttendance_nullStudentId_throwsNullPointerException() {
+        Date date = new Date("15012025");
+        ClassTag classTag = new ClassTag("Math");
+        assertThrows(NullPointerException.class, () -> modelManager.markAttendancePresent(null, date, classTag));
+    }
+
+    @Test
+    public void markAttendance_nullDate_throwsNullPointerException() {
+        modelManager.addPerson(ALICE);
+        ClassTag classTag = new ClassTag("Math");
+        assertThrows(NullPointerException.class, () ->
+                modelManager.markAttendancePresent(ALICE.getStudentId(), null, classTag));
+    }
+
+    @Test
+    public void markAttendanceAbsent_validStudentAndDate_success() {
+        modelManager.addPerson(ALICE);
+        Date date = new Date("15012025");
+        ClassTag classTag = new ClassTag("Math");
+        modelManager.addClassTag(classTag);
+
+        // Mark present first
+        modelManager.markAttendancePresent(ALICE.getStudentId(), date, classTag);
+
+        // Then mark absent
+        modelManager.markAttendanceAbsent(ALICE.getStudentId(), date, classTag);
+
+        // Verify attendance was marked as absent
+        Person updatedPerson = modelManager.getPersonById(ALICE.getStudentId()).get();
+        assertFalse(updatedPerson.getAttendanceList().hasAttendanceMarkedPresent(date, classTag));
+    }
+
+    @Test
+    public void markAttendanceAbsent_nullStudentId_throwsNullPointerException() {
+        Date date = new Date("15012025");
+        ClassTag classTag = new ClassTag("Math");
+        assertThrows(NullPointerException.class, () -> modelManager.markAttendanceAbsent(null, date, classTag));
+    }
+
+    @Test
+    public void markAttendanceAbsent_nullDate_throwsNullPointerException() {
+        modelManager.addPerson(ALICE);
+        ClassTag classTag = new ClassTag("Math");
+        assertThrows(NullPointerException.class, () ->
+                modelManager.markAttendanceAbsent(ALICE.getStudentId(), null, classTag));
+    }
+
+    @Test
+    public void markPresentAndMarkAbsentAttendance_multipleDates_success() {
+        modelManager.addPerson(ALICE);
+        Date date1 = new Date("15012025");
+        Date date2 = new Date("16012025");
+        ClassTag classTag = new ClassTag("Math");
+        modelManager.addClassTag(classTag);
+
+        // Mark two dates as present
+        modelManager.markAttendancePresent(ALICE.getStudentId(), date1, classTag);
+        modelManager.markAttendancePresent(ALICE.getStudentId(), date2, classTag);
+
+        Person updatedPerson = modelManager.getPersonById(ALICE.getStudentId()).get();
+        assertTrue(updatedPerson.getAttendanceList().hasAttendanceMarkedPresent(date1, classTag));
+        assertTrue(updatedPerson.getAttendanceList().hasAttendanceMarkedPresent(date2, classTag));
+
+        // Mark one date as absent
+        modelManager.markAttendanceAbsent(ALICE.getStudentId(), date1, classTag);
+
+        updatedPerson = modelManager.getPersonById(ALICE.getStudentId()).get();
+        assertFalse(updatedPerson.getAttendanceList().hasAttendanceMarkedPresent(date1, classTag));
+        assertTrue(updatedPerson.getAttendanceList().hasAttendanceMarkedPresent(date2, classTag));
+    }
+
+    @Test
+    public void deleteAttendance_validStudentAndDate_success() {
+        modelManager.addPerson(ALICE);
+        Date date = new Date("15012025");
+        ClassTag classTag = new ClassTag("Math");
+        modelManager.addClassTag(classTag);
+
+        // Mark first
+        modelManager.markAttendancePresent(ALICE.getStudentId(), date, classTag);
+
+        // Verify attendance was marked
+        Person markedPerson = modelManager.getPersonById(ALICE.getStudentId()).get();
+        assertTrue(markedPerson.getAttendanceList().hasAttendanceMarkedPresent(date, classTag));
+
+        // Delete attendance
+        modelManager.deleteAttendance(ALICE.getStudentId(), date, classTag);
+
+        // Verify attendance record was deleted (not just marked as absent)
+        Person updatedPerson = modelManager.getPersonById(ALICE.getStudentId()).get();
+        assertFalse(updatedPerson.getAttendanceList().hasAttendanceMarkedPresent(date, classTag));
+    }
+
+    @Test
+    public void deleteAttendance_nullStudentId_throwsNullPointerException() {
+        Date date = new Date("15012025");
+        ClassTag classTag = new ClassTag("Math");
+        assertThrows(NullPointerException.class, () -> modelManager.deleteAttendance(null, date, classTag));
+    }
+
+    @Test
+    public void deleteAttendance_nullDate_throwsNullPointerException() {
+        modelManager.addPerson(ALICE);
+        ClassTag classTag = new ClassTag("Math");
+        assertThrows(NullPointerException.class, () ->
+                modelManager.deleteAttendance(ALICE.getStudentId(), null, classTag));
+    }
+
+    @Test
+    public void deleteAttendance_nullClassTag_throwsNullPointerException() {
+        modelManager.addPerson(ALICE);
+        Date date = new Date("15012025");
+        assertThrows(NullPointerException.class, () ->
+                modelManager.deleteAttendance(ALICE.getStudentId(), date, null));
+    }
+
+    @Test
+    public void deleteAttendance_nonExistentStudent_throwsIllegalArgumentException() {
+        StudentId fakeId = new StudentId("9999");
+        Date date = new Date("15012025");
+        ClassTag classTag = new ClassTag("Math");
+        assertThrows(IllegalArgumentException.class, () ->
+                modelManager.deleteAttendance(fakeId, date, classTag));
+    }
+
+    @Test
+    public void deleteAttendance_multipleRecords_deletesOnlySpecified() {
+        modelManager.addPerson(ALICE);
+        Date date1 = new Date("15012025");
+        Date date2 = new Date("16012025");
+        ClassTag classTag1 = new ClassTag("Math");
+        ClassTag classTag2 = new ClassTag("Science");
+        modelManager.addClassTag(classTag1);
+        modelManager.addClassTag(classTag2);
+
+        // Mark multiple attendance records
+        modelManager.markAttendancePresent(ALICE.getStudentId(), date1, classTag1);
+        modelManager.markAttendancePresent(ALICE.getStudentId(), date2, classTag1);
+        modelManager.markAttendancePresent(ALICE.getStudentId(), date1, classTag2);
+
+        // Delete only one specific record
+        modelManager.deleteAttendance(ALICE.getStudentId(), date1, classTag1);
+
+        // Verify only the specified record was deleted
+        Person updatedPerson = modelManager.getPersonById(ALICE.getStudentId()).get();
+        assertFalse(updatedPerson.getAttendanceList().hasAttendanceMarkedPresent(date1, classTag1));
+        assertTrue(updatedPerson.getAttendanceList().hasAttendanceMarkedPresent(date2, classTag1));
+        assertTrue(updatedPerson.getAttendanceList().hasAttendanceMarkedPresent(date1, classTag2));
     }
 }

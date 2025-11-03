@@ -1,10 +1,17 @@
 package seedu.address.logic;
 
+import static java.util.Objects.requireNonNull;
+
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.logging.Logger;
 
+import javafx.beans.property.ReadOnlyIntegerProperty;
+import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
@@ -15,7 +22,13 @@ import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.attendance.AttendanceHistoryEntry;
+import seedu.address.model.attendance.AttendanceHistorySummary;
+import seedu.address.model.fee.FeeHistoryEntry;
+import seedu.address.model.fee.FeeHistorySummary;
+import seedu.address.model.fee.FeeState;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.performance.PerformanceNote;
 import seedu.address.storage.Storage;
 
 /**
@@ -48,7 +61,30 @@ public class LogicManager implements Logic {
 
         CommandResult commandResult;
         Command command = addressBookParser.parseCommand(commandText);
-        commandResult = command.execute(model);
+        List<PerformanceNote> previousNotes = new ArrayList<>(model.getDisplayedPerformanceNotes());
+        List<FeeHistoryEntry> previousFeeHistory = new ArrayList<>(model.getDisplayedFeeHistory());
+        List<AttendanceHistoryEntry> previousAttendanceHistory =
+                new ArrayList<>(model.getDisplayedAttendanceHistory());
+        Optional<FeeHistorySummary> previousSummary = Optional
+                .ofNullable(model.feeHistorySummaryProperty().getValue());
+        Optional<AttendanceHistorySummary> previousAttendanceSummary = Optional
+                .ofNullable(model.attendanceHistorySummaryProperty().getValue());
+        model.clearDisplayedPerformanceNotes();
+        model.clearDisplayedFeeHistory();
+        model.clearDisplayedAttendanceHistory();
+        try {
+            commandResult = command.execute(model);
+        } catch (CommandException e) {
+            model.setDisplayedPerformanceNotes(previousNotes);
+            if (!previousFeeHistory.isEmpty() && previousSummary.isPresent()) {
+                model.setDisplayedFeeHistory(new ArrayList<>(previousFeeHistory), previousSummary.get());
+            }
+            if (!previousAttendanceHistory.isEmpty() && previousAttendanceSummary.isPresent()) {
+                model.setDisplayedAttendanceHistory(new ArrayList<>(previousAttendanceHistory),
+                        previousAttendanceSummary.get());
+            }
+            throw e;
+        }
 
         try {
             storage.saveAddressBook(model.getAddressBook());
@@ -84,5 +120,41 @@ public class LogicManager implements Logic {
     @Override
     public void setGuiSettings(GuiSettings guiSettings) {
         model.setGuiSettings(guiSettings);
+    }
+
+    @Override
+    public Optional<FeeState> getCurrentFeeState(Person person) {
+        requireNonNull(person);
+        return model.getCurrentFeeState(person);
+    }
+
+    @Override
+    public ObservableList<PerformanceNote> getDisplayedPerformanceNotes() {
+        return model.getDisplayedPerformanceNotes();
+    }
+
+    @Override
+    public ObservableList<FeeHistoryEntry> getDisplayedFeeHistory() {
+        return model.getDisplayedFeeHistory();
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<FeeHistorySummary> feeHistorySummaryProperty() {
+        return model.feeHistorySummaryProperty();
+    }
+
+    @Override
+    public ObservableList<AttendanceHistoryEntry> getDisplayedAttendanceHistory() {
+        return model.getDisplayedAttendanceHistory();
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<AttendanceHistorySummary> attendanceHistorySummaryProperty() {
+        return model.attendanceHistorySummaryProperty();
+    }
+
+    @Override
+    public ReadOnlyIntegerProperty feeStateVersionProperty() {
+        return model.feeStateVersionProperty();
     }
 }

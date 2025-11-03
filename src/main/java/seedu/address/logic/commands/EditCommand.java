@@ -2,82 +2,99 @@ package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CLASSTAG;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STUDENTID;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
-import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.CollectionUtil;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
+import seedu.address.model.attendance.AttendanceList;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.person.StudentId;
+import seedu.address.model.person.performance.PerformanceList;
+import seedu.address.model.tag.ClassTag;
+import seedu.address.model.time.Month;
 
 /**
- * Edits the details of an existing person in the address book.
+ * Edits the details of an existing {@link Person} in the address book.
+ * The target person is identified by their {@link StudentId}, and only the specified fields will be updated.
+ * Existing values remain unchanged if no new value is provided.
  */
 public class EditCommand extends Command {
 
     public static final String COMMAND_WORD = "edit";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the person identified "
-            + "by the index number used in the displayed person list. "
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the student identified "
+            + "by the STUDENT_ID used in the displayed person list. "
             + "Existing values will be overwritten by the input values.\n"
-            + "Parameters: INDEX (must be a positive integer) "
+            + "Parameters: "
+            + PREFIX_STUDENTID + "STUDENT_ID\n"
             + "[" + PREFIX_NAME + "NAME] "
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
-            + "Example: " + COMMAND_WORD + " 1 "
+            + "[" + PREFIX_CLASSTAG + "CLASS_TAG]...\n"
+            + "Example: " + COMMAND_WORD + " "
+            + PREFIX_STUDENTID + "2042"
             + PREFIX_PHONE + "91234567 "
-            + PREFIX_EMAIL + "johndoe@example.com";
+            + PREFIX_EMAIL + "johndoe@example.com"
+            + PREFIX_CLASSTAG + "Sec3_Maths";
 
-    public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
+    public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited student: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_DUPLICATE_PERSON = "This student already exists in the address book.";
 
-    private final Index index;
+    private final StudentId studentId;
     private final EditPersonDescriptor editPersonDescriptor;
 
     /**
-     * @param index of the person in the filtered person list to edit
-     * @param editPersonDescriptor details to edit the person with
+     * Creates an {@code EditCommand} to modify the details of the person with the given {@link StudentId}.
+     *
+     * @param studentId The ID of the person to edit.
+     * @param editPersonDescriptor A descriptor containing the fields to update.
      */
-    public EditCommand(Index index, EditPersonDescriptor editPersonDescriptor) {
-        requireNonNull(index);
+    public EditCommand(StudentId studentId, EditPersonDescriptor editPersonDescriptor) {
+        requireNonNull(studentId);
         requireNonNull(editPersonDescriptor);
 
-        this.index = index;
+        this.studentId = studentId;
         this.editPersonDescriptor = new EditPersonDescriptor(editPersonDescriptor);
     }
 
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
-        List<Person> lastShownList = model.getFilteredPersonList();
 
-        if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        if (!model.hasPersonWithId(studentId)) {
+            throw new CommandException(String.format(Messages.MESSAGE_STUDENT_ID_NOT_FOUND, studentId));
         }
 
-        Person personToEdit = lastShownList.get(index.getZeroBased());
-        Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
+        Person personToEdit = model.getPersonById(studentId).get();
+
+        Optional<Set<ClassTag>> correctlyCasedTagsOptional;
+        try {
+            correctlyCasedTagsOptional = resolveTagsForEdit(model, editPersonDescriptor);
+        } catch (CommandException e) {
+            throw e;
+        }
+
+        Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor, correctlyCasedTagsOptional);
 
         if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
             throw new CommandException(MESSAGE_DUPLICATE_PERSON);
@@ -89,19 +106,67 @@ public class EditCommand extends Command {
     }
 
     /**
-     * Creates and returns a {@code Person} with the details of {@code personToEdit}
-     * edited with {@code editPersonDescriptor}.
+     * Resolves the tags provided in the {@code EditPersonDescriptor} against the {@code Model}
+     * to get the correctly cased versions.
+     *
+     * @param model The current Model.
+     * @param descriptor The descriptor containing potential tag edits.
+     * @return An Optional containing the resolved set of tags (possibly empty if 't/' was used).
+     *         Returns Optional.empty() if tags were not specified for edit in the descriptor.
+     * @throws CommandException If a specified tag does not exist in the Model.
      */
-    private static Person createEditedPerson(Person personToEdit, EditPersonDescriptor editPersonDescriptor) {
+    private Optional<Set<ClassTag>> resolveTagsForEdit(Model model, EditPersonDescriptor descriptor)
+            throws CommandException {
+
+        // No tags were specified for edit
+        if (!descriptor.getTags().isPresent()) {
+            return Optional.empty();
+        }
+
+        Set<ClassTag> userProvidedTags = descriptor.getTags().get();
+        Set<ClassTag> correctlyCasedTags = new HashSet<>();
+
+        // User explicitly provided 't/' to clear tags
+        if (userProvidedTags.isEmpty()) {
+            return Optional.of(correctlyCasedTags);
+        }
+
+        for (ClassTag userTag : userProvidedTags) {
+            Optional<ClassTag> foundTag = model.findClassTag(userTag);
+            if (foundTag.isPresent()) {
+                correctlyCasedTags.add(foundTag.get());
+            } else {
+                throw new CommandException(Messages.MESSAGE_TAGS_NOT_FOUND);
+            }
+        }
+        return Optional.of(correctlyCasedTags);
+    }
+
+    /**
+     * Creates and returns a {@code Person} with the details of {@code personToEdit}
+     * edited with {@code editPersonDescriptor}. Uses correctly cased tags if provided.
+     *
+     * @param personToEdit The original person.
+     * @param editPersonDescriptor The descriptor containing edits.
+     * @param finalTagsToSet Optional containing the correctly cased tag set if tags were edited, otherwise empty.
+     */
+    private static Person createEditedPerson(Person personToEdit, EditPersonDescriptor editPersonDescriptor,
+                                             Optional<Set<ClassTag>> finalTagsToSet) {
         assert personToEdit != null;
 
         Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Set<ClassTag> updatedTags = finalTagsToSet.orElse(personToEdit.getTags());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        StudentId updatedStudentId = personToEdit.getStudentId();
+        Month enrolledMonth = personToEdit.getEnrolledMonth();
+        AttendanceList attendanceList = personToEdit.getAttendanceList();
+        PerformanceList updatedPerformanceList = personToEdit.getPerformanceList();
+
+        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags,
+                updatedStudentId, enrolledMonth, attendanceList, updatedPerformanceList);
     }
 
     @Override
@@ -116,14 +181,14 @@ public class EditCommand extends Command {
         }
 
         EditCommand otherEditCommand = (EditCommand) other;
-        return index.equals(otherEditCommand.index)
+        return studentId.equals(otherEditCommand.studentId)
                 && editPersonDescriptor.equals(otherEditCommand.editPersonDescriptor);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .add("index", index)
+                .add("studentId", studentId)
                 .add("editPersonDescriptor", editPersonDescriptor)
                 .toString();
     }
@@ -137,7 +202,8 @@ public class EditCommand extends Command {
         private Phone phone;
         private Email email;
         private Address address;
-        private Set<Tag> tags;
+        private Set<ClassTag> tags;
+        private StudentId studentId;
 
         public EditPersonDescriptor() {}
 
@@ -147,6 +213,7 @@ public class EditCommand extends Command {
          */
         public EditPersonDescriptor(EditPersonDescriptor toCopy) {
             setName(toCopy.name);
+            setStudentId(toCopy.studentId);
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
@@ -166,6 +233,14 @@ public class EditCommand extends Command {
 
         public Optional<Name> getName() {
             return Optional.ofNullable(name);
+        }
+
+        public void setStudentId(StudentId studentId) {
+            this.studentId = studentId;
+        }
+
+        public Optional<StudentId> getStudentId() {
+            return Optional.ofNullable(studentId);
         }
 
         public void setPhone(Phone phone) {
@@ -196,7 +271,7 @@ public class EditCommand extends Command {
          * Sets {@code tags} to this object's {@code tags}.
          * A defensive copy of {@code tags} is used internally.
          */
-        public void setTags(Set<Tag> tags) {
+        public void setTags(Set<ClassTag> tags) {
             this.tags = (tags != null) ? new HashSet<>(tags) : null;
         }
 
@@ -205,7 +280,7 @@ public class EditCommand extends Command {
          * if modification is attempted.
          * Returns {@code Optional#empty()} if {@code tags} is null.
          */
-        public Optional<Set<Tag>> getTags() {
+        public Optional<Set<ClassTag>> getTags() {
             return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
         }
 
@@ -232,6 +307,7 @@ public class EditCommand extends Command {
         public String toString() {
             return new ToStringBuilder(this)
                     .add("name", name)
+                    .add("student id", studentId)
                     .add("phone", phone)
                     .add("email", email)
                     .add("address", address)

@@ -19,7 +19,10 @@ Class "<<interface>>\nAddressBookStorage" as AddressBookStorage
 Class JsonAddressBookStorage
 Class JsonSerializableAddressBook
 Class JsonAdaptedPerson
-Class JsonAdaptedTag
+Class JsonAdaptedClassTag
+Class JsonAdaptedAttendance
+Class JsonAdaptedFeeRecord
+Class JsonAdaptedPerformanceNote
 }
 
 }
@@ -38,6 +41,10 @@ JsonUserPrefsStorage .up.|> UserPrefsStorage
 JsonAddressBookStorage .up.|> AddressBookStorage
 JsonAddressBookStorage ..> JsonSerializableAddressBook
 JsonSerializableAddressBook --> "*" JsonAdaptedPerson
-JsonAdaptedPerson --> "*" JsonAdaptedTag
+JsonSerializableAddressBook --> "*" JsonAdaptedClassTag
+JsonAdaptedPerson --> "*" JsonAdaptedClassTag
+ JsonAdaptedPerson --> "*" JsonAdaptedAttendance
+ JsonAdaptedPerson --> " * " JsonAdaptedFeeRecord
+ JsonAdaptedPerson --> "*" JsonAdaptedPerformanceNote
 
 @enduml

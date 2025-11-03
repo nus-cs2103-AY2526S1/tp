@@ -1,0 +1,24 @@
+{
+  "persons": [
+    {
+      "name": "Alice Pauline",
+      "phone": "94351253",
+      "email": "alice@example.com",
+      "address": "123, Jurong West Ave 6, #08-111",
+      "studentId": "0001",
+      "tags": [ "Sec3_Maths" ]
+    },
+    {
+      "name": "Benson Meier",
+      "phone": "98765432",
+      "email": "johnd@example.com",
+      "address": "311, Clementi Ave 2, #02-25",
+      "studentId": "0002",
+      "tags": [ "JC1_Physics", "Sec3_Maths" ]
+    }
+  ],
+  "classTags": [
+    "Sec3_Maths",
+    "JC1_Physics"
+  ]
+}
