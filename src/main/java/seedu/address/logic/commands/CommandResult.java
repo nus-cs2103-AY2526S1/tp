@@ -11,6 +11,9 @@ import seedu.address.commons.util.ToStringBuilder;
  */
 public class CommandResult {
 
+    /** Regex for successful find command message. */
+    private static final String MESSAGE_FIND_COMMAND_SUCCESS = "^[0-9]+ persons listed!$";
+
     private final String feedbackToUser;
 
     /** Help information should be shown to the user. */
@@ -48,6 +51,41 @@ public class CommandResult {
         return exit;
     }
 
+    /**
+     * Returns true if the command result is to show the person list.
+     */
+    public boolean isShowPersonList() {
+        return feedbackToUser.equals("Listed all persons");
+    }
+
+    /**
+     * Returns true if the command result is to show filtered person list after find command.
+     */
+    public boolean isShowFilteredPersonList() {
+        return feedbackToUser.matches(MESSAGE_FIND_COMMAND_SUCCESS);
+    }
+
+    /**
+     * Returns true if the command result is to show the tag list.
+     */
+    public boolean isShowTagList() {
+        return feedbackToUser.equals("Listed all tags");
+    }
+
+    /**
+     * Returns true if the command result is to show the immediate relationship query panel.
+     */
+    public boolean isShowRelationshipQueryList() {
+        return feedbackToUser.startsWith("Listed all relationships involving person ID");
+    }
+
+    /**
+     * Returns true if the command result is to show the relationship link query panel.
+     */
+    public boolean isShowRelationshipQueryLink() {
+        return feedbackToUser.startsWith("Listed link between person IDs");
+    }
+
     @Override
     public boolean equals(Object other) {
         if (other == this) {
@@ -78,5 +116,6 @@ public class CommandResult {
                 .add("exit", exit)
                 .toString();
     }
+
 
 }

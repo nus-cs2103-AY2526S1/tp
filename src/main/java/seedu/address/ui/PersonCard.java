@@ -1,13 +1,23 @@
 package seedu.address.ui;
 
 import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import seedu.address.model.id.Id;
 import seedu.address.model.person.Person;
+import seedu.address.model.relationship.Relationship;
+import seedu.address.model.tag.Tag;
 
 /**
  * An UI component that displays information of a {@code Person}.
@@ -15,6 +25,8 @@ import seedu.address.model.person.Person;
 public class PersonCard extends UiPart<Region> {
 
     private static final String FXML = "PersonListCard.fxml";
+    private static final double TAG_MAX_WIDTH = 240.0;
+    private static final String UNKNOWN_PERSON = "Unknown person";
 
     /**
      * Note: Certain keywords such as "location" and "resources" are reserved keywords in JavaFX.
@@ -40,20 +52,103 @@ public class PersonCard extends UiPart<Region> {
     private Label email;
     @FXML
     private FlowPane tags;
+    @FXML
+    private Label note;
+    @FXML
+    private VBox relationshipSection;
+    @FXML
+    private Label relationshipHeading;
+    @FXML
+    private FlowPane relationshipItems;
+    @FXML
+    private Label relationshipEmptyText;
 
     /**
-     * Creates a {@code PersonCode} with the given {@code Person} and index to display.
+     * Creates a {@code PersonCard} with the given data sources.
      */
-    public PersonCard(Person person, int displayedIndex) {
+    public PersonCard(Person person,
+                      ObservableList<Tag> tagList,
+                      ObservableList<Relationship> relationshipList,
+                      ObservableList<Person> allPersons) {
         super(FXML);
         this.person = person;
-        id.setText(displayedIndex + ". ");
+        id.setText(person.getId() + ". ");
         name.setText(person.getName().fullName);
         phone.setText(person.getPhone().value);
         address.setText(person.getAddress().value);
         email.setText(person.getEmail().value);
-        person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+        populateTags(tagList);
+        note.setText(person.getNote().value);
+        populateRelationships(relationshipList, allPersons);
+    }
+
+    /**
+     * Populate the tags of the person.
+     */
+    private void populateTags(ObservableList<Tag> tagList) {
+        tags.getChildren().clear();
+
+        person.getTagIds().forEach(tagId -> {
+            FilteredList<Tag> list = tagList.filtered(tag -> tag.getId().equals(tagId));
+            Tag tag = list.get(0);
+            Label label = new Label(tag.getName().value);
+
+            label.getStyleClass().add("tag-chip");
+            label.setStyle(String.format("-fx-background-color: #%s; -fx-text-fill: #%s",
+                    tag.getDisplayColor().value, tag.getTextColor().value));
+            label.setTextOverrun(OverrunStyle.ELLIPSIS);
+            label.setMaxWidth(TAG_MAX_WIDTH);
+
+            tags.getChildren().add(label);
+        });
+    }
+
+    /**
+     * Populate the relationships of the person.
+     */
+    private void populateRelationships(ObservableList<Relationship> relationshipList,
+                                       ObservableList<Person> allPersons) {
+        relationshipItems.getChildren().clear();
+        // Returns a list of relationships involving this person, sorted by counterpart id
+        List<Relationship> connections = relationshipList.stream()
+                .filter(relationship -> relationship.hasPersonWithId(person.getId()))
+                .sorted(Comparator.comparing((Relationship rel) -> rel.getCounterpartId(person.getId()).value))
+                .collect(Collectors.toList());
+
+        boolean hasConnections = !connections.isEmpty();
+        relationshipItems.setManaged(hasConnections);
+        relationshipItems.setVisible(hasConnections);
+        relationshipEmptyText.setManaged(!hasConnections);
+        relationshipEmptyText.setVisible(!hasConnections);
+
+        if (!hasConnections) {
+            return;
+        }
+
+        connections.forEach(relationship -> {
+            Id counterpartId = relationship.getCounterpartId(person.getId());
+            String counterpartName = findPersonById(allPersons, counterpartId)
+                    .map(other -> other.getName().fullName)
+                    .orElse(UNKNOWN_PERSON);
+
+            Label idLabel = new Label(counterpartId.toString());
+            idLabel.getStyleClass().add("relationship-entry-id");
+
+            Label nameLabel = new Label(counterpartName);
+            nameLabel.getStyleClass().add("relationship-entry-name");
+
+            VBox chip = new VBox(idLabel, nameLabel);
+            chip.setSpacing(2);
+            chip.getStyleClass().add("relationship-entry");
+
+            relationshipItems.getChildren().add(chip);
+        });
+    }
+
+    /**
+     * Finds a person by id from the entire list of persons.
+     */
+    private Optional<Person> findPersonById(List<Person> persons, Id id) {
+        return persons.stream().filter(contact -> contact.getId().equals(id)).findFirst();
     }
 }

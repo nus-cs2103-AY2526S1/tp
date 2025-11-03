@@ -8,7 +8,8 @@ import java.util.Objects;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.id.Id;
+import seedu.address.model.id.IdManager;
 
 /**
  * Represents a Person in the address book.
@@ -16,25 +17,63 @@ import seedu.address.model.tag.Tag;
  */
 public class Person {
 
+    private static final IdManager idManager = new IdManager();
+
     // Identity fields
+    private final Id id;
     private final Name name;
     private final Phone phone;
     private final Email email;
 
     // Data fields
     private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    private final Set<Id> tagIds = new HashSet<>();
+    private final Note note;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Id id, Name name, Phone phone, Email email, Address address, Set<Id> tagIds, Note note) {
+        requireAllNonNull(name, phone, email, address, tagIds, note);
+        idManager.setLargest(id);
+        this.id = id;
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
-        this.tags.addAll(tags);
+        this.tagIds.addAll(tagIds);
+        this.note = note;
+    }
+
+    /**
+     * Constructs a {@code Person}, without needing to provide an ID.
+     * The ID will be automatically generated from {@code idManager}.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Set<Id> tagIds, Note note) {
+        this(idManager.getNewId(), name, phone, email, address, tagIds, note);
+    }
+
+    /**
+     * Constructs a {@code Person} by copying the fields from {@code toCopy}.
+     * A new ID will be automatically generated from {@code idManager}.
+     */
+    public Person(Person toCopy) {
+        this(toCopy.name, toCopy.phone, toCopy.email, toCopy.address, toCopy.getTagIds(), toCopy.note);
+    }
+
+    public static boolean hasNextId() {
+        return idManager.hasNextId();
+    }
+
+    /**
+     * Resets the internal ID manager so that newly created persons start from ID 1 again.
+     */
+    public static void resetIdCounter() {
+        idManager.reset();
+    }
+
+    public Id getId() {
+        return id;
     }
 
     public Name getName() {
@@ -54,11 +93,15 @@ public class Person {
     }
 
     /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
+     * Returns an immutable set of tag IDs, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
      */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    public Set<Id> getTagIds() {
+        return Collections.unmodifiableSet(tagIds);
+    }
+
+    public Note getNote() {
+        return note;
     }
 
     /**
@@ -94,23 +137,26 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tagIds.equals(otherPerson.tagIds)
+                && note.equals(otherPerson.note);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(id, name, phone, email, address, tagIds, note);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
+                .add("id", id)
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
-                .add("tags", tags)
+                .add("tags", tagIds)
+                .add("note", note)
                 .toString();
     }
 

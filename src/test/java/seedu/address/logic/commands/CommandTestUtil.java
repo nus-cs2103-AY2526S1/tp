@@ -3,8 +3,11 @@ package seedu.address.logic.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_COLOR;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DESC;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_NOTE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.testutil.Assert.assertThrows;
@@ -26,6 +29,8 @@ import seedu.address.testutil.EditPersonDescriptorBuilder;
  */
 public class CommandTestUtil {
 
+    //  NOTE: PERSON
+
     public static final String VALID_NAME_AMY = "Amy Bee";
     public static final String VALID_NAME_BOB = "Bob Choo";
     public static final String VALID_PHONE_AMY = "11111111";
@@ -34,8 +39,10 @@ public class CommandTestUtil {
     public static final String VALID_EMAIL_BOB = "bob@example.com";
     public static final String VALID_ADDRESS_AMY = "Block 312, Amy Street 1";
     public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
-    public static final String VALID_TAG_HUSBAND = "husband";
-    public static final String VALID_TAG_FRIEND = "friend";
+    public static final Integer VALID_TAG_1 = 1;
+    public static final Integer VALID_TAG_2 = 2;
+    public static final String VALID_NOTE_AMY = "Amy Amy Amy";
+    public static final String VALID_NOTE_BOB = "Full name is bobby";
 
     public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
     public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
@@ -45,14 +52,38 @@ public class CommandTestUtil {
     public static final String EMAIL_DESC_BOB = " " + PREFIX_EMAIL + VALID_EMAIL_BOB;
     public static final String ADDRESS_DESC_AMY = " " + PREFIX_ADDRESS + VALID_ADDRESS_AMY;
     public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
-    public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
-    public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_2;
+    public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_1;
+    public static final String NOTE_DESC_AMY = " " + PREFIX_NOTE + VALID_NOTE_AMY;
+    public static final String NOTE_DESC_BOB = " " + PREFIX_NOTE + VALID_NOTE_BOB;
 
     public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
     public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
     public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
     public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
     public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
+    // there are no invalid notes
+
+    //  NOTE: TAG
+
+    public static final String VALID_TAG_NAME_FRIENDS = "friends";
+    public static final String VALID_TAG_DESC_FRIENDS = "close people";
+    public static final String VALID_TAG_COLOR_FRIENDS = "AABBCC";
+    public static final String VALID_TAG_NAME_COWORKERS = "coworkers";
+    public static final String VALID_TAG_DESC_COWORKERS = "definitely not close people";
+    public static final String VALID_TAG_COLOR_COWORKERS = "CCDDEE";
+
+    public static final String TAG_NAME_DESC_FRIENDS = " " + PREFIX_NAME + VALID_TAG_NAME_FRIENDS;
+    public static final String TAG_DESC_DESC_FRIENDS = " " + PREFIX_DESC + VALID_TAG_DESC_FRIENDS;
+    public static final String TAG_COLOR_DESC_FRIENDS = " " + PREFIX_COLOR + VALID_TAG_COLOR_FRIENDS;
+    public static final String TAG_NAME_DESC_COWORKERS = " " + PREFIX_NAME + VALID_TAG_NAME_COWORKERS;
+    public static final String TAG_DESC_DESC_COWORKERS = " " + PREFIX_DESC + VALID_TAG_DESC_COWORKERS;
+    public static final String TAG_COLOR_DESC_COWORKERS = " " + PREFIX_COLOR + VALID_TAG_COLOR_COWORKERS;
+
+    public static final String INVALID_TAG_NAME_DESC = " " + PREFIX_NAME + "****";
+    // No invalid TAG_DESC
+    public static final String INVALID_TAG_COLOR_DESC = " " + PREFIX_COLOR + "AABBGG";
+
 
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";
@@ -63,10 +94,10 @@ public class CommandTestUtil {
     static {
         DESC_AMY = new EditPersonDescriptorBuilder().withName(VALID_NAME_AMY)
                 .withPhone(VALID_PHONE_AMY).withEmail(VALID_EMAIL_AMY).withAddress(VALID_ADDRESS_AMY)
-                .withTags(VALID_TAG_FRIEND).build();
+                .withTags(VALID_TAG_2).withNote(VALID_NOTE_AMY).build();
         DESC_BOB = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
                 .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB)
-                .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND).build();
+                .withTags(VALID_TAG_1, VALID_TAG_2).withNote(VALID_NOTE_BOB).build();
     }
 
     /**
@@ -111,6 +142,7 @@ public class CommandTestUtil {
         assertEquals(expectedAddressBook, actualModel.getAddressBook());
         assertEquals(expectedFilteredList, actualModel.getFilteredPersonList());
     }
+
     /**
      * Updates {@code model}'s filtered list to show only the person at the given {@code targetIndex} in the
      * {@code model}'s address book.
@@ -124,5 +156,4 @@ public class CommandTestUtil {
 
         assertEquals(1, model.getFilteredPersonList().size());
     }
-
 }

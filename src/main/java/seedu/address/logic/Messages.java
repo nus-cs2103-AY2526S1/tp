@@ -6,6 +6,8 @@ import java.util.stream.Stream;
 
 import seedu.address.logic.parser.Prefix;
 import seedu.address.model.person.Person;
+import seedu.address.model.relationship.Relationship;
+import seedu.address.model.tag.Tag;
 
 /**
  * Container for user visible messages.
@@ -14,10 +16,16 @@ public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
+    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_ID = "The person id provided is invalid";
+    public static final String MESSAGE_INVALID_PERSON_ID = "One or both person IDs do not exist.";
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
+
+    public static final String MESSAGE_INVALID_RELATIONSHIP_DISPLAYED_INDEX =
+                "The relationship index provided is invalid";
+    public static final String MESSAGE_RELATIONSHIP_SUCCESS = "New relationship added: %1$s";
+    public static final String MESSAGE_DUPLICATE_RELATIONSHIP = "This relationship already exists in the address book.";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -43,9 +51,40 @@ public class Messages {
                 .append(person.getEmail())
                 .append("; Address: ")
                 .append(person.getAddress())
+                .append("; Note: ")
+                .append(person.getNote())
                 .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+        builder.append(String.join(" ",
+                person.getTagIds().stream().map(Object::toString).toList()));
         return builder.toString();
     }
 
+    /**
+     * Formats the {@code tag} for display to the user.
+     */
+    public static String format(Tag tag) {
+        final StringBuilder builder = new StringBuilder();
+        builder.append(tag.getName())
+                .append("; ID: ")
+                .append(tag.getId())
+                .append("; Description: ")
+                .append(tag.getDesc())
+                .append("; Color: ")
+                .append(tag.getColor());
+        return builder.toString();
+    }
+
+    /**
+     * Formats the {@code relationship} for display to the user.
+     */
+    public static String format(Relationship rel) {
+        final StringBuilder builder = new StringBuilder();
+        builder.append("First Participant: ")
+                .append(rel.getPart1())
+                .append("; Second Participant: ")
+                .append(rel.getPart2())
+                .append("; Description: ")
+                .append(rel.getDescription());
+        return builder.toString();
+    }
 }

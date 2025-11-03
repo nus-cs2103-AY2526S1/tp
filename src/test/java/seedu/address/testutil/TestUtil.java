@@ -7,6 +7,7 @@ import java.nio.file.Paths;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.model.Model;
+import seedu.address.model.id.Id;
 import seedu.address.model.person.Person;
 
 /**
@@ -44,6 +45,31 @@ public class TestUtil {
      */
     public static Index getLastIndex(Model model) {
         return Index.fromOneBased(model.getFilteredPersonList().size());
+    }
+
+    /**
+     * Returns the id of the first person in the {@code model}'s person list.
+     */
+    public static Id getFirstPersonId(Model model) {
+        return model.getFilteredPersonList().get(0).getId();
+    }
+
+    /**
+     * Returns the largest id value in the Person list.
+     */
+    public static int getLargestPersonId(Model model) {
+        return model.getFilteredPersonList().stream()
+                .map(person -> person.getId().value)
+                .reduce(getFirstPersonId(model).value, Math::max);
+    }
+
+    /**
+     * Returns the largest id value in the Tag list.
+     */
+    public static int getLargestTagId(Model model) {
+        return model.getFilteredTagList().stream()
+                .map(tag -> tag.getId().value)
+                .reduce(0, Math::max);
     }
 
     /**

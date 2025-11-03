@@ -1,35 +1,106 @@
 package seedu.address.model.tag;
 
-import static java.util.Objects.requireNonNull;
-import static seedu.address.commons.util.AppUtil.checkArgument;
+import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
+
+import java.util.Objects;
+
+import seedu.address.commons.util.ColorUtil;
+import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.id.Id;
+import seedu.address.model.id.IdManager;
 
 /**
  * Represents a Tag in the address book.
  * Guarantees: immutable; name is valid as declared in {@link #isValidTagName(String)}
  */
 public class Tag {
+    private static final IdManager idManager = new IdManager();
 
-    public static final String MESSAGE_CONSTRAINTS = "Tags names should be alphanumeric";
-    public static final String VALIDATION_REGEX = "\\p{Alnum}+";
-
-    public final String tagName;
+    private final Id id;
+    private final TagName name;
+    private final TagDesc desc;
+    private final Color color;
+    private final Color displayColor;
+    private final Color textColor;
 
     /**
      * Constructs a {@code Tag}.
      *
-     * @param tagName A valid tag name.
+     * Every field must be present and not null.
+     * Only use this constructor when ID is guaranteed to be unique.
      */
-    public Tag(String tagName) {
-        requireNonNull(tagName);
-        checkArgument(isValidTagName(tagName), MESSAGE_CONSTRAINTS);
-        this.tagName = tagName;
+    public Tag(Id id, TagName name, TagDesc desc, Color color) {
+        requireAllNonNull(id, name, desc, color);
+        idManager.setLargest(id);
+        this.id = id;
+        this.name = name;
+        this.desc = desc;
+        this.color = color;
+        this.displayColor = ColorUtil.soften(color);
+        this.textColor = ColorUtil.getTextColor(displayColor);
     }
 
     /**
-     * Returns true if a given string is a valid tag name.
+     * Constructs a {@code Tag}, without needing to provide an id.
+     * The unique ID will be automatically generated using {@code IdManager}.
      */
-    public static boolean isValidTagName(String test) {
-        return test.matches(VALIDATION_REGEX);
+    public Tag(TagName name, TagDesc desc, Color color) {
+        this(idManager.getNewId(), name, desc, color);
+    }
+
+    /**
+     * Constructs a {@code Tag} by copying the fields from {@code toCopy}.
+     * A new ID will be automatically generated from {@code idManager}.
+     */
+    public Tag(Tag toCopy) {
+        this(toCopy.name, toCopy.desc, toCopy.color);
+    }
+
+    public static boolean hasNextId() {
+        return idManager.hasNextId();
+    }
+
+    /**
+     * Resets the internal ID manager so that newly created tags start from ID 1 again.
+     */
+    public static void resetIdCounter() {
+        idManager.reset();
+    }
+
+    public Id getId() {
+        return id;
+    }
+
+    public TagName getName() {
+        return name;
+    }
+
+    public TagDesc getDesc() {
+        return desc;
+    }
+
+    public Color getColor() {
+        return color;
+    }
+
+    public Color getDisplayColor() {
+        return displayColor;
+    }
+
+    public Color getTextColor() {
+        return textColor;
+    }
+
+    /**
+     * Returns true if both tags have the same name.
+     * This defines a weaker notion of equality between two tags.
+     */
+    public boolean isSameTag(Tag otherTag) {
+        if (otherTag == this) {
+            return true;
+        }
+
+        return otherTag != null && otherTag.getName().equals(getName());
     }
 
     @Override
@@ -44,19 +115,27 @@ public class Tag {
         }
 
         Tag otherTag = (Tag) other;
-        return tagName.equals(otherTag.tagName);
+        return name.equals(otherTag.name)
+                && desc.equals(otherTag.desc)
+                && color.equals(otherTag.color);
     }
 
     @Override
     public int hashCode() {
-        return tagName.hashCode();
+        return Objects.hash(id, name, desc, color);
     }
 
     /**
      * Format state as text for viewing.
      */
+    @Override
     public String toString() {
-        return '[' + tagName + ']';
+        return new ToStringBuilder(this)
+                .add("id", id)
+                .add("name", name)
+                .add("description", desc)
+                .add("color", color)
+                .toString();
     }
 
 }

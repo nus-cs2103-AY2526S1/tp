@@ -32,6 +32,9 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private TagListPanel tagListPanel;
+    private RelationshipQueryListPanel relationshipQueryListPanel;
+    private RelationshipQueryLinkPanel relationshipQueryLinkPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -41,6 +44,7 @@ public class MainWindow extends UiPart<Stage> {
     @FXML
     private MenuItem helpMenuItem;
 
+    // NOTE: original panelPlaceHolder used for both person and tag list, MainWindow fxml not modified.
     @FXML
     private StackPane personListPanelPlaceholder;
 
@@ -110,7 +114,24 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+        personListPanel = new PersonListPanel(
+                logic.getFilteredPersonList(),
+                logic.getTagList(),
+                logic.getRelationshipList(),
+                logic.getPersonList());
+
+        tagListPanel = new TagListPanel(logic.getFilteredTagList());
+
+        relationshipQueryListPanel = new RelationshipQueryListPanel(
+                logic.getRelationshipQuery(),
+                logic.getPersonList(),
+                logic.getRelationshipList());
+
+        relationshipQueryLinkPanel = new RelationshipQueryLinkPanel(
+                logic.getRelationshipQuery(),
+                logic.getPersonList(),
+                logic.getRelationshipList());
+
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
@@ -123,12 +144,29 @@ public class MainWindow extends UiPart<Stage> {
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
     }
 
+    public void showPersonList() {
+        personListPanelPlaceholder.getChildren().setAll(personListPanel.getRoot());
+    }
+
+    public void showTagList() {
+        personListPanelPlaceholder.getChildren().setAll(tagListPanel.getRoot());
+    }
+
+    public void showRelationshipQueryList() {
+        personListPanelPlaceholder.getChildren().setAll(relationshipQueryListPanel.getRoot());
+    }
+
+    public void showRelationshipQueryLink() {
+        personListPanelPlaceholder.getChildren().setAll(relationshipQueryLinkPanel.getRoot());
+    }
+
     /**
      * Sets the default size based on {@code guiSettings}.
      */
     private void setWindowDefaultSize(GuiSettings guiSettings) {
         primaryStage.setHeight(guiSettings.getWindowHeight());
         primaryStage.setWidth(guiSettings.getWindowWidth());
+        primaryStage.setMinWidth(780);
         if (guiSettings.getWindowCoordinates() != null) {
             primaryStage.setX(guiSettings.getWindowCoordinates().getX());
             primaryStage.setY(guiSettings.getWindowCoordinates().getY());
@@ -184,6 +222,24 @@ public class MainWindow extends UiPart<Stage> {
 
             if (commandResult.isExit()) {
                 handleExit();
+            }
+
+            if (commandResult.isShowPersonList() || commandResult.isShowFilteredPersonList()) {
+                // Switch to list person
+                showPersonList();
+            }
+
+            if (commandResult.isShowTagList()) {
+                // Switch to list tag
+                showTagList();
+            }
+
+            if (commandResult.isShowRelationshipQueryList()) {
+                showRelationshipQueryList();
+            }
+
+            if (commandResult.isShowRelationshipQueryLink()) {
+                showRelationshipQueryLink();
             }
 
             return commandResult;

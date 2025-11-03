@@ -1,14 +1,25 @@
 {
   "persons": [ {
+    "id": 1,
     "name": "Alice Pauline",
     "phone": "94351253",
     "email": "alice@example.com",
     "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "tags": [ 1 ],
+    "note": ""
   }, {
+    "id": 2,
     "name": "Alice Pauline",
     "phone": "94351253",
     "email": "pauline@example.com",
-    "address": "4th street"
-  } ]
+    "address": "4th street",
+    "note": ""
+  } ],
+  "tags": [ {
+    "id": 1,
+    "name": "I am a tag",
+    "desc": "I am better than the other tags",
+    "color": "FFFFFF"
+  } ],
+  "relationships": []
 }
