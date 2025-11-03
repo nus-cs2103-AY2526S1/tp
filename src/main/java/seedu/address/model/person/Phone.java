@@ -11,9 +11,18 @@ public class Phone {
 
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Phone numbers should only contain numbers, and it should be at least 3 digits long. \n"
+            + "It should also satisfy these constraints: \n"
+            + "1) Country codes are optional but if specified should start with a + then at least 2 digits,"
+            + " followed by a space then the main number. \n"
+            + "2) The main number should at least be 3 digits long with no spaces. \n"
+            + "3) The extension is optional but if present, there should be a space after the main number "
+            + "then an x then at least one digit. \n"
+            + "4) The main number should not contain any labels. \n"
+            + "5) The phone number should not exceed 25 characters, including country code and extensions";
+    public static final String VALIDATION_REGEX = "^(?:\\+\\d{2,} )?\\d{3,}(?: x\\d+)?$";
     public final String value;
+
 
     /**
      * Constructs a {@code Phone}.
@@ -22,14 +31,18 @@ public class Phone {
      */
     public Phone(String phone) {
         requireNonNull(phone);
-        checkArgument(isValidPhone(phone), MESSAGE_CONSTRAINTS);
-        value = phone;
+        String input = phone.trim();
+        checkArgument(isValidPhone(input), MESSAGE_CONSTRAINTS);
+        value = input;
     }
 
     /**
      * Returns true if a given string is a valid phone number.
      */
     public static boolean isValidPhone(String test) {
+        if (test.length() > 25) {
+            return false;
+        }
         return test.matches(VALIDATION_REGEX);
     }
 

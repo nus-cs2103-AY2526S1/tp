@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.model.meeting.Meeting;
 import seedu.address.model.person.Person;
 
 /**
@@ -76,12 +77,26 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
+    /**
+     * Deletes the meeting at index {@code meetingToDelete} from the given person's list of meetings.
+     * {@code target} must exist in the address book.
+     * The index must be valid.
+     */
+    void deleteMeetingFromPerson(Person target, int meetingToDelete);
+
+    /**
+     * Updates the meeting at index {@code meetingToEdit} from the given person's list of meetings.
+     * {@code target} must exist in the address book.
+     * The index must be valid.
+     */
+    void editMeeting(Person target, int meetingToEdit, Meeting editedMeeting);
+
     /** Returns an unmodifiable view of the filtered person list */
-    ObservableList<Person> getFilteredPersonList();
+    ObservableList<Person> getPersonList();
 
     /**
      * Updates the filter of the filtered person list to filter by the given {@code predicate}.
      * @throws NullPointerException if {@code predicate} is null.
      */
-    void updateFilteredPersonList(Predicate<Person> predicate);
+    void updatePersonListFilter(Predicate<Person>... predicate);
 }

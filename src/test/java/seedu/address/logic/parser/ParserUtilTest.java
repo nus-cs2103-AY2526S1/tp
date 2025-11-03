@@ -14,9 +14,13 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.meeting.MeetingName;
+import seedu.address.model.meeting.Venue;
+import seedu.address.model.meeting.When;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.OtherPhones;
 import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
 
@@ -26,6 +30,9 @@ public class ParserUtilTest {
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_MEETING = "Fin@nci@l $h@ring";
+    private static final String INVALID_VENUE = "$Hub";
+    private static final String INVALID_WHEN = "2025-13-13 1400";
 
     private static final String VALID_NAME = "Rachel Walker";
     private static final String VALID_PHONE = "123456";
@@ -33,6 +40,9 @@ public class ParserUtilTest {
     private static final String VALID_EMAIL = "rachel@example.com";
     private static final String VALID_TAG_1 = "friend";
     private static final String VALID_TAG_2 = "neighbour";
+    private static final String VALID_MEETING = "Financial sharing";
+    private static final String VALID_VENUE = "AMK Hub";
+    private static final String VALID_WHEN = "2025-12-12 1400";
 
     private static final String WHITESPACE = " \t\r\n";
 
@@ -113,6 +123,30 @@ public class ParserUtilTest {
     }
 
     @Test
+    public void parseAddress_emptyString_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseAddress(INVALID_ADDRESS));
+    }
+
+    @Test
+    public void parseAddress_invalidLength_throwsParseException() {
+        String invalidAddressLength = "15, 29a Upper Paya Lebar Road, Singapore 533015 (Home 1) "
+                + "Blk 742, 04-187, Yishun Avenue 5, Singapore 760742 (Home 2) 290, 03-22, Orchard Road, "
+                + "Singapore 238801 (Home 3) Jurong West Street 2112 (Home 4)";
+
+        assertThrows(ParseException.class, () -> ParserUtil.parseAddress(invalidAddressLength));
+    }
+
+    @Test
+    public void parseAddress_validValueLengthJustNice_returnsAddress() throws Exception {
+        String validAddressLengthJustNice = "15, 29a Upper Paya Lebar Road, Singapore 533015 (Home 1) "
+                + "Blk 742, 04-187, Yishun Avenue 5, Singapore 760742 (Home 2) 290, 03-22, Orchard Road, "
+                + "Singapore 238801 (Home 3) Jurong West Street 211 (Home 4)";
+
+        Address expectedAddress = new Address(validAddressLengthJustNice);
+        assertEquals(expectedAddress, ParserUtil.parseAddress(validAddressLengthJustNice));
+    }
+
+    @Test
     public void parseAddress_validValueWithoutWhitespace_returnsAddress() throws Exception {
         Address expectedAddress = new Address(VALID_ADDRESS);
         assertEquals(expectedAddress, ParserUtil.parseAddress(VALID_ADDRESS));
@@ -133,6 +167,25 @@ public class ParserUtilTest {
     @Test
     public void parseEmail_invalidValue_throwsParseException() {
         assertThrows(ParseException.class, () -> ParserUtil.parseEmail(INVALID_EMAIL));
+    }
+
+    @Test
+    public void parseEmail_invalidLength_throwsParseException() {
+        String invalidEmailLength = "test1@gmail.com (work1) test2@gmail.com (work2) "
+                + "test3@gmail.com (work3) test4@gmail.com (work4) test5@gmail.com (work5) test6@gmail.com "
+                + "(work6) test7@gmail.com (work7) test8@gmail.com (work8) test9@gmail.com (work9) "
+                + "test10@gmail.com (work10) test11@gmail.com (work11) test12@gmail.com (work12)";
+
+        assertThrows(ParseException.class, () -> ParserUtil.parseEmail(invalidEmailLength));
+    }
+
+    @Test
+    public void parseEmail_validValueLengthJustNice_returnsEmail() throws Exception {
+        String validEmailLengthJustNice = "test1@gmail.com (work 1) test2@gmail.com (work 2) "
+                + "test3@gmail.com (work 3) test4@gmail.com (work 4) test5@gmail.com (work 5) "
+                + "test6@gmail.com (work 6) test7@gmail.com (work 7) test8@gmail.com (work 8)";
+        Email expectedEmail = new Email(validEmailLengthJustNice);
+        assertEquals(expectedEmail, ParserUtil.parseEmail(validEmailLengthJustNice));
     }
 
     @Test
@@ -192,5 +245,90 @@ public class ParserUtilTest {
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    @Test
+    public void parseMeeting_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseMeetingName(null));
+    }
+
+    @Test
+    public void parseMeeting_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseMeetingName(INVALID_MEETING));
+    }
+
+    @Test
+    public void parseMeeting_validValueWithoutWhitespace_returnsMeeting() throws Exception {
+        MeetingName expectedMeetingName = new MeetingName(VALID_MEETING);
+        assertEquals(expectedMeetingName, ParserUtil.parseMeetingName(VALID_MEETING));
+    }
+
+    @Test
+    public void parseMeeting_validValueWithWhitespace_returnsTrimmedMeeting() throws Exception {
+        String meetingWithWhitespace = WHITESPACE + VALID_MEETING + WHITESPACE;
+        MeetingName expectedMeetingName = new MeetingName(VALID_MEETING);
+        assertEquals(expectedMeetingName, ParserUtil.parseMeetingName(meetingWithWhitespace));
+    }
+
+    @Test
+    public void parseVenue_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseVenue(null));
+    }
+
+    @Test
+    public void parseVenue_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseVenue(INVALID_VENUE));
+    }
+
+    @Test
+    public void parseVenue_validValueWithoutWhitespace_returnsVenue() throws Exception {
+        Venue expectedVenue = new Venue(VALID_VENUE);
+        assertEquals(expectedVenue, ParserUtil.parseVenue(VALID_VENUE));
+    }
+
+    @Test
+    public void parseVenue_validValueWithWhitespace_returnsTrimmedVenue() throws Exception {
+        String venueWithWhitespace = WHITESPACE + VALID_VENUE + WHITESPACE;
+        Venue expectedVenue = new Venue(VALID_VENUE);
+        assertEquals(expectedVenue, ParserUtil.parseVenue(venueWithWhitespace));
+    }
+
+    @Test
+    public void parseWhen_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseWhen(null));
+    }
+
+    @Test
+    public void parseWhen_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseWhen(INVALID_WHEN));
+    }
+
+    @Test
+    public void parseWhen_validValueWithoutWhitespace_returnsWhen() throws Exception {
+        When expectedWhen = new When(VALID_WHEN);
+        assertEquals(expectedWhen, ParserUtil.parseWhen(VALID_WHEN));
+    }
+
+    @Test
+    public void parseWhen_validValueWithWhitespace_returnsTrimmedWhen() throws Exception {
+        String whenWithWhitespace = WHITESPACE + VALID_WHEN + WHITESPACE;
+        When expectedWhen = new When(VALID_WHEN);
+        assertEquals(expectedWhen, ParserUtil.parseWhen(whenWithWhitespace));
+    }
+
+    @Test
+    public void parseOtherPhone_validValue() throws Exception {
+        OtherPhones expectedPhone = new OtherPhones(VALID_PHONE);
+        assertEquals(expectedPhone, ParserUtil.parseEditOtherPhones(VALID_PHONE));
+    }
+
+    @Test
+    public void parseOtherPhones_null_throwsNullPointerException() throws Exception {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseEditOtherPhones(null));
+    }
+
+    @Test
+    public void parseOtherPhones_invalidPhone_throwsParserException() throws Exception {
+        assertThrows(ParseException.class, () -> ParserUtil.parseEditOtherPhones("abc"));
     }
 }
