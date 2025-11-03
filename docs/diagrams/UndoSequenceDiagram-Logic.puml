@@ -2,6 +2,8 @@
 !include style.puml
 skinparam ArrowFontStyle plain
 
+actor User USER_COLOR
+
 box Logic LOGIC_COLOR_T1
 participant ":LogicManager" as LogicManager LOGIC_COLOR
 participant ":AddressBookParser" as AddressBookParser LOGIC_COLOR
@@ -11,36 +13,44 @@ end box
 box Model MODEL_COLOR_T1
 participant ":Model" as Model MODEL_COLOR
 end box
-[-> LogicManager : execute(undo)
-activate LogicManager
 
-LogicManager -> AddressBookParser : parseCommand(undo)
-activate AddressBookParser
+User -[USER_COLOR]> LogicManager : execute("undo")
+activate LogicManager LOGIC_COLOR
+
+LogicManager -> AddressBookParser : parseCommand("undo")
+activate AddressBookParser LOGIC_COLOR
 
 create UndoCommand
 AddressBookParser -> UndoCommand
-activate UndoCommand
-
+activate UndoCommand LOGIC_COLOR
 UndoCommand --> AddressBookParser
 deactivate UndoCommand
 
 AddressBookParser --> LogicManager : u
 deactivate AddressBookParser
 
-LogicManager -> UndoCommand : execute()
-activate UndoCommand
+LogicManager -> UndoCommand : execute(model)
+activate UndoCommand LOGIC_COLOR
 
-UndoCommand -> Model : undoAddressBook()
-activate Model
-
-Model --> UndoCommand
+UndoCommand -> Model : canUndo()
+activate Model MODEL_COLOR
+Model --> UndoCommand : undoAvailable
 deactivate Model
 
-UndoCommand --> LogicManager : result
-deactivate UndoCommand
-UndoCommand -[hidden]-> LogicManager : result
-destroy UndoCommand
+alt canUndo() is false
+  UndoCommand --> LogicManager : CommandException
+  deactivate UndoCommand
+  LogicManager -[USER_COLOR]> User : CommandException
+else canUndo() is true
+  UndoCommand -> Model : undo()
+  activate Model MODEL_COLOR
+  Model --> UndoCommand : success
+  deactivate Model
+  UndoCommand --> LogicManager : CommandResult
+  deactivate UndoCommand
+  LogicManager -[USER_COLOR]> User : CommandResult
+end
 
-[<--LogicManager
+destroy UndoCommand
 deactivate LogicManager
 @enduml

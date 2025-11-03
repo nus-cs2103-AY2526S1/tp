@@ -18,22 +18,29 @@ public class Person {
 
     // Identity fields
     private final Name name;
-    private final Phone phone;
+    private final Year year;
+    private final StudentNumber studentNumber;
     private final Email email;
+    private final Phone phone;
 
     // Data fields
-    private final Address address;
+    private final DietaryRequirements dietaryRequirements;
+    private final Role role;
     private final Set<Tag> tags = new HashSet<>();
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Year year, StudentNumber studentNumber, Email email, Phone phone,
+                  DietaryRequirements dietaryRequirements, Role role, Set<Tag> tags) {
+        requireAllNonNull(name, year, studentNumber, email, phone, dietaryRequirements, role, tags);
         this.name = name;
-        this.phone = phone;
+        this.year = year;
+        this.studentNumber = studentNumber;
         this.email = email;
-        this.address = address;
+        this.phone = phone;
+        this.dietaryRequirements = dietaryRequirements;
+        this.role = role;
         this.tags.addAll(tags);
     }
 
@@ -41,16 +48,33 @@ public class Person {
         return name;
     }
 
-    public Phone getPhone() {
-        return phone;
+    public Year getYear() {
+        return year;
+    }
+
+    public StudentNumber getStudentNumber() {
+        return studentNumber;
     }
 
     public Email getEmail() {
         return email;
     }
 
-    public Address getAddress() {
-        return address;
+    public Phone getPhone() {
+        return phone;
+    }
+
+    public DietaryRequirements getDietaryRequirements() {
+        return dietaryRequirements;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    // Legacy method for backward compatibility - returns dietary requirements as address
+    public DietaryRequirements getAddress() {
+        return dietaryRequirements;
     }
 
     /**
@@ -62,8 +86,9 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
-     * This defines a weaker notion of equality between two persons.
+     * Returns true if both persons have the same student number (case-insensitive).
+     * This defines identity for duplicate detection and uniqueness.
+     * Duplicate names are allowed; uniqueness is enforced on student numbers only.
      */
     public boolean isSamePerson(Person otherPerson) {
         if (otherPerson == this) {
@@ -71,7 +96,20 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getStudentNumber().value.equalsIgnoreCase(getStudentNumber().value);
+    }
+
+    /**
+     * Returns true if both persons have the same {@code StudentNumber}.
+     * This defines equality based only on student identity, regardless of name or other fields.
+     */
+    public boolean isSameStudentNumber(Person otherPerson) {
+        if (otherPerson == this) {
+            return true;
+        }
+
+        return otherPerson != null
+            && otherPerson.getStudentNumber().equals(getStudentNumber());
     }
 
     /**
@@ -91,25 +129,31 @@ public class Person {
 
         Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
-                && phone.equals(otherPerson.phone)
+                && year.equals(otherPerson.year)
+                && studentNumber.equals(otherPerson.studentNumber)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
+                && phone.equals(otherPerson.phone)
+                && dietaryRequirements.equals(otherPerson.dietaryRequirements)
+                && role.equals(otherPerson.role)
                 && tags.equals(otherPerson.tags);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, year, studentNumber, email, phone, dietaryRequirements, role, tags);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
                 .add("name", name)
-                .add("phone", phone)
+                .add("year", year)
+                .add("studentNumber", studentNumber)
                 .add("email", email)
-                .add("address", address)
+                .add("phone", phone)
+                .add("dietaryRequirements", dietaryRequirements)
+                .add("role", role)
                 .add("tags", tags)
                 .toString();
     }

@@ -36,7 +36,7 @@ import seedu.address.ui.UiManager;
  */
 public class MainApp extends Application {
 
-    public static final Version VERSION = new Version(0, 2, 2, true);
+    public static final Version VERSION = new Version(0, 1, 0, true);
 
     private static final Logger logger = LogsCenter.getLogger(MainApp.class);
 
@@ -90,9 +90,17 @@ public class MainApp extends Application {
             initialData = new AddressBook();
         }
 
-        return new ModelManager(initialData, userPrefs);
+        ModelManager modelManager = new ModelManager(initialData, userPrefs);
+        // Log successful model initialization
+        logger.info("ModelManager initialized successfully");
+        logger.info("AddressBook contains " + modelManager.getAddressBook().getPersonList().size() + " persons");
+        // Assertion: Ensure model is properly initialized with non-null components
+        assert modelManager != null : "ModelManager should not be null after initialization";
+        assert modelManager.getAddressBook() != null : "AddressBook should not be null in ModelManager";
+        assert modelManager.getUserPrefs() != null : "UserPrefs should not be null in ModelManager";
+        logger.info("Model validation completed - all components are properly initialized");
+        return modelManager;
     }
-
     private void initLogging(Config config) {
         LogsCenter.init(config);
     }

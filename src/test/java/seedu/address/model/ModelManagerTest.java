@@ -14,9 +14,15 @@ import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
+import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.model.attendance.Attendance;
+import seedu.address.model.event.Event;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Person;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.EventBuilder;
+import seedu.address.testutil.PersonBuilder;
 
 public class ModelManagerTest {
 
@@ -91,6 +97,97 @@ public class ModelManagerTest {
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void hasEvent_nullEvent_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.hasEvent(null));
+    }
+
+    @Test
+    public void hasEvent_eventNotInAddressBook_returnsFalse() {
+        Event event = new EventBuilder().build();
+        assertFalse(modelManager.hasEvent(event));
+    }
+
+    @Test
+    public void hasEvent_eventInAddressBook_returnsTrue() {
+        Event event = new EventBuilder().build();
+        modelManager.addEvent(event);
+        assertTrue(modelManager.hasEvent(event));
+    }
+
+    @Test
+    public void getFilteredEventList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredEventList().remove(0));
+    }
+
+    @Test
+    public void updateFilteredEventList_validPredicate_setsPredicate() {
+        Event event = new EventBuilder().build();
+        modelManager.addEvent(event);
+
+        // Filter to show only events with specific event ID
+        modelManager.updateFilteredEventList(e -> e.getEventId().equals(event.getEventId()));
+
+        assertEquals(1, modelManager.getFilteredEventList().size());
+        assertEquals(event, modelManager.getFilteredEventList().get(0));
+    }
+
+    @Test
+    public void updateFilteredEventList_nullPredicate_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.updateFilteredEventList(null));
+    }
+
+    @Test
+    public void updateFilteredPersonList_validPredicate_setsPredicate() {
+        modelManager.addPerson(ALICE);
+
+        // Filter to show only persons with specific name
+        modelManager.updateFilteredPersonList(p -> p.getName().fullName.contains("Alice"));
+
+        assertEquals(1, modelManager.getFilteredPersonList().size());
+        assertEquals(ALICE, modelManager.getFilteredPersonList().get(0));
+    }
+
+    @Test
+    public void updateFilteredPersonList_nullPredicate_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.updateFilteredPersonList(null));
+    }
+
+    @Test
+    public void setPerson_updatesAttendanceNames() {
+        ModelManager manager = new ModelManager();
+        Person originalPerson = new PersonBuilder().withName("Original Name").build();
+        Person editedPerson = new PersonBuilder(originalPerson).withName("Updated Name").build();
+        Event event = new EventBuilder().withEventId("TestEvent").build();
+
+        manager.addPerson(originalPerson);
+        manager.addEvent(event);
+        manager.addAttendance(new Attendance(event.getEventId(), originalPerson.getName(), true));
+
+        manager.setPerson(originalPerson, editedPerson);
+
+        ObservableList<Attendance> attendances = manager.getAddressBook().getAttendanceList();
+        assertTrue(attendances.stream()
+                .anyMatch(attendance -> attendance.getMemberName().equals(editedPerson.getName())));
+        assertFalse(attendances.stream()
+                .anyMatch(attendance -> attendance.getMemberName().equals(originalPerson.getName())));
+    }
+
+    @Test
+    public void deletePerson_removesAttendanceEntries() {
+        ModelManager manager = new ModelManager();
+        Person person = new PersonBuilder().build();
+        Event event = new EventBuilder().withEventId("TestEvent").build();
+
+        manager.addPerson(person);
+        manager.addEvent(event);
+        manager.addAttendance(new Attendance(event.getEventId(), person.getName(), true));
+
+        manager.deletePerson(person);
+
+        assertTrue(manager.getAddressBook().getAttendanceList().isEmpty());
     }
 
     @Test

@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 
 import seedu.address.logic.parser.Prefix;
 import seedu.address.model.person.Person;
+import seedu.address.model.task.Task;
 
 /**
  * Container for user visible messages.
@@ -15,6 +16,7 @@ public class Messages {
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
     public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
+    public static final String MESSAGE_INVALID_TASK_DISPLAYED_INDEX = "The task index provided is invalid";
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
@@ -37,14 +39,44 @@ public class Messages {
     public static String format(Person person) {
         final StringBuilder builder = new StringBuilder();
         builder.append(person.getName())
-                .append("; Phone: ")
-                .append(person.getPhone())
+                .append("; Year: ")
+                .append(person.getYear())
+                .append("; Student Number: ")
+                .append(person.getStudentNumber())
                 .append("; Email: ")
                 .append(person.getEmail())
-                .append("; Address: ")
-                .append(person.getAddress())
+                .append("; Phone: ")
+                .append(person.getPhone())
+                .append("; Dietary Requirements: ")
+                .append(person.getDietaryRequirements())
+                .append("; Role: ")
+                .append(person.getRole())
                 .append("; Tags: ");
         person.getTags().forEach(builder::append);
+        return builder.toString();
+    }
+
+    /**
+     * Formats the {@code task} for display to the user.
+     * Displays the task title, deadline (if present), and completion status.
+     *
+     * @param task The task to format
+     * @return A formatted string representation of the task
+     */
+    public static String format(Task task) {
+        final StringBuilder builder = new StringBuilder();
+        builder.append(task.getTitle());
+
+        if (task.getDeadline() != null) {
+            java.time.format.DateTimeFormatter formatter =
+                    java.time.format.DateTimeFormatter.ofPattern("MMM dd yyyy, HH:mm", java.util.Locale.ENGLISH);
+            builder.append("; Deadline: ")
+                    .append(task.getDeadline().format(formatter));
+        }
+
+        builder.append("; Status: ")
+                .append(task.isDone() ? "Done" : "Not Done");
+
         return builder.toString();
     }
 

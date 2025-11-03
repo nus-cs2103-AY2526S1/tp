@@ -11,6 +11,11 @@ mainClassName = 'seedu.address.Main'
 sourceCompatibility = JavaVersion.VERSION_17
 targetCompatibility = JavaVersion.VERSION_17
 
+// Enable assertions for the application
+run {
+    jvmArgs = ['-ea']
+}
+
 repositories {
     mavenCentral()
     maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
@@ -66,7 +71,19 @@ dependencies {
 }
 
 shadowJar {
-    archiveFileName = 'addressbook.jar'
+    archiveFileName = 'clubhub.jar'
 }
+run{
+    enableAssertions = true;
+}
+
+tasks.withType(JavaExec) {
+    jvmArgs '-ea'
+}
+
+test {
+    jvmArgs '-ea'
+}
+
 
 defaultTasks 'clean', 'test'
