@@ -4,8 +4,11 @@ import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.StringJoiner;
 
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.tag.Tag;
@@ -24,17 +27,25 @@ public class Person {
     // Data fields
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final Map<String, String> customFields;
+    private final Set<Link> links = new HashSet<>();
+    private final Info info;
 
     /**
-     * Every field must be present and not null.
+     * Full constructor including custom fields.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Address address,
+                  Set<Tag> tags, Map<String, String> customFields, Set<Link> links, Info info) {
+        requireAllNonNull(name, phone, email, address, tags, customFields, links, info);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+        // Preserve order and make defensive copy
+        this.customFields = new LinkedHashMap<>(customFields);
+        this.links.addAll(links);
+        this.info = info;
     }
 
     public Name getName() {
@@ -59,6 +70,35 @@ public class Person {
      */
     public Set<Tag> getTags() {
         return Collections.unmodifiableSet(tags);
+    }
+
+    /**
+     * Returns the person's info
+     */
+    public Info getInfo() {
+        return info;
+    }
+
+    /**
+     * Returns an unmodifiable view of custom fields.
+     */
+    public Map<String, String> getCustomFields() {
+        return Collections.unmodifiableMap(customFields);
+    }
+
+    /**
+     * Returns all links associated to the person;
+     */
+    public Set<Link> getLinks() {
+        return Collections.unmodifiableSet(links);
+    }
+
+    /**
+     * Returns a new {@code Person} identical to this, but with the provided custom fields.
+     * The provided map is copied defensively and iteration order is preserved.
+     */
+    public Person withCustomFields(Map<String, String> fields) {
+        return new Person(name, phone, email, address, tags, new LinkedHashMap<>(fields), links, info);
     }
 
     /**
@@ -94,24 +134,37 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tags.equals(otherPerson.tags)
+                && customFields.equals(otherPerson.customFields)
+                && links.equals(otherPerson.links)
+                && info.equals(otherPerson.info);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, tags, customFields, links, info);
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
+        ToStringBuilder builder = new ToStringBuilder(this)
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
-                .toString();
+                .add("links", links)
+                .add("info", info);
+
+        Map<String, String> customFields = getCustomFields();
+        if (!customFields.isEmpty()) {
+            StringJoiner joiner = new StringJoiner(", ");
+            customFields.forEach((key, value) -> joiner.add(key + "=" + value));
+            builder.add("customFields", " {" + joiner + "}");
+        }
+
+        return builder.toString();
     }
 
 }

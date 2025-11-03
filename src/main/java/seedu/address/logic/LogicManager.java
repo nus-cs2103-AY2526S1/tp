@@ -1,64 +1,95 @@
 package seedu.address.logic;
 
-import java.io.IOException;
-import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.exceptions.DataLoadingException;
 import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.decoder.Decoder;
 import seedu.address.logic.commands.exceptions.CommandException;
-import seedu.address.logic.parser.AddressBookParser;
-import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.logic.exceptions.AssemblyException;
+import seedu.address.logic.grammars.command.BareCommand;
+import seedu.address.logic.session.SessionRecorder;
+import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.history.CommandHistory;
+// session restoration of search keywords removed
 import seedu.address.model.person.Person;
+import seedu.address.session.SessionData;
 import seedu.address.storage.Storage;
 
 /**
  * The main LogicManager of the app.
  */
 public class LogicManager implements Logic {
-    public static final String FILE_OPS_ERROR_FORMAT = "Could not save data due to the following error: %s";
-
-    public static final String FILE_OPS_PERMISSION_ERROR_FORMAT =
-            "Could not save data to file %s due to insufficient permissions to write to the file or the folder.";
 
     private final Logger logger = LogsCenter.getLogger(LogicManager.class);
 
     private final Model model;
+    private final SessionRecorder sessionRecorder;
     private final Storage storage;
-    private final AddressBookParser addressBookParser;
 
     /**
      * Constructs a {@code LogicManager} with the given {@code Model} and {@code Storage}.
      */
     public LogicManager(Model model, Storage storage) {
+        this(model, storage, Optional.empty());
+    }
+
+    /**
+     * Constructs a {@code LogicManager} that optionally restores state from a previous session snapshot.
+     *
+     * @param model          backing model instance
+     * @param storage        storage layer used for persistence
+     * @param initialSession previously saved session data to restore, if any
+     */
+    public LogicManager(Model model, Storage storage, Optional<SessionData> initialSession) {
         this.model = model;
         this.storage = storage;
-        addressBookParser = new AddressBookParser();
+
+        CommandHistory initialHistory = loadCommandHistory(storage);
+        this.model.setCommandHistory(initialHistory);
+        sessionRecorder = new SessionRecorder(model.getAddressBook(), model.getGuiSettings(), initialSession);
     }
 
     @Override
-    public CommandResult execute(String commandText) throws CommandException, ParseException {
+    public CommandResult execute(String commandText) throws CommandException, AssemblyException {
         logger.info("----------------[USER COMMAND][" + commandText + "]");
 
-        CommandResult commandResult;
-        Command command = addressBookParser.parseCommand(commandText);
-        commandResult = command.execute(model);
+        Command command = Decoder.decode(BareCommand.parse(commandText));
+        AddressBook beforeState = new AddressBook(model.getAddressBook());
+        CommandResult commandResult = command.execute(model);
+        AddressBook afterState = new AddressBook(model.getAddressBook());
+        boolean addressBookChanged = !beforeState.equals(afterState);
 
-        try {
-            storage.saveAddressBook(model.getAddressBook());
-        } catch (AccessDeniedException e) {
-            throw new CommandException(String.format(FILE_OPS_PERMISSION_ERROR_FORMAT, e.getMessage()), e);
-        } catch (IOException ioe) {
-            throw new CommandException(String.format(FILE_OPS_ERROR_FORMAT, ioe.getMessage()), ioe);
+        model.getCommandHistory().add(commandText);
+
+        //ensures links added persists in address book
+        if (addressBookChanged) {
+            try {
+                storage.saveAddressBook(model.getAddressBook());
+            } catch (Exception e) {
+                throw new CommandException("Could not save data to file: " + e.getMessage(), e);
+            }
         }
 
+        sessionRecorder.afterSuccessfulCommand(command, addressBookChanged);
+
         return commandResult;
+    }
+
+    @Override
+    public void markAddressBookDirty() {
+        Command dummyCommand = new seedu.address.logic.commands.InfoCommand(
+                seedu.address.commons.core.index.Index.fromZeroBased(0)
+        );
+        sessionRecorder.afterSuccessfulCommand(dummyCommand, true);
     }
 
     @Override
@@ -69,6 +100,17 @@ public class LogicManager implements Logic {
     @Override
     public ObservableList<Person> getFilteredPersonList() {
         return model.getFilteredPersonList();
+    }
+
+
+    private CommandHistory loadCommandHistory(Storage storage) {
+        try {
+            return storage.readCommandHistory().orElseGet(CommandHistory::new);
+        } catch (DataLoadingException e) {
+            logger.warning("Command history at " + storage.getCommandHistoryFilePath()
+                    + " could not be loaded. Starting with an empty history.");
+            return new CommandHistory();
+        }
     }
 
     @Override
@@ -84,5 +126,40 @@ public class LogicManager implements Logic {
     @Override
     public void setGuiSettings(GuiSettings guiSettings) {
         model.setGuiSettings(guiSettings);
+        // Record that GUI settings changed so session snapshot will include the new GUI state
+        sessionRecorder.afterGuiSettingsChanged(guiSettings);
     }
+
+    @Override
+    public Optional<SessionData> getSessionSnapshotIfDirty() {
+        if (!sessionRecorder.isAddressBookDirty(model.getAddressBook())) {
+            return Optional.empty();
+        }
+        return Optional.of(sessionRecorder.buildSnapshot(model.getAddressBook(), model.getGuiSettings()));
+    }
+
+    @Override
+    public Model getModel() {
+        return model;
+    }
+
+    @Override
+    public void markSessionSnapshotPersisted() {
+        sessionRecorder.markSnapshotPersisted();
+    }
+
+    @Override
+    public Optional<SessionData> getSessionSnapshotIfAnyDirty() {
+        if (!sessionRecorder.isAnyDirty(model.getAddressBook(), model.getGuiSettings())) {
+            return Optional.empty();
+        }
+        return Optional.of(sessionRecorder.buildSnapshot(model.getAddressBook(), model.getGuiSettings()));
+    }
+
+    @Override
+    public CommandHistory getCommandHistorySnapshot() {
+        return new CommandHistory(model.getCommandHistory().getEntries());
+    }
+
+    // Intentionally do not restore transient session attributes such as search keywords.
 }
