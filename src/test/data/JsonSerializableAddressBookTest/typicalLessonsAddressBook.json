@@ -1,0 +1,36 @@
+{
+  "_comment": "AddressBook save file which contains typical lessons",
+  "lessons" : [ {
+    "lessonId": 1001,
+    "day" : "MON",
+    "startTime" : "1400",
+    "endTime" : "1600",
+    "venue" : "Blk 123 Computing Dr 1",
+    "note" : "Algebra basics",
+    "studentIds": [ ]
+  }, {
+    "lessonId": 1002,
+    "day" : "TUE",
+    "startTime" : "1000",
+    "endTime" : "1200",
+    "venue" : "Blk 456 English Ave 2",
+    "note" : "Grammar review",
+    "studentIds": [ ]
+  }, {
+    "lessonId": 1003,
+    "day" : "WED",
+    "startTime" : "1500",
+    "endTime" : "1700",
+    "venue" : "Blk 789 Science Rd 3",
+    "note" : "Physics experiment",
+    "studentIds": [ ]
+  }, {
+    "lessonId": 1004,
+    "day" : "MON",
+    "startTime" : "0900",
+    "endTime" : "1100",
+    "venue" : "Blk 321 History Hall",
+    "note" : "World War II",
+    "studentIds": [ ]
+  } ]
+}

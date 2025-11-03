@@ -18,13 +18,14 @@ package "AddressBook Storage" #F4F6F6{
 Class "<<interface>>\nAddressBookStorage" as AddressBookStorage
 Class JsonAddressBookStorage
 Class JsonSerializableAddressBook
+Class JsonAdaptedLesson
 Class JsonAdaptedPerson
 Class JsonAdaptedTag
 }
 
 }
 
-Class HiddenOutside #FFFFFF
+Class HiddenOutside
 HiddenOutside ..> Storage
 
 StorageManager .up.|> Storage
@@ -38,6 +39,7 @@ JsonUserPrefsStorage .up.|> UserPrefsStorage
 JsonAddressBookStorage .up.|> AddressBookStorage
 JsonAddressBookStorage ..> JsonSerializableAddressBook
 JsonSerializableAddressBook --> "*" JsonAdaptedPerson
+JsonSerializableAddressBook --> "*" JsonAdaptedLesson
 JsonAdaptedPerson --> "*" JsonAdaptedTag
 
 @enduml
