@@ -4,7 +4,7 @@ skinparam ArrowFontStyle plain
 
 box Logic LOGIC_COLOR_T1
 participant ":LogicManager" as LogicManager LOGIC_COLOR
-participant ":AddressBookParser" as AddressBookParser LOGIC_COLOR
+participant ":CourseBookParser" as CourseBookParser LOGIC_COLOR
 participant ":DeleteCommandParser" as DeleteCommandParser LOGIC_COLOR
 participant "d:DeleteCommand" as DeleteCommand LOGIC_COLOR
 participant "r:CommandResult" as CommandResult LOGIC_COLOR
@@ -14,50 +14,82 @@ box Model MODEL_COLOR_T1
 participant "m:Model" as Model MODEL_COLOR
 end box
 
+box UI UI_COLOR_T1
+participant ":UI" as UI UI_COLOR
+end box
+
+note over LogicManager, UI: **Phase 1: Initial Delete Command (Validation & Confirmation Request)**
+
 [-> LogicManager : execute("delete 1")
 activate LogicManager
 
-LogicManager -> AddressBookParser : parseCommand("delete 1")
-activate AddressBookParser
+LogicManager -> CourseBookParser : parseCommand("delete 1")
+activate CourseBookParser
 
 create DeleteCommandParser
-AddressBookParser -> DeleteCommandParser
+CourseBookParser -> DeleteCommandParser
 activate DeleteCommandParser
 
-DeleteCommandParser --> AddressBookParser
+DeleteCommandParser --> CourseBookParser
 deactivate DeleteCommandParser
 
-AddressBookParser -> DeleteCommandParser : parse("1")
+CourseBookParser -> DeleteCommandParser : parse("1")
 activate DeleteCommandParser
+
+DeleteCommandParser -> DeleteCommandParser : looksLikeIndices("1")
+activate DeleteCommandParser
+DeleteCommandParser --> DeleteCommandParser
+deactivate DeleteCommandParser
+
+DeleteCommandParser -> DeleteCommandParser : validate index
+activate DeleteCommandParser
+DeleteCommandParser --> DeleteCommandParser
+deactivate DeleteCommandParser
 
 create DeleteCommand
-DeleteCommandParser -> DeleteCommand
+DeleteCommandParser -> DeleteCommand : new DeleteCommand(Index(0))
 activate DeleteCommand
 
-DeleteCommand --> DeleteCommandParser :
+DeleteCommand --> DeleteCommandParser
 deactivate DeleteCommand
 
-DeleteCommandParser --> AddressBookParser : d
+DeleteCommandParser --> CourseBookParser : d
 deactivate DeleteCommandParser
 'Hidden arrow to position the destroy marker below the end of the activation bar.
-DeleteCommandParser -[hidden]-> AddressBookParser
+DeleteCommandParser -[hidden]-> CourseBookParser
 destroy DeleteCommandParser
 
-AddressBookParser --> LogicManager : d
-deactivate AddressBookParser
+CourseBookParser --> LogicManager : d
+deactivate CourseBookParser
 
-LogicManager -> DeleteCommand : execute(m)
+LogicManager -> DeleteCommand : execute(m, history)
 activate DeleteCommand
 
-DeleteCommand -> Model : deletePerson(1)
+DeleteCommand -> Model : getFilteredPersonList()
 activate Model
 
-Model --> DeleteCommand
+Model --> DeleteCommand : lastShownList
 deactivate Model
 
+DeleteCommand -> DeleteCommand : executeByIndices(m, lastShownList)
+activate DeleteCommand
+
+note right: Validates index < list.size()\nCollects personsToDelete\n(NO deletion yet)
+
+DeleteCommand --> DeleteCommand
+deactivate DeleteCommand
+
+DeleteCommand -> DeleteCommand : formatConfirmationMessage(personsToDelete, warnings)
+activate DeleteCommand
+
+DeleteCommand --> DeleteCommand : confirmationMessage
+deactivate DeleteCommand
+
 create CommandResult
-DeleteCommand -> CommandResult
+DeleteCommand -> CommandResult : forDeleteConfirmation(message, personsToDelete)
 activate CommandResult
+
+note right of CommandResult: requiresConfirmation=true\npersonsToDelete list stored
 
 CommandResult --> DeleteCommand
 deactivate CommandResult
@@ -65,6 +97,57 @@ deactivate CommandResult
 DeleteCommand --> LogicManager : r
 deactivate DeleteCommand
 
-[<--LogicManager
+LogicManager --> UI : r (requiresConfirmation=true)
 deactivate LogicManager
+
+UI -> UI : showConfirmationDialog(confirmationMessage)
+activate UI
+
+note right of UI: Display:\n"Are you sure you want to delete:\n- John Doe"
+
+UI --> UI
+deactivate UI
+
+note over LogicManager, UI: **Phase 2: After User Confirms (Actual Deletion)**
+
+UI -> UI : user confirms deletion
+activate UI
+UI --> UI
+deactivate UI
+
+UI -> LogicManager : executeCommand(actualDeleteCommand)
+activate LogicManager
+
+loop for each person in personsToDelete
+    LogicManager -> Model : deletePerson(person)
+    activate Model
+
+    note right of Model: Actually delete\nthe person now
+
+    Model --> LogicManager
+    deactivate Model
+end
+
+LogicManager -> LogicManager : save to storage
+activate LogicManager
+LogicManager --> LogicManager
+deactivate LogicManager
+
+create CommandResult
+LogicManager -> CommandResult : new CommandResult("Deleted Person: John Doe")
+activate CommandResult
+
+CommandResult --> LogicManager
+deactivate CommandResult
+
+LogicManager --> UI : success result
+deactivate LogicManager
+
+UI -> UI : display success message
+activate UI
+UI --> UI
+deactivate UI
+
+[<-- UI : "Deleted Person: John Doe"
+
 @enduml

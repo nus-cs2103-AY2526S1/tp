@@ -1,19 +1,163 @@
-#copyButton, #helpMessage {
+/* Root container */
+.root {
+    -fx-background-color: #3a3a3a;
+}
+
+/* Title styling */
+.help-title {
+    -fx-text-fill: #f0f0f0;
+    -fx-font-weight: bold;
+    -fx-font-size: 20px;
+}
+
+/* Command table styling */
+.command-table {
+    -fx-background-color: #e8e8e8;
+    -fx-table-cell-border-color: #cccccc;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.command-table .table-column {
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 5 10 5 10;
+}
+
+.command-table .table-row-cell {
+    -fx-background-color: #f5f5f5;
+    -fx-text-fill: #2a2a2a;
+    -fx-border-color: #d0d0d0;
+    -fx-border-width: 0 0 1 0;
+}
+
+.command-table .table-row-cell:odd {
+    -fx-background-color: #eeeeee;
+}
+
+.command-table .table-row-cell:hover {
+    -fx-background-color: #e0e0e0;
+}
+
+.command-table .table-row-cell:selected {
+    -fx-background-color: #d0d0d0;
+}
+
+.command-table .column-header {
+    -fx-text-fill: #2a2a2a;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-padding: 8 10 8 10;
+    -fx-border-color: #cccccc;
+    -fx-border-width: 0 0 2 0;
+}
+
+.command-table .column-header-background {
+    -fx-background-color: #e0e0e0;
+}
+
+.command-table .filler {
+    -fx-background-color: #e0e0e0;
+}
+
+.command-table .column-header-background .filler {
+    -fx-background-color: #e0e0e0;
+}
+
+.command-table .table-cell {
+    -fx-text-fill: #2a2a2a;
+    -fx-padding: 5 10 5 10;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 11px;
+}
+
+/* Separator line */
+.separator {
+    -fx-text-fill: #4a4a4a;
+    -fx-font-size: 10px;
+}
+
+/* Info label */
+.info-label {
+    -fx-text-fill: #b0b0b0;
+    -fx-font-size: 12px;
+}
+
+/* Link label */
+.link-label {
+    -fx-text-fill: #6db3f2;
+    -fx-font-size: 12px;
+}
+
+/* Copy button styling */
+#copyButton, .copy-button {
+    -fx-background-color: #3c3c3c;
     -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-padding: 5 15 5 15;
+    -fx-background-radius: 3;
+    -fx-cursor: hand;
 }
 
-#copyButton {
-    -fx-background-color: dimgray;
+#copyButton:hover, .copy-button:hover {
+    -fx-background-color: #4a4a4a;
 }
 
-#copyButton:hover {
-    -fx-background-color: gray;
+#copyButton:pressed, .copy-button:pressed {
+    -fx-background-color: #5a5a5a;
 }
 
-#copyButton:armed {
-    -fx-background-color: darkgray;
+/* Help message styling */
+#helpMessage {
+    -fx-text-fill: #6db3f2;
+    -fx-font-size: 12px;
 }
 
 #helpMessageContainer {
     -fx-background-color: derive(#1d1d1d, 20%);
+}
+
+/* ScrollPane styling */
+.scroll-pane {
+    -fx-background-color: #3a3a3a;
+    -fx-border-color: #555555;
+    -fx-border-width: 1;
+}
+
+.scroll-pane .viewport {
+    -fx-background-color: #3a3a3a;
+}
+
+.scroll-pane .corner {
+    -fx-background-color: #3a3a3a;
+}
+
+.scroll-bar:vertical {
+    -fx-background-color: #2a2a2a;
+}
+
+.scroll-bar:vertical .thumb {
+    -fx-background-color: #606060;
+    -fx-background-radius: 3;
+}
+
+.scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #707070;
+}
+
+.scroll-bar:horizontal {
+    -fx-background-color: #2a2a2a;
+}
+
+.scroll-bar:horizontal .thumb {
+    -fx-background-color: #606060;
+    -fx-background-radius: 3;
+}
+
+.scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: #707070;
+}
+
+/* VBox and HBox container styling */
+.vbox, .hbox {
+    -fx-background-color: #3a3a3a;
 }
