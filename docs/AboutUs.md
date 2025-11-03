@@ -1,59 +1,60 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Rayner Goh
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/raynergoh.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/raynergoh)]
+[[portfolio](team/raynergoh.md)]
 
 * Role: Project Advisor
 
-### Jane Doe
+### Lucius Yeo
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/luciusyeo.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/luciusyeo)]
+[[portfolio](team/luciusyeo.md)]
 
 * Role: Team Lead
 * Responsibilities: UI
 
-### Johnny Doe
+### Jovan Teo
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jovanteo1103.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/JovanTeo1103)] [[portfolio](team/jovanTeo.md)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Kim Soomin
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/soomin-k.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/soomin-k)]
+[[portfolio](team/soomink.md)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Ron Koh
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/rk2k3.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/rk2k3)]
+[[portfolio](team/ronkoh.md)]
 
 * Role: Developer
 * Responsibilities: UI

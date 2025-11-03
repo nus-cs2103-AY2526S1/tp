@@ -12,12 +12,14 @@ import seedu.address.model.person.Person;
  */
 public class Messages {
 
-    public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
-    public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
+    public static final String MESSAGE_UNKNOWN_COMMAND = "This is an unknown command.\n"
+            + "Please Type 'help' to see the list of available commands.";
+    public static final String MESSAGE_INVALID_COMMAND_FORMAT = "This command format is invalid. \n%1$s";
+    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The index provided is invalid.\n"
+            + "Refer to current displayed list for valid indexes.";
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
-                "Multiple values specified for the following single-valued field(s): ";
+            "You’ve entered multiple values for the following field(s): ";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -42,9 +44,20 @@ public class Messages {
                 .append("; Email: ")
                 .append(person.getEmail())
                 .append("; Address: ")
-                .append(person.getAddress())
-                .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+                .append(person.getAddress());
+
+        if (!person.getRoles().isEmpty()) {
+            builder.append("; Roles: ");
+            person.getRoles().forEach(builder::append);
+        }
+
+        person.getStatus().ifPresent(status -> builder.append("; Status: ").append(status));
+
+        if (!person.getTags().isEmpty()) {
+            builder.append("; Tags: ");
+            person.getTags().forEach(builder::append);
+        }
+
         return builder.toString();
     }
 

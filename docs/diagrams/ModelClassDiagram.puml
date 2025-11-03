@@ -5,6 +5,7 @@ skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
 Package Model as ModelPackage <<Rectangle>>{
+Class "<<enumeration>>\nStatus" as Status
 Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
 Class "<<interface>>\nReadOnlyUserPrefs" as ReadOnlyUserPrefs
 Class "<<interface>>\nModel" as Model
@@ -18,7 +19,10 @@ Class Address
 Class Email
 Class Name
 Class Phone
+Class Role
 Class Tag
+Class TagGroup
+
 
 Class I #FFFFFF
 }
@@ -36,12 +40,16 @@ ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
 AddressBook *--> "1" UniquePersonList
+AddressBook *--> "*" TagGroup
 UniquePersonList --> "~* all" Person
 Person *--> Name
 Person *--> Phone
 Person *--> Email
 Person *--> Address
+Person *--> "*" Role
 Person *--> "*" Tag
+Person *--> "0..1" Status
+Tag --> "0..1" TagGroup
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I
@@ -49,6 +57,8 @@ UniquePersonList -[hidden]right-> I
 Name -[hidden]right-> Phone
 Phone -[hidden]right-> Address
 Address -[hidden]right-> Email
+Email -[hidden]right-> Role
+Role -[hidden]right-> Status
 
 ModelManager --> "~* filtered" Person
 @enduml

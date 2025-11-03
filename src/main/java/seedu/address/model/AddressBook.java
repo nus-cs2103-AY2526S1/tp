@@ -2,20 +2,26 @@ package seedu.address.model;
 
 import static java.util.Objects.requireNonNull;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.UniquePersonList;
+import seedu.address.model.tag.TagGroup;
 
 /**
  * Wraps all data at the address-book level
- * Duplicates are not allowed (by .isSamePerson comparison)
+ * Duplicates are not allowed (by phone number and email comparison)
  */
 public class AddressBook implements ReadOnlyAddressBook {
 
     private final UniquePersonList persons;
+
+    private final Set<TagGroup> tagGroups = new HashSet<>();
 
     /*
      * The 'unusual' code block below is a non-static initialization block, sometimes used to avoid duplication
@@ -49,22 +55,50 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     /**
+     * Replaces the contents of the Tag Group list with {@code tagGroups}.
+     * {@code tagGroups} must not contain duplicate Tag Groups.
+     */
+    public void setTagGroups(Set<TagGroup> tagGroups) {
+        requireNonNull(tagGroups);
+
+        this.tagGroups.clear();
+        this.tagGroups.addAll(tagGroups);
+    }
+
+    /**
      * Resets the existing data of this {@code AddressBook} with {@code newData}.
      */
     public void resetData(ReadOnlyAddressBook newData) {
         requireNonNull(newData);
 
         setPersons(newData.getPersonList());
+        setTagGroups(newData.getTagGroups());
     }
 
     //// person-level operations
 
     /**
-     * Returns true if a person with the same identity as {@code person} exists in the address book.
+     * Returns true if a person with the same phone number or email as {@code person} exists in the address book.
      */
     public boolean hasPerson(Person person) {
         requireNonNull(person);
         return persons.contains(person);
+    }
+
+    /**
+     * Returns true if a person with the same phone number as {@code phone} exists in the address book.
+     */
+    public boolean hasSamePhoneNumber(Person person) {
+        requireNonNull(person);
+        return persons.containsPhoneNumber(person);
+    }
+
+    /**
+     * Returns true if a person with the same email address as {@code email} exists in the address book.
+     */
+    public boolean hasSameEmail(Person person) {
+        requireNonNull(person);
+        return persons.containsEmail(person);
     }
 
     /**
@@ -92,6 +126,37 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     public void removePerson(Person key) {
         persons.remove(key);
+    }
+
+    //// Methods for Tag registry management:
+
+    @Override
+    public Set<TagGroup> getTagGroups() {
+        return Collections.unmodifiableSet(tagGroups);
+    }
+
+    @Override
+    public boolean hasTagGroup(TagGroup group) {
+        requireNonNull(group);
+        return tagGroups.contains(group);
+    }
+
+    /**
+     * Adds the given Tag Group to the registry.
+     * @param group Tag Group to add
+     */
+    public void addTagGroup(TagGroup group) {
+        requireNonNull(group);
+        tagGroups.add(group);
+    }
+
+    /**
+     * Removes the given Tag Group from the registry.
+     * @param group Tag Group to remove
+     */
+    public void removeTagGroup(TagGroup group) {
+        requireNonNull(group);
+        tagGroups.remove(group);
     }
 
     //// util methods

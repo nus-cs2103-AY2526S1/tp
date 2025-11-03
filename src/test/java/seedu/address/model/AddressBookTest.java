@@ -1,9 +1,12 @@
 package seedu.address.model;
 
+import static java.util.Objects.requireNonNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_GROUP_LOCATION;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_GROUP_PROPERTY;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
@@ -12,7 +15,9 @@ import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -20,6 +25,7 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.exceptions.DuplicatePersonException;
+import seedu.address.model.tag.TagGroup;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddressBookTest {
@@ -52,6 +58,29 @@ public class AddressBookTest {
         AddressBookStub newData = new AddressBookStub(newPersons);
 
         assertThrows(DuplicatePersonException.class, () -> addressBook.resetData(newData));
+    }
+
+    @Test
+    public void resetData_withTagGroups_replacesTagGroups() {
+        // Setup: Create an address book with tag groups
+        TagGroup property = new TagGroup(VALID_TAG_GROUP_PROPERTY);
+        TagGroup location = new TagGroup(VALID_TAG_GROUP_LOCATION);
+        addressBook.addTagGroup(property);
+        addressBook.addTagGroup(location);
+
+        // Create new data with different tag groups
+        AddressBook newData = new AddressBook();
+        TagGroup group = new TagGroup("Group");
+        newData.addTagGroup(group);
+
+        // Execute
+        addressBook.resetData(newData);
+
+        // Verify old tag groups are removed and new one is added
+        assertFalse(addressBook.hasTagGroup(property));
+        assertFalse(addressBook.hasTagGroup(location));
+        assertTrue(addressBook.hasTagGroup(group));
+        assertEquals(1, addressBook.getTagGroups().size());
     }
 
     @Test
@@ -89,11 +118,37 @@ public class AddressBookTest {
         assertEquals(expected, addressBook.toString());
     }
 
+    @Test
+    public void addTagGroup_hasTagGroup_groupAdded() {
+        TagGroup group = new TagGroup("propertyType");
+        assertFalse(addressBook.hasTagGroup(group));
+        addressBook.addTagGroup(group);
+        assertTrue(addressBook.hasTagGroup(group));
+    }
+
+    @Test
+    public void getTagGroups_modifyReturnedSet_throwsUnsupportedOperationException() {
+        TagGroup group = new TagGroup("location");
+        addressBook.addTagGroup(group);
+        Set<TagGroup> tagGroups = addressBook.getTagGroups();
+        assertThrows(UnsupportedOperationException.class, () -> tagGroups.remove(group));
+    }
+
+    @Test
+    public void removeTagGroup_hasTagGroup_groupRemoved() {
+        TagGroup group = new TagGroup("propertyType");
+        addressBook.addTagGroup(group);
+        assertTrue(addressBook.hasTagGroup(group));
+        addressBook.removeTagGroup(group);
+        assertFalse(addressBook.hasTagGroup(group));
+    }
+
     /**
      * A stub ReadOnlyAddressBook whose persons list can violate interface constraints.
      */
     private static class AddressBookStub implements ReadOnlyAddressBook {
         private final ObservableList<Person> persons = FXCollections.observableArrayList();
+        private final Set<TagGroup> tagGroups = new HashSet<>();
 
         AddressBookStub(Collection<Person> persons) {
             this.persons.setAll(persons);
@@ -102,6 +157,27 @@ public class AddressBookTest {
         @Override
         public ObservableList<Person> getPersonList() {
             return persons;
+        }
+
+        @Override
+        public Set<TagGroup> getTagGroups() {
+            return Collections.unmodifiableSet(tagGroups);
+        }
+
+        @Override
+        public boolean hasTagGroup(TagGroup group) {
+            requireNonNull(group);
+            return tagGroups.contains(group);
+        }
+
+        public void addTagGroup(TagGroup group) {
+            requireNonNull(group);
+            tagGroups.add(group);
+        }
+
+        public void removeTagGroup(TagGroup group) {
+            requireNonNull(group);
+            tagGroups.remove(group);
         }
     }
 

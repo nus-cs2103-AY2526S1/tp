@@ -39,7 +39,11 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label email;
     @FXML
+    private FlowPane roles;
+    @FXML
     private FlowPane tags;
+    @FXML
+    private Label status;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -49,11 +53,22 @@ public class PersonCard extends UiPart<Region> {
         this.person = person;
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
+        phone.setText("📞 " + person.getPhone().value);
+        address.setText("📍 " + person.getAddress().value);
+        email.setText("📧 " + person.getEmail().value);
+        person.getRoles().stream()
+                .sorted(Comparator.comparing(role -> role.roleName))
+                .forEach(role -> roles.getChildren().add(new Label(role.roleName)));
+
+        person.getStatus().ifPresent(s -> {
+            String statusIcon = s.toString().equals("PENDING") ? "⏳ " : "✅ ";
+            status.setText(statusIcon + s.toString());
+            status.setVisible(true);
+            status.setManaged(true);
+        });
+
         person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+                .sorted(Comparator.comparing(tag -> tag.tagFormat))
+                .forEach(tag -> tags.getChildren().add(new Label(tag.tagFormat)));
     }
 }
