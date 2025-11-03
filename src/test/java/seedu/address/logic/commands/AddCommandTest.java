@@ -10,6 +10,7 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -51,6 +52,33 @@ public class AddCommandTest {
         ModelStub modelStub = new ModelStubWithPerson(validPerson);
 
         assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicatePhone_throwsCommandException() {
+        Person validPerson = new PersonBuilder().withPhone("12345678").build();
+        Person personWithSamePhone = new PersonBuilder()
+                .withName("Different Name")
+                .withPhone("12345678")
+                .build();
+        AddCommand addCommand = new AddCommand(personWithSamePhone);
+        ModelStubWithPerson modelStub = new ModelStubWithPerson(validPerson);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PHONE, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicateEmail_throwsCommandException() {
+        Person validPerson = new PersonBuilder().withEmail("test@example.com").build();
+        Person personWithSameEmail = new PersonBuilder()
+                .withName("Different Name")
+                .withPhone("87654321")
+                .withEmail("test@example.com")
+                .build();
+        AddCommand addCommand = new AddCommand(personWithSameEmail);
+        ModelStubWithPersonAndEmail modelStub = new ModelStubWithPersonAndEmail(validPerson);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_EMAIL, () -> addCommand.execute(modelStub));
     }
 
     @Test
@@ -139,6 +167,16 @@ public class AddCommandTest {
         }
 
         @Override
+        public boolean hasPersonWithPhone(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasPersonWithEmail(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void deletePerson(Person target) {
             throw new AssertionError("This method should not be called.");
         }
@@ -155,6 +193,11 @@ public class AddCommandTest {
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateSortedPersonList(Comparator<Person> comparator) {
             throw new AssertionError("This method should not be called.");
         }
     }
@@ -175,6 +218,43 @@ public class AddCommandTest {
             requireNonNull(person);
             return this.person.isSamePerson(person);
         }
+
+        @Override
+        public boolean hasPersonWithPhone(Person person) {
+            requireNonNull(person);
+            return this.person.hasSamePhone(person);
+        }
+
+    }
+
+    /**
+     * A Model stub that contains a single person and checks for email duplicates.
+     */
+    private class ModelStubWithPersonAndEmail extends ModelStub {
+        private final Person person;
+
+        ModelStubWithPersonAndEmail(Person person) {
+            requireNonNull(person);
+            this.person = person;
+        }
+
+        @Override
+        public boolean hasPerson(Person person) {
+            requireNonNull(person);
+            return this.person.isSamePerson(person);
+        }
+
+        @Override
+        public boolean hasPersonWithPhone(Person person) {
+            requireNonNull(person);
+            return this.person.hasSamePhone(person);
+        }
+
+        @Override
+        public boolean hasPersonWithEmail(Person person) {
+            requireNonNull(person);
+            return this.person.hasSameEmail(person);
+        }
     }
 
     /**
@@ -187,6 +267,18 @@ public class AddCommandTest {
         public boolean hasPerson(Person person) {
             requireNonNull(person);
             return personsAdded.stream().anyMatch(person::isSamePerson);
+        }
+
+        @Override
+        public boolean hasPersonWithPhone(Person person) {
+            requireNonNull(person);
+            return personsAdded.stream().anyMatch(p -> p.hasSamePhone(person));
+        }
+
+        @Override
+        public boolean hasPersonWithEmail(Person person) {
+            requireNonNull(person);
+            return personsAdded.stream().anyMatch(p -> p.hasSameEmail(person));
         }
 
         @Override

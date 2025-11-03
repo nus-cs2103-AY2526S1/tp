@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 import seedu.address.commons.exceptions.IllegalValueException;
+import seedu.address.model.tag.DncTag;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -35,12 +36,18 @@ class JsonAdaptedTag {
 
     /**
      * Converts this Jackson-friendly adapted tag object into the model's {@code Tag} object.
+     * If the tag name matches "Do Not Call", returns a DncTag instance.
      *
      * @throws IllegalValueException if there were any data constraints violated in the adapted tag.
      */
     public Tag toModelType() throws IllegalValueException {
         if (!Tag.isValidTagName(tagName)) {
             throw new IllegalValueException(Tag.MESSAGE_CONSTRAINTS);
+        }
+
+        String normalisedTagName = tagName.trim().replaceAll("\\s+", " ");
+        if (DncTag.DNC_TAG_NAME.equalsIgnoreCase(normalisedTagName)) {
+            return new DncTag();
         }
         return new Tag(tagName);
     }

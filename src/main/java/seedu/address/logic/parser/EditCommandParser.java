@@ -3,9 +3,14 @@ package seedu.address.logic.parser;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_AGE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_INCOME_BRACKET;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_LAST_CONTACTED_DATE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_OCCUPATION;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PRIORITY;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 
 import java.util.Collection;
@@ -17,6 +22,8 @@ import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.IncomeBracket;
+import seedu.address.model.person.Priority;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -32,7 +39,9 @@ public class EditCommandParser implements Parser<EditCommand> {
     public EditCommand parse(String args) throws ParseException {
         requireNonNull(args);
         ArgumentMultimap argMultimap =
-                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG);
+                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS,
+                PREFIX_OCCUPATION, PREFIX_PRIORITY, PREFIX_INCOME_BRACKET, PREFIX_TAG, PREFIX_AGE,
+                PREFIX_LAST_CONTACTED_DATE);
 
         Index index;
 
@@ -42,7 +51,10 @@ public class EditCommandParser implements Parser<EditCommand> {
             throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, EditCommand.MESSAGE_USAGE), pe);
         }
 
-        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS);
+        //  Verify that no prefix appears more than once except for tags
+        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS,
+                PREFIX_OCCUPATION, PREFIX_PRIORITY, PREFIX_AGE, PREFIX_INCOME_BRACKET,
+                PREFIX_LAST_CONTACTED_DATE);
 
         EditPersonDescriptor editPersonDescriptor = new EditPersonDescriptor();
 
@@ -57,6 +69,39 @@ public class EditCommandParser implements Parser<EditCommand> {
         }
         if (argMultimap.getValue(PREFIX_ADDRESS).isPresent()) {
             editPersonDescriptor.setAddress(ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get()));
+        }
+        if (argMultimap.getValue(PREFIX_OCCUPATION).isPresent()) {
+            editPersonDescriptor.setOccupation(
+                ParserUtil.parseOccupation(argMultimap.getValue(PREFIX_OCCUPATION).get())
+            );
+        }
+        if (argMultimap.getValue(PREFIX_AGE).isPresent()) {
+            editPersonDescriptor.setAge(ParserUtil.parseAge(argMultimap.getValue(PREFIX_AGE).get()));
+        }
+        // Handle priority: empty value clears to NONE
+        if (argMultimap.getValue(PREFIX_PRIORITY).isPresent()) {
+            String priorityValue = argMultimap.getValue(PREFIX_PRIORITY).get();
+            if (priorityValue.trim().isEmpty()) {
+                editPersonDescriptor.setPriority(new Priority(Priority.Level.NONE));
+            } else {
+                editPersonDescriptor.setPriority(ParserUtil.parsePriority(priorityValue));
+            }
+        }
+        Optional<Set<Tag>> tagsForEdit =
+            parseTagsForEdit(argMultimap.getAllValues(PREFIX_TAG));
+        tagsForEdit.ifPresent(editPersonDescriptor::setTags);
+        // Handle income bracket: empty value clears to NONE
+        if (argMultimap.getValue(PREFIX_INCOME_BRACKET).isPresent()) {
+            String incomeBracketValue = argMultimap.getValue(PREFIX_INCOME_BRACKET).get();
+            if (incomeBracketValue.trim().isEmpty()) {
+                editPersonDescriptor.setIncomeBracket(new IncomeBracket(IncomeBracket.Level.NONE));
+            } else {
+                editPersonDescriptor.setIncomeBracket(ParserUtil.parseIncomeBracket(incomeBracketValue));
+            }
+        }
+        if (argMultimap.getValue(PREFIX_LAST_CONTACTED_DATE).isPresent()) {
+            editPersonDescriptor.setLastContactedDate(ParserUtil.parseLastContactedDate(
+                    argMultimap.getValue(PREFIX_LAST_CONTACTED_DATE).get()));
         }
         parseTagsForEdit(argMultimap.getAllValues(PREFIX_TAG)).ifPresent(editPersonDescriptor::setTags);
 
@@ -78,7 +123,12 @@ public class EditCommandParser implements Parser<EditCommand> {
         if (tags.isEmpty()) {
             return Optional.empty();
         }
-        Collection<String> tagSet = tags.size() == 1 && tags.contains("") ? Collections.emptySet() : tags;
+
+        // Special handling: "t/" with no value clears all tags,
+        // while omitting "t/" keeps existing tags
+        Collection<String> tagSet = tags.size() == 1 && tags.contains("")
+            ? Collections.emptySet()
+            : tags;
         return Optional.of(ParserUtil.parseTags(tagSet));
     }
 

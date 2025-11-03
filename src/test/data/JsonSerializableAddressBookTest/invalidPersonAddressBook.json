@@ -1,8 +1,13 @@
 {
-  "persons": [ {
-    "name": "Hans Muster",
-    "phone": "9482424",
-    "email": "invalid@email!3e",
-    "address": "4th street"
-  } ]
+  "persons": [
+    {
+      "name": "Hans Muster",
+      "phone": "9482424",
+      "email": "invalid@email!3e",
+      "address": "4th street",
+      "occupation": "Engineer",
+      "priority": "LOW",
+      "lastContactedDate": "2025-13-45"
+    }
+  ]
 }

@@ -14,7 +14,7 @@
     <columnConstraints>
       <ColumnConstraints hgrow="SOMETIMES" minWidth="10" prefWidth="150" />
     </columnConstraints>
-    <VBox alignment="CENTER_LEFT" minHeight="105" GridPane.columnIndex="0">
+    <VBox alignment="TOP_LEFT" minHeight="105" GridPane.columnIndex="0">
       <padding>
         <Insets top="5" right="5" bottom="5" left="15" />
       </padding>
@@ -26,11 +26,18 @@
           </minWidth>
         </Label>
         <Label fx:id="name" text="\$first" styleClass="cell_big_label" />
+        <HBox HBox.hgrow="ALWAYS" />
+        <Label fx:id="dncLabel" text="Do Not Call" styleClass="dnc-label" visible="false" />
       </HBox>
       <FlowPane fx:id="tags" />
       <Label fx:id="phone" styleClass="cell_small_label" text="\$phone" />
-      <Label fx:id="address" styleClass="cell_small_label" text="\$address" />
+      <Label fx:id="address" styleClass="cell_small_label" text="$address" />
+      <Label fx:id="occupation" styleClass="cell_small_label" text="\$occupation" />
       <Label fx:id="email" styleClass="cell_small_label" text="\$email" />
+      <Label fx:id="age" styleClass="cell_small_label" text="\$age" />
+      <Label fx:id="lastContactedDate" styleClass="cell_small_label" text="Last Contacted: $date" />
+      <Label fx:id="priority" styleClass="cell_small_label priority-label" text="\$priority" />
+      <Label fx:id="incomeBracket" styleClass="cell_small_label income-bracket-label" text="\$incomeBracket" />
     </VBox>
   </GridPane>
 </HBox>

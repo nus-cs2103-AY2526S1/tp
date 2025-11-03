@@ -6,11 +6,15 @@ import java.util.stream.Stream;
 
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Age;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.IncomeBracket;
+import seedu.address.model.person.LastContactedDate;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
+
 
 /**
  * A utility class to help with building EditPersonDescriptor objects.
@@ -36,6 +40,11 @@ public class EditPersonDescriptorBuilder {
         descriptor.setPhone(person.getPhone());
         descriptor.setEmail(person.getEmail());
         descriptor.setAddress(person.getAddress());
+        descriptor.setOccupation(person.getOccupation());
+        descriptor.setPriority(person.getPriority());
+        descriptor.setAge(person.getAge());
+        descriptor.setIncomeBracket(person.getIncomeBracket());
+        descriptor.setLastContactedDate(person.getLastContactedDate());
         descriptor.setTags(person.getTags());
     }
 
@@ -72,12 +81,44 @@ public class EditPersonDescriptorBuilder {
     }
 
     /**
+     * Sets the {@code Age} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withAge(String age) {
+        descriptor.setAge(new Age(age));
+        return this;
+    }
+
+    /**
+     * Sets the {@code IncomeBracket} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withIncomeBracket(String incomeBracket) {
+        descriptor.setIncomeBracket(IncomeBracket.fromString(incomeBracket));
+        return this;
+    }
+
+    /**
+     * Sets the {@code IncomeBracket} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withIncomeBracket(IncomeBracket.Level level) {
+        descriptor.setIncomeBracket(new IncomeBracket(level));
+        return this;
+    }
+
+    /**
      * Parses the {@code tags} into a {@code Set<Tag>} and set it to the {@code EditPersonDescriptor}
      * that we are building.
      */
     public EditPersonDescriptorBuilder withTags(String... tags) {
         Set<Tag> tagSet = Stream.of(tags).map(Tag::new).collect(Collectors.toSet());
         descriptor.setTags(tagSet);
+        return this;
+    }
+
+    /**
+     * Sets the {@code LastContactedDate} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withLastContactedDate(String lastContactedDate) {
+        descriptor.setLastContactedDate(new LastContactedDate(lastContactedDate));
         return this;
     }
 

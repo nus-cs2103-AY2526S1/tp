@@ -10,17 +10,39 @@ import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Age;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.IncomeBracket;
+import seedu.address.model.person.LastContactedDate;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Occupation;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Priority;
+import seedu.address.model.tag.DncTag;
 import seedu.address.model.tag.Tag;
+
 
 /**
  * Contains utility methods used for parsing strings in the various *Parser classes.
  */
 public class ParserUtil {
-
     public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
+
+    /**
+     * Parses a {@code String occupation} into an {@code Occupation}.
+     * @throws ParseException if the given {@code occupation} is invalid.
+     */
+    public static Occupation parseOccupation(String occupation) throws ParseException {
+        requireNonNull(occupation);
+        String trimmedOccupation = occupation.trim();
+        if (trimmedOccupation.isEmpty()) {
+            return new Occupation("");
+        }
+        if (!Occupation.isValidOccupation(trimmedOccupation)) {
+            throw new ParseException(Occupation.MESSAGE_CONSTRAINTS);
+        }
+        return new Occupation(trimmedOccupation);
+    }
 
     /**
      * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
@@ -43,7 +65,7 @@ public class ParserUtil {
      */
     public static Name parseName(String name) throws ParseException {
         requireNonNull(name);
-        String trimmedName = name.trim();
+        String trimmedName = name.trim().replaceAll("\\s+", " ");
         if (!Name.isValidName(trimmedName)) {
             throw new ParseException(Name.MESSAGE_CONSTRAINTS);
         }
@@ -73,7 +95,7 @@ public class ParserUtil {
      */
     public static Address parseAddress(String address) throws ParseException {
         requireNonNull(address);
-        String trimmedAddress = address.trim();
+        String trimmedAddress = address.trim().replaceAll("\\s+", " ");
         if (!Address.isValidAddress(trimmedAddress)) {
             throw new ParseException(Address.MESSAGE_CONSTRAINTS);
         }
@@ -103,11 +125,64 @@ public class ParserUtil {
      */
     public static Tag parseTag(String tag) throws ParseException {
         requireNonNull(tag);
-        String trimmedTag = tag.trim();
+        String trimmedTag = tag.trim().replaceAll("\\s+", " ");
         if (!Tag.isValidTagName(trimmedTag)) {
             throw new ParseException(Tag.MESSAGE_CONSTRAINTS);
         }
+        if (DncTag.DNC_TAG_NAME.equalsIgnoreCase(trimmedTag)) {
+            return new DncTag();
+        }
         return new Tag(trimmedTag);
+    }
+
+    /**
+     * Parses {@code String priority} into a {@code Priority}.
+     */
+    public static Priority parsePriority(String priority) throws ParseException {
+        requireNonNull(priority);
+        String trimmedPriority = priority.trim();
+        if (!Priority.isValidPriority(trimmedPriority)) {
+            throw new ParseException(Priority.MESSAGE_CONSTRAINTS);
+        }
+        return new Priority(trimmedPriority);
+    }
+
+    /**
+     * Parses {@code String age} into an {@code Age}.
+     * Leading whitespace and trailing whitespace will be trimmed.
+     *
+     * @throws ParseException if the given {@code age} is invalid.
+     */
+    public static Age parseAge(String age) throws ParseException {
+        requireNonNull(age);
+        String trimmedAge = age.trim();
+
+        // Normalize age by removing leading zeros before validation
+        String normalizedAge = trimmedAge;
+        if (!trimmedAge.isEmpty()) {
+            try {
+                normalizedAge = String.valueOf(Integer.parseInt(trimmedAge));
+            } catch (NumberFormatException e) {
+                throw new ParseException(Age.MESSAGE_CONSTRAINTS);
+            }
+        }
+
+        if (!Age.isValidAge(normalizedAge)) {
+            throw new ParseException(Age.MESSAGE_CONSTRAINTS);
+        }
+        return new Age(trimmedAge);
+    }
+
+    /**
+     * Parses {@code String incomeBracket} into an {@code IncomeBracket}.
+     */
+    public static IncomeBracket parseIncomeBracket(String incomeBracket) throws ParseException {
+        requireNonNull(incomeBracket);
+        String trimmedIncomeBracket = incomeBracket.trim();
+        if (!IncomeBracket.isValidIncomeBracket(trimmedIncomeBracket)) {
+            throw new ParseException(IncomeBracket.MESSAGE_CONSTRAINTS);
+        }
+        return new IncomeBracket(trimmedIncomeBracket);
     }
 
     /**
@@ -120,5 +195,20 @@ public class ParserUtil {
             tagSet.add(parseTag(tagName));
         }
         return tagSet;
+    }
+
+    /**
+     * Parses a {@code String date} into a {@code LastContactedDate}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code date} is invalid.
+     */
+    public static LastContactedDate parseLastContactedDate(String date) throws ParseException {
+        requireNonNull(date);
+        String trimmedDate = date.trim();
+        if (!LastContactedDate.isValidLastContactedDate(trimmedDate)) {
+            throw new ParseException(LastContactedDate.MESSAGE_CONSTRAINTS);
+        }
+        return new LastContactedDate(trimmedDate);
     }
 }

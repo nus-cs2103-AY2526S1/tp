@@ -15,8 +15,7 @@ public class EmailTest {
 
     @Test
     public void constructor_invalidEmail_throwsIllegalArgumentException() {
-        String invalidEmail = "";
-        assertThrows(IllegalArgumentException.class, () -> new Email(invalidEmail));
+        assertThrows(IllegalArgumentException.class, () -> new Email(" "));
     }
 
     @Test
@@ -25,7 +24,7 @@ public class EmailTest {
         assertThrows(NullPointerException.class, () -> Email.isValidEmail(null));
 
         // blank email
-        assertFalse(Email.isValidEmail("")); // empty string
+        assertTrue(Email.isValidEmail("")); // empty string - now valid
         assertFalse(Email.isValidEmail(" ")); // spaces only
 
         // missing parts
@@ -44,13 +43,22 @@ public class EmailTest {
         assertFalse(Email.isValidEmail("peter@jack@example.com")); // '@' symbol in local part
         assertFalse(Email.isValidEmail("-peterjack@example.com")); // local part starts with a hyphen
         assertFalse(Email.isValidEmail("peterjack-@example.com")); // local part ends with a hyphen
-        assertFalse(Email.isValidEmail("peter..jack@example.com")); // local part has two consecutive periods
+        assertFalse(Email.isValidEmail("peter..jack@example.com")); // local part has two consecutive periods - invalid
         assertFalse(Email.isValidEmail("peterjack@example@com")); // '@' symbol in domain name
         assertFalse(Email.isValidEmail("peterjack@.example.com")); // domain name starts with a period
         assertFalse(Email.isValidEmail("peterjack@example.com.")); // domain name ends with a period
         assertFalse(Email.isValidEmail("peterjack@-example.com")); // domain name starts with a hyphen
         assertFalse(Email.isValidEmail("peterjack@example.com-")); // domain name ends with a hyphen
         assertFalse(Email.isValidEmail("peterjack@example.c")); // top level domain has less than two chars
+
+        // consecutive periods - invalid
+        assertFalse(Email.isValidEmail("test..user@example.com")); // consecutive periods
+        assertFalse(Email.isValidEmail("a...b@test.com")); // multiple consecutive periods
+
+        // consecutive other special characters - valid (hyphens, plus, underscores)
+        assertTrue(Email.isValidEmail("user--name@example.com")); // consecutive hyphens - valid
+        assertTrue(Email.isValidEmail("test++tag@example.com")); // consecutive plus signs - valid
+        assertTrue(Email.isValidEmail("user__test@example.com")); // consecutive underscores - valid
 
         // valid email
         assertTrue(Email.isValidEmail("PeterJack_1190@example.com")); // underscore in local part
@@ -64,6 +72,20 @@ public class EmailTest {
         assertTrue(Email.isValidEmail("peter_jack@very-very-very-long-example.com")); // long domain name
         assertTrue(Email.isValidEmail("if.you.dream.it_you.can.do.it@example.com")); // long local part
         assertTrue(Email.isValidEmail("e1234567@u.nus.edu")); // more than one period in domain
+
+        // email length validation - testing 100 character limit
+        // Invalid: emails exceeding 100 characters (must be > 100)
+        assertFalse(Email.isValidEmail("a".repeat(50) + "@" + "b".repeat(50) + ".com"));
+        assertFalse(Email.isValidEmail("a".repeat(95) + "@bc.de")); // 95+1+5 = 101 chars - too long
+        assertFalse(Email.isValidEmail("abc@" + "d".repeat(97) + ".com")); // 3+1+97+4 = 105 chars - too long
+        assertFalse(Email.isValidEmail("user@" + "x".repeat(200) + ".com")); // way too long
+        assertFalse(Email.isValidEmail("x".repeat(60) + "@" + "y".repeat(60) + ".com"));
+
+        // Valid: emails at or under 100 characters (must be <= 100)
+        assertTrue(Email.isValidEmail("a".repeat(94) + "@bc.de")); // 94+1+5 = 100 chars - exactly at limit
+        assertTrue(Email.isValidEmail("a".repeat(50) + "@" + "b".repeat(45) + ".com"));
+        assertTrue(Email.isValidEmail("test@example.com")); // 16 chars - well under limit
+        assertTrue(Email.isValidEmail("verylongemailaddress@verylongdomainname.com")); // 43 chars - valid
     }
 
     @Test
