@@ -1,0 +1,34 @@
+@startuml
+title Future FindEligible Command Implementation
+!include style.puml
+skinparam activity {
+    BackgroundColor FUTURE_IMPLEMENTATION_COLOUR
+    BorderColor black
+    ArrowColor FUTURE_IMPLEMENTATION_COLOUR_T4
+    FontColor white
+}
+skinparam ActivityFontSize 15
+skinparam ArrowFontSize 12
+
+start
+:User inputs their FindEligible command;
+:Parse user input;
+if ()then ([user includes one or more valid blood type(s)])
+    :Create a new FindEligible Command;
+    :Creates HasBloodTypePredicate;
+    :Creates IsEligibleToDonatePredicate;
+    :Filter PersonList using both predicates;
+    :From the updated PersonList, the DonationRecordList is updated;
+    if () then([filtered PersonList not empty])
+        :Update corresponding DonationRecordList;
+        :Show updated PersonList and DonationRecordList;
+    else([else])
+        :Update corresponding DonationRecordList;
+        :Show message: "No eligible donors found.";
+    endif
+else ([else])
+    :Show message: "Blood type should either be A-, A+, B-,
+                    B+, AB-, AB+, O-, O+.";
+endif
+stop
+@enduml

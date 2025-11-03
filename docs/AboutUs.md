@@ -1,59 +1,59 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Aditya Khandelwal
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/adityagk753.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/adityagk753)]
+[[portfolio](team/aditya.md)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Software Development
 
-### Jean Doe
+### Lim Jinle, Alexius
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/tastyveggy.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/TastyVeggy)]
+[[portfolio](team/alexius.md)]
 
 * Role: Developer
-* Responsibilities: UI
+
+### Faith Wan
+
+<img src="images/fsythw.png" width="200px">
+
+[[github](https://github.com/fsythw)]
+[[portfolio](team/fsythw.md)]
+
+* Role: Developer
+
+### Ong Li Min
+
+<img src="images/flyingcat9.png" width="200px">
+
+[[github](http://github.com/flyingcat9)]
+
+* Role: Developer
+* Responsibilities: Deliverables and deadlines
+
+### Eugene Lek
+
+<img src="images/eugene-lek.png" width="200px">
+
+[[github](https://github.com/Eugene-Lek)]
+[[portfolio](team/eugene-lek.md)]
+
+* Role: Developer
+* Responsibilities: Git only
