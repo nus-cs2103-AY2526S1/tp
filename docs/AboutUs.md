@@ -1,59 +1,60 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Shao Zhi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/shaozhi21.png" width="200px">
 
 [[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
+[[github](https://github.com/ShaoZhi21)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Project Advisor
+* Role: Integration
+* Responsibilites: Manage code integration and resolve conflicts  
 
-### Jane Doe
+### Kasim Zayan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/zayk1.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/ZayK1)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Deliverables and deadlines
+* Responsibilities: Ensure project deliverables are done on time and in the right format.
 
-### Johnny Doe
+### Jing Xiang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jing-xiang-choong.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/jing-xiang-choong)] [[portfolio](team/johndoe.md)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Code Quality
+* Responsibilities: Looks after code quality, ensures adherence to coding standards, etc.
 
-### Jean Doe
+### Luan Yusen
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yusen-luan.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/yusen-luan)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Ze Xuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/holeecow.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/holeecow)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Testing 

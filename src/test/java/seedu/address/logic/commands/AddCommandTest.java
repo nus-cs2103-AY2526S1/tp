@@ -10,6 +10,7 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,9 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.person.Email;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.StudentId;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -39,18 +42,54 @@ public class AddCommandTest {
 
         CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
 
-        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
-                commandResult.getFeedbackToUser());
+        String expectedMessage = String.format(AddCommand.MESSAGE_SUCCESS,
+                Messages.formatStudentId(validPerson));
+        assertEquals(expectedMessage, commandResult.getFeedbackToUser());
         assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
     }
 
     @Test
-    public void execute_duplicatePerson_throwsCommandException() {
-        Person validPerson = new PersonBuilder().build();
-        AddCommand addCommand = new AddCommand(validPerson);
-        ModelStub modelStub = new ModelStubWithPerson(validPerson);
+    public void execute_duplicateNameDifferentStudentId_addSuccessful() throws Exception {
+        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
+        Person person1 = new PersonBuilder().withName("Alice").withStudentId("A0123456X")
+                .withEmail("alice1@u.nus.edu").build();
+        Person person2 = new PersonBuilder().withName("Alice").withStudentId("A9999999Z")
+                .withEmail("alice2@u.nus.edu").build();
 
-        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+        CommandResult commandResult1 = new AddCommand(person1).execute(modelStub);
+        CommandResult commandResult2 = new AddCommand(person2).execute(modelStub);
+
+        String expectedMessage1 = String.format(AddCommand.MESSAGE_SUCCESS,
+                Messages.formatStudentId(person1));
+        String expectedMessage2 = String.format(AddCommand.MESSAGE_SUCCESS,
+                Messages.formatStudentId(person2));
+        assertEquals(expectedMessage1, commandResult1.getFeedbackToUser());
+        assertEquals(expectedMessage2, commandResult2.getFeedbackToUser());
+        assertEquals(Arrays.asList(person1, person2), modelStub.personsAdded);
+    }
+
+    @Test
+    public void execute_duplicateStudentId_throwsCommandException() {
+        Person validPerson = new PersonBuilder().withStudentId("A0123456X").build();
+        AddCommand addCommand = new AddCommand(validPerson);
+        ModelStub modelStub = new ModelStubWithStudentId(validPerson.getStudentId());
+
+        String expectedMessage = String.format(AddCommand.MESSAGE_DUPLICATE_STUDENT_ID,
+                validPerson.getStudentId());
+        assertThrows(CommandException.class, expectedMessage, () ->
+                addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicateEmail_throwsCommandException() {
+        Person validPerson = new PersonBuilder().withEmail("test@u.nus.edu").build();
+        AddCommand addCommand = new AddCommand(validPerson);
+        ModelStub modelStub = new ModelStubWithEmail(validPerson.getEmail());
+
+        String expectedMessage = String.format(AddCommand.MESSAGE_DUPLICATE_EMAIL,
+                validPerson.getEmail());
+        assertThrows(CommandException.class, expectedMessage, () ->
+                addCommand.execute(modelStub));
     }
 
     @Test
@@ -139,6 +178,16 @@ public class AddCommandTest {
         }
 
         @Override
+        public Optional<Person> getPersonByStudentId(StudentId studentId) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Optional<Person> getPersonByEmail(Email email) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void deletePerson(Person target) {
             throw new AssertionError("This method should not be called.");
         }
@@ -157,23 +206,72 @@ public class AddCommandTest {
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
         }
+
+        @Override
+        public Person findPersonByStudentId(seedu.address.model.person.StudentId studentId) {
+            throw new AssertionError("This method should not be called.");
+        }
     }
 
     /**
-     * A Model stub that contains a single person.
+     * A Model stub that contains a person with a specific student ID.
      */
-    private class ModelStubWithPerson extends ModelStub {
-        private final Person person;
+    private class ModelStubWithStudentId extends ModelStub {
+        private final StudentId studentId;
 
-        ModelStubWithPerson(Person person) {
-            requireNonNull(person);
-            this.person = person;
+        ModelStubWithStudentId(StudentId studentId) {
+            requireNonNull(studentId);
+            this.studentId = studentId;
         }
 
         @Override
-        public boolean hasPerson(Person person) {
-            requireNonNull(person);
-            return this.person.isSamePerson(person);
+        public Optional<Person> getPersonByStudentId(StudentId studentId) {
+            requireNonNull(studentId);
+            if (this.studentId.equals(studentId)) {
+                // Return a dummy person with this student ID
+                return Optional.of(new PersonBuilder()
+                        .withName("Dummy Person")
+                        .withEmail("dummy@example.com")
+                        .withStudentId(studentId.value)
+                        .build());
+            }
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<Person> getPersonByEmail(Email email) {
+            return Optional.empty();
+        }
+    }
+
+    /**
+     * A Model stub that contains a person with a specific email.
+     */
+    private class ModelStubWithEmail extends ModelStub {
+        private final Email email;
+
+        ModelStubWithEmail(Email email) {
+            requireNonNull(email);
+            this.email = email;
+        }
+
+        @Override
+        public Optional<Person> getPersonByStudentId(StudentId studentId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<Person> getPersonByEmail(Email email) {
+            requireNonNull(email);
+            if (this.email.equals(email)) {
+                // Return a dummy person with this email
+                return Optional.of(new PersonBuilder()
+                        .withName("Dummy Person")
+                        .withEmail(email.value)
+                        .withStudentId("A9999999Z")
+                        .build());
+            }
+            return Optional.empty();
         }
     }
 
@@ -186,7 +284,33 @@ public class AddCommandTest {
         @Override
         public boolean hasPerson(Person person) {
             requireNonNull(person);
-            return personsAdded.stream().anyMatch(person::isSamePerson);
+            if (person.getStudentId() != null) {
+                // For students, check by student ID
+                return personsAdded.stream()
+                        .anyMatch(p -> p.getStudentId() != null
+                                && p.getStudentId().equals(person.getStudentId()));
+            } else {
+                // For non-students, check by name
+                return personsAdded.stream().anyMatch(person::isSamePerson);
+            }
+        }
+
+        @Override
+        public Optional<Person> getPersonByStudentId(StudentId studentId) {
+            requireNonNull(studentId);
+            return personsAdded.stream()
+                    .filter(person -> person.getStudentId() != null
+                            && person.getStudentId().equals(studentId))
+                    .findFirst();
+        }
+
+        @Override
+        public Optional<Person> getPersonByEmail(Email email) {
+            requireNonNull(email);
+            return personsAdded.stream()
+                    .filter(person -> person.getEmail() != null
+                            && person.getEmail().equals(email))
+                    .findFirst();
         }
 
         @Override

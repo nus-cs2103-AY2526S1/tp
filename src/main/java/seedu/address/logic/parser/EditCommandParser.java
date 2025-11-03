@@ -3,20 +3,35 @@ package seedu.address.logic.parser;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CONSULTATION;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_GRADE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_MODULE_CODE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_REMARK;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STUDENT_ID;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_WEEK;
 
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.attendance.Attendance;
+import seedu.address.model.attendance.AttendanceStatus;
+import seedu.address.model.attendance.Week;
+import seedu.address.model.consultation.Consultation;
+import seedu.address.model.grade.Grade;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -32,7 +47,9 @@ public class EditCommandParser implements Parser<EditCommand> {
     public EditCommand parse(String args) throws ParseException {
         requireNonNull(args);
         ArgumentMultimap argMultimap =
-                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG);
+                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG,
+                    PREFIX_STUDENT_ID, PREFIX_MODULE_CODE, PREFIX_CONSULTATION, PREFIX_GRADE, PREFIX_WEEK,
+                    PREFIX_REMARK);
 
         Index index;
 
@@ -42,7 +59,8 @@ public class EditCommandParser implements Parser<EditCommand> {
             throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, EditCommand.MESSAGE_USAGE), pe);
         }
 
-        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS);
+        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS,
+            PREFIX_STUDENT_ID);
 
         EditPersonDescriptor editPersonDescriptor = new EditPersonDescriptor();
 
@@ -58,6 +76,60 @@ public class EditCommandParser implements Parser<EditCommand> {
         if (argMultimap.getValue(PREFIX_ADDRESS).isPresent()) {
             editPersonDescriptor.setAddress(ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get()));
         }
+        if (argMultimap.getValue(PREFIX_STUDENT_ID).isPresent()) {
+            editPersonDescriptor.setStudentId(ParserUtil.parseStudentId(argMultimap.getValue(PREFIX_STUDENT_ID).get()));
+        }
+        if (!argMultimap.getAllValues(PREFIX_MODULE_CODE).isEmpty()) {
+            editPersonDescriptor.setModuleCodes(ParserUtil.parseModuleCodes(
+                    argMultimap.getAllValues(PREFIX_MODULE_CODE)));
+        }
+        if (argMultimap.getValue(PREFIX_CONSULTATION).isPresent()) {
+            List<Consultation> consultations = new ArrayList<>();
+            for (String consultationString : argMultimap.getAllValues(PREFIX_CONSULTATION)) {
+                consultations.add(new Consultation(ParserUtil.parseDateTime(consultationString)));
+            }
+            // --- Detect duplicate consultations and throws exception ---
+            List<Consultation> originalList = new ArrayList<>(consultations);
+            List<Consultation> distinctList = consultations.stream()
+                    .distinct()
+                    .collect(Collectors.toList());
+
+            if (distinctList.size() < originalList.size()) {
+                // Identify which consultations were duplicates
+                Set<Consultation> seen = new HashSet<>();
+                Set<Consultation> duplicates = originalList.stream()
+                        .filter(c -> !seen.add(c))
+                        .collect(Collectors.toSet());
+
+                String duplicateTimes = duplicates.stream()
+                        .map(Consultation::getDateTime) // assumes getDateTime() exists
+                        .map(dt -> dt.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")))
+                        .collect(Collectors.joining(", "));
+
+                throw new ParseException("Duplicate consultation detected: " + duplicateTimes
+                        + ". Please remove duplicates and try again.");
+            }
+            editPersonDescriptor.setConsultations(consultations);
+        }
+        if (argMultimap.getValue(PREFIX_GRADE).isPresent()) {
+            String gradeString = argMultimap.getValue(PREFIX_GRADE).get();
+            Grade grade = ParserUtil.parseGrade(gradeString);
+            editPersonDescriptor.setGrade(grade);
+        }
+        if (argMultimap.getValue(PREFIX_WEEK).isPresent()) {
+            String weekString = argMultimap.getValue(PREFIX_WEEK).get();
+            String[] parts = weekString.split(":", 2);
+            if (parts.length != 2) {
+                throw new ParseException("Attendance format should be WEEK_NUMBER:STATUS");
+            }
+            Week week = ParserUtil.parseWeek(parts[0].trim());
+            AttendanceStatus status = ParserUtil.parseAttendanceStatus(parts[1].trim());
+            Attendance attendance = new Attendance(week, status);
+            editPersonDescriptor.setAttendance(attendance);
+        }
+        if (argMultimap.getValue(PREFIX_REMARK).isPresent()) {
+            editPersonDescriptor.setRemark(ParserUtil.parseRemark(argMultimap.getValue(PREFIX_REMARK).get()));
+        }
         parseTagsForEdit(argMultimap.getAllValues(PREFIX_TAG)).ifPresent(editPersonDescriptor::setTags);
 
         if (!editPersonDescriptor.isAnyFieldEdited()) {
@@ -69,8 +141,7 @@ public class EditCommandParser implements Parser<EditCommand> {
 
     /**
      * Parses {@code Collection<String> tags} into a {@code Set<Tag>} if {@code tags} is non-empty.
-     * If {@code tags} contain only one element which is an empty string, it will be parsed into a
-     * {@code Set<Tag>} containing zero tags.
+     * Throws ParseException if any tag is empty.
      */
     private Optional<Set<Tag>> parseTagsForEdit(Collection<String> tags) throws ParseException {
         assert tags != null;
@@ -78,8 +149,7 @@ public class EditCommandParser implements Parser<EditCommand> {
         if (tags.isEmpty()) {
             return Optional.empty();
         }
-        Collection<String> tagSet = tags.size() == 1 && tags.contains("") ? Collections.emptySet() : tags;
-        return Optional.of(ParserUtil.parseTags(tagSet));
+        return Optional.of(ParserUtil.parseTags(tags));
     }
 
 }

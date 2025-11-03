@@ -19,6 +19,12 @@ Class Email
 Class Name
 Class Phone
 Class Tag
+Class StudentId
+Class ModuleCode
+Class AttendanceRecord
+Class Consultation
+Class Grade
+Class Remark
 
 Class I #FFFFFF
 }
@@ -42,7 +48,12 @@ Person *--> Phone
 Person *--> Email
 Person *--> Address
 Person *--> "*" Tag
-
+Person *--> StudentId
+Person *--> "1..*" ModuleCode
+Person *--> AttendanceRecord
+Person *--> "*" Consultation
+Person *--> "*" Grade
+Person *--> Remark
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I
 

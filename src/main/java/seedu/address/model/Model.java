@@ -1,11 +1,14 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.model.person.Email;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.StudentId;
 
 /**
  * The API of the Model component.
@@ -13,6 +16,9 @@ import seedu.address.model.person.Person;
 public interface Model {
     /** {@code Predicate} that always evaluate to true */
     Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
+
+    // Placeholder predicate for module filtering, to be edited for v1.3 milestone
+    Predicate<Person> PREDICATE_FILTER_BY_MODULE = person -> true;
 
     /**
      * Replaces user prefs data with the data in {@code userPrefs}.
@@ -58,6 +64,18 @@ public interface Model {
     boolean hasPerson(Person person);
 
     /**
+     * Returns the person with the specified student ID, if present.
+     * Returns an empty Optional if no person with the given student ID exists.
+     */
+    Optional<Person> getPersonByStudentId(StudentId studentId);
+
+    /**
+     * Returns the person with the specified email, if present.
+     * Returns an empty Optional if no person with the given email exists.
+     */
+    Optional<Person> getPersonByEmail(Email email);
+
+    /**
      * Deletes the given person.
      * The person must exist in the address book.
      */
@@ -84,4 +102,11 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Finds and returns a person with the specified student ID.
+     * @param studentId The student ID to search for.
+     * @return The person with the matching student ID, or null if not found.
+     */
+    Person findPersonByStudentId(seedu.address.model.person.StudentId studentId);
 }

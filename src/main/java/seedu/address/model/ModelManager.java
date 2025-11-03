@@ -4,6 +4,7 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -11,7 +12,9 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.model.person.Email;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.StudentId;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -94,6 +97,18 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public Optional<Person> getPersonByStudentId(StudentId studentId) {
+        requireNonNull(studentId);
+        return addressBook.getPersonByStudentId(studentId);
+    }
+
+    @Override
+    public Optional<Person> getPersonByEmail(Email email) {
+        requireNonNull(email);
+        return addressBook.getPersonByEmail(email);
+    }
+
+    @Override
     public void deletePerson(Person target) {
         addressBook.removePerson(target);
     }
@@ -109,6 +124,16 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+    }
+
+    @Override
+    public Person findPersonByStudentId(seedu.address.model.person.StudentId studentId) {
+        requireNonNull(studentId);
+        return addressBook.getPersonList().stream()
+                .filter(person -> person.getStudentId() != null
+                        && person.getStudentId().equals(studentId))
+                .findFirst()
+                .orElse(null);
     }
 
     //=========== Filtered Person List Accessors =============================================================

@@ -33,16 +33,37 @@ public class AddCommandIntegrationTest {
         Model expectedModel = new ModelManager(model.getAddressBook(), new UserPrefs());
         expectedModel.addPerson(validPerson);
 
-        assertCommandSuccess(new AddCommand(validPerson), model,
-                String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
-                expectedModel);
+        String expectedMessage = String.format(AddCommand.MESSAGE_SUCCESS,
+                Messages.formatStudentId(validPerson));
+        assertCommandSuccess(new AddCommand(validPerson), model, expectedMessage, expectedModel);
     }
 
     @Test
-    public void execute_duplicatePerson_throwsCommandException() {
+    public void execute_duplicateStudentId_throwsCommandException() {
         Person personInList = model.getAddressBook().getPersonList().get(0);
-        assertCommandFailure(new AddCommand(personInList), model,
-                AddCommand.MESSAGE_DUPLICATE_PERSON);
+        // Create a new person with the same student ID but different name
+        Person personWithDuplicateId = new PersonBuilder()
+                .withName("Different Name")
+                .withStudentId(personInList.getStudentId().value)
+                .withEmail("different@example.com")
+                .build();
+        String expectedMessage = String.format(AddCommand.MESSAGE_DUPLICATE_STUDENT_ID,
+                personInList.getStudentId());
+        assertCommandFailure(new AddCommand(personWithDuplicateId), model, expectedMessage);
+    }
+
+    @Test
+    public void execute_duplicateEmail_throwsCommandException() {
+        Person personInList = model.getAddressBook().getPersonList().get(0);
+        // Create a new person with the same email but different student ID
+        Person personWithDuplicateEmail = new PersonBuilder()
+                .withName("Different Name")
+                .withStudentId("A9999999Z")
+                .withEmail(personInList.getEmail().value)
+                .build();
+        String expectedMessage = String.format(AddCommand.MESSAGE_DUPLICATE_EMAIL,
+                personInList.getEmail());
+        assertCommandFailure(new AddCommand(personWithDuplicateEmail), model, expectedMessage);
     }
 
 }

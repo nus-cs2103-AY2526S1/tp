@@ -18,4 +18,10 @@ Person *--> Name
 Person *--> Phone
 Person *--> Email
 Person *--> Address
+Person *--> StudentId
+Person *--> "*" ModuleCode
+Person *--> "*" Grade
+Person *--> AttendanceRecord
+Person *--> "*" Consultation
+Person *--> Remark
 @enduml

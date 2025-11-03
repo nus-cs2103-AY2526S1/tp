@@ -1,0 +1,85 @@
+@startuml
+!include style.puml
+
+title Consultation Feature - Sequence Diagram (via Add Command)
+
+' ==============================
+' Logic Layer
+' ==============================
+box Logic LOGIC_COLOR_T1
+participant ":LogicManager" as LogicManager LOGIC_COLOR
+participant ":AddressBookParser" as AddressBookParser LOGIC_COLOR
+participant ":AddCommandParser" as AddCommandParser LOGIC_COLOR
+participant "a:AddCommand" as AddCommand LOGIC_COLOR
+end box
+
+' ==============================
+' Model Layer
+' ==============================
+box Model MODEL_COLOR_T1
+participant ":Model" as Model MODEL_COLOR
+participant ":Person" as Person MODEL_COLOR
+participant ":Consultation" as Consultation MODEL_COLOR
+end box
+
+' ==============================
+' Storage Layer
+' ==============================
+box Storage STORAGE_COLOR_T1
+participant ":Storage" as Storage STORAGE_COLOR
+end box
+
+
+' ==============================
+' ADD COMMAND SEQUENCE
+' ==============================
+[-> LogicManager : execute("add n/John Doe s/A0123456X e/john@u.nus.edu m/CS2103T c/22/10/2025 15:30")
+activate LogicManager
+
+LogicManager -> AddressBookParser : parseCommand("add n/John Doe ...")
+activate AddressBookParser
+
+create AddCommandParser
+AddressBookParser -> AddCommandParser
+activate AddCommandParser
+
+AddCommandParser -> Consultation : parseDateTime("22-10-2025 15:30")
+activate Consultation
+Consultation --> AddCommandParser : consultationList
+deactivate Consultation
+
+create AddCommand
+AddCommandParser -> AddCommand
+activate AddCommand
+
+AddCommand --> AddCommandParser : a
+deactivate AddCommand
+destroy AddCommandParser
+
+AddressBookParser --> LogicManager : a
+deactivate AddressBookParser
+
+LogicManager -> AddCommand : execute()
+activate AddCommand
+
+AddCommand -> Model : addPerson(new Person(..., consultations))
+activate Model
+Model --> AddCommand : success
+deactivate Model
+
+AddCommand -> Model : saveAddressBook()
+activate Model
+Model -> Storage : save()
+activate Storage
+Storage --> Model
+deactivate Storage
+Model --> AddCommand
+deactivate Model
+
+AddCommand --> LogicManager : CommandResult("New student added")
+deactivate AddCommand
+
+[<-- LogicManager
+deactivate LogicManager
+
+@enduml
