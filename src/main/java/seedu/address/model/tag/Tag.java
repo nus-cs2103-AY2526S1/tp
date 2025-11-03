@@ -9,8 +9,9 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Tag {
 
-    public static final String MESSAGE_CONSTRAINTS = "Tags names should be alphanumeric";
-    public static final String VALIDATION_REGEX = "\\p{Alnum}+";
+    public static final String MESSAGE_CONSTRAINTS = "Tags names should be alphanumeric, "
+            + "should not be empty and no longer than 20 characters.";
+    public static final String VALIDATION_REGEX = "\\p{Alnum}{1,20}";
 
     public final String tagName;
 

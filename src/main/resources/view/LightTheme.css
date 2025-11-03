@@ -1,0 +1,148 @@
+@font-face {
+    font-family: 'Roboto Semibold';
+    src: url('../fonts/Roboto-SemiBold.ttf');
+}
+
+@font-face {
+    font-family: 'Roboto Light';
+    src: url('../fonts/Roboto-Light.ttf');
+}
+
+.page-header {
+    -fx-font-size: 24pt;
+    -fx-font-family: "Roboto Semibold";
+    -fx-text-fill: #000000;
+    -fx-opacity: 1;
+}
+
+.background {
+    -fx-background-color: #FAF7F2;
+    background-color: #FAF7F2; /* Used in the default.html file */
+}
+
+/* Command Box, Result Display */
+.text-area, .text-field {
+    -fx-background-color: #FAF7F2;
+    -fx-border-color: #C99B69; /* caramel */
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 8;
+    -fx-font-family: "Roboto Light";
+    -fx-font-size: 12pt;
+    -fx-text-fill: #3C2F2F; /* espresso */
+}
+
+/* Colour inside of Result Display */
+.text-area .content {
+    -fx-background-color: #FAF7F2;
+    -fx-text-fill: #3C2F2F;
+    -fx-padding: 6;
+}
+
+/* When highlighting Result Display */
+.text-area:focused {
+    -fx-border-color: #8B6B4A; /* mocha */
+    -fx-border-width: 2;
+    -fx-background-color: #FAF7F2;
+}
+
+/* Top bar */
+.menu-bar {
+    -fx-background-color: #FAF7F2;
+    -fx-border-color: #C99B69;
+    -fx-border-width: 0 0 2 0;
+    -fx-font-family: "Roboto Medium";
+    -fx-font-size: 13pt;
+}
+
+/* Text for menu File, Help */
+.menu-bar .menu {
+    -fx-text-fill: #3C2F2F;             /* espresso brown */
+    -fx-padding: 6 12;
+}
+
+/* Hovered top-level menu */
+.menu-bar .menu:hover {
+    -fx-background-color: #E8D9C1;
+    -fx-text-fill: #3C2F2F;
+    -fx-background-radius: 6 6 0 0;
+}
+
+/* Dropdown menu background */
+.context-menu {
+    -fx-background-color: #FFF8F0;
+    -fx-background-radius: 6;
+    -fx-border-color: #D4C4B0;
+    -fx-border-radius: 6;
+    -fx-padding: 4;
+}
+
+/* Individual menu items */
+.menu-item {
+    -fx-text-fill: #3C2F2F;
+    -fx-padding: 6 14;
+    -fx-background-radius: 4;
+}
+
+/* Hovered menu items */
+.menu-item:hover {
+    -fx-background-color: #EBD9BE;
+    -fx-text-fill: #2E1E14;
+}
+
+#personList {
+    -fx-background-radius: 8;
+    -fx-padding: 8 32;
+}
+
+#personListPanelPlaceholder {
+    -fx-background-color: transparent;
+}
+
+/* Person List */
+.list-view {
+    -fx-background-color: #FAF7F2;
+}
+
+.list-cell .type_label {
+    -fx-font-family: "Roboto Semibold";
+    -fx-font-size: 13px;
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 12px;
+    -fx-background-insets: 0;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12px;
+    -fx-background-color: #FAF7F2;
+    -fx-text-fill: black;
+}
+
+.list-cell:filled:selected {
+    -fx-background-color: #C99B69; /* pastel caramel highlight */
+    -fx-text-fill: #FAF7F2;        /* off-white text on highlight */
+}
+
+.list-cell .type_customer {
+    -fx-background-color: #A3E4D7
+}
+
+.list-cell .type_staff {
+    -fx-background-color: #F9E79F;
+}
+
+.list-cell .type_supplier {
+    -fx-background-color: #D7BDE2;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #486d55;
+    -fx-background-insets: 3;
+}
+
+.scroll-bar .increment-button, .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 0 0 0;
+}
+
+.scroll-bar .increment-arrow, .scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+}

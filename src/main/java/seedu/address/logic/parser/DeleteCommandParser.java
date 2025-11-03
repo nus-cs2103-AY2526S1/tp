@@ -2,6 +2,10 @@ package seedu.address.logic.parser;
 
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
@@ -18,12 +22,34 @@ public class DeleteCommandParser implements Parser<DeleteCommand> {
      */
     public DeleteCommand parse(String args) throws ParseException {
         try {
-            Index index = ParserUtil.parseIndex(args);
-            return new DeleteCommand(index);
+            List<String> indicesStr = Arrays.stream(args.split(", ")).toList();
+            List<Index> indices = new ArrayList<>();
+
+            for (String s : indicesStr) {
+                Index index = ParserUtil.parseIndex(s);
+                if (!hasIndex(indices, index)) {
+                    indices.add(index);
+                }
+            }
+
+            return new DeleteCommand(indices);
         } catch (ParseException pe) {
             throw new ParseException(
                     String.format(MESSAGE_INVALID_COMMAND_FORMAT, DeleteCommand.MESSAGE_USAGE), pe);
         }
+    }
+
+    /**
+     * Checks whether a given list of {@code Indexes} contains a given {@code Index} and returns the corresponding
+     * boolean.
+     */
+    public boolean hasIndex(List<Index> list, Index index) {
+        for (Index i : list) {
+            if (index.equals(i)) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }

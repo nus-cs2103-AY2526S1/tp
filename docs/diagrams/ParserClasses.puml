@@ -13,6 +13,7 @@ Class AddressBookParser
 Class XYZCommandParser
 Class CliSyntax
 Class ParserUtil
+Class DateParser
 Class ArgumentMultimap
 Class ArgumentTokenizer
 Class Prefix
@@ -32,7 +33,8 @@ ArgumentTokenizer .left.> ArgumentMultimap
 XYZCommandParser ..> CliSyntax
 CliSyntax ..> Prefix
 XYZCommandParser ..> ParserUtil
-ParserUtil .down.> Prefix
+XYZCommandParser ..> DateParser
 ArgumentTokenizer .down.> Prefix
 XYZCommand -up-|> Command
+ParserUtil ..> DateParser
 @enduml

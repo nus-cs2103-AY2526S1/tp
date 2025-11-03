@@ -4,17 +4,35 @@ import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.person.customer.Points;
+import seedu.address.model.person.staff.Shift;
+import seedu.address.model.person.supplier.Days;
+import seedu.address.model.person.supplier.Items;
 import seedu.address.model.tag.Tag;
 
 /**
- * Represents a Person in the address book.
+ * Represents a generic person.
  * Guarantees: details are present and not null, field values are validated, immutable.
  */
-public class Person {
+public abstract class Person {
+
+    /**
+     * Represents the different categories of contacts that can exist in the address book.
+     */
+    public enum ContactType {
+        CUSTOMER,
+        STAFF,
+        SUPPLIER;
+
+        public String lowerCase() {
+            return this.toString().toLowerCase();
+        }
+    }
 
     // Identity fields
     private final Name name;
@@ -24,17 +42,28 @@ public class Person {
     // Data fields
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final Note note;
+
+    /**
+     * Every field must be present and not null.
+     * If note is not provided, assign a blank note.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
+        this(name, phone, email, address, tags, new Note(""));
+    }
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email,
+                  Address address, Set<Tag> tags, Note note) {
+        requireAllNonNull(name, phone, email, address, tags, note);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+        this.note = note;
     }
 
     public Name getName() {
@@ -51,6 +80,26 @@ public class Person {
 
     public Address getAddress() {
         return address;
+    }
+
+    public Note getNote() {
+        return note;
+    }
+
+    public Points getPoints() {
+        return null;
+    }
+
+    public List<Shift> getShifts() {
+        return null;
+    }
+
+    public List<Days> getDays() {
+        return null;
+    }
+
+    public List<Items> getItems() {
+        return null;
     }
 
     /**
@@ -94,7 +143,8 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tags.equals(otherPerson.tags)
+                && note.equals(otherPerson.note);
     }
 
     @Override
@@ -111,7 +161,9 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("note", note)
                 .toString();
     }
 
+    public abstract ContactType getContactType();
 }

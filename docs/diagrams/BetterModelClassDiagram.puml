@@ -4,18 +4,32 @@ skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
-AddressBook *-right-> "1" UniquePersonList
-AddressBook *-right-> "1" UniqueTagList
-UniqueTagList -[hidden]down- UniquePersonList
-UniqueTagList -[hidden]down- UniquePersonList
+Class "{abstract}\nPerson" as Person
 
-UniqueTagList -right-> "*" Tag
-UniquePersonList -right-> Person
+Class "<<enumeration>>\nContactType" as ContactType
 
-Person -up-> "*" Tag
+AddressBook *-down-> "1" UniquePersonList
 
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+UniquePersonList -down-> "*" Person
+
+Person -down-> "*" Tag
+Person .right.> ContactType
+
+Person *--> "1" Name
+Person *--> "1" Phone
+Person *--> "1" Email
+Person *--> "1" Address
+Person *--> "1" Note
+
+Customer -down-|> Person
+Staff -right-|> Person
+Supplier --|> Person
+
+Customer *-up-> "1" Points
+
+Supplier *-up-> "*" Items
+Supplier *-right-> "*" Days
+
+Staff *-left-> "*" Shift
+
 @enduml
