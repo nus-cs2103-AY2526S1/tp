@@ -4,11 +4,17 @@
     "phone": "94351253",
     "email": "alice@example.com",
     "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "tags": [ "friends" ],
+    "timezone": 0.0,
+    "dateadded": "1999-12-31T23:59:59.000000001Z",
+    "note": ""
   }, {
     "name": "Alice Pauline",
     "phone": "94351253",
     "email": "pauline@example.com",
-    "address": "4th street"
+    "address": "4th street",
+    "timezone": 0.0,
+    "dateadded": "1999-12-31T23:59:59.000000001Z",
+    "note": ""
   } ]
 }

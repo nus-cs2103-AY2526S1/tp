@@ -24,17 +24,24 @@ public class Person {
     // Data fields
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final Timezone timezone;
+    private final DateAdded dateAdded;
+    private final Note note;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags, Timezone timezone,
+                  DateAdded dateAdded, Note note) {
+        requireAllNonNull(name, phone, email, address, tags, timezone);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+        this.timezone = timezone;
+        this.dateAdded = dateAdded;
+        this.note = note;
     }
 
     public Name getName() {
@@ -59,6 +66,18 @@ public class Person {
      */
     public Set<Tag> getTags() {
         return Collections.unmodifiableSet(tags);
+    }
+
+    public Timezone getTimezone() {
+        return timezone;
+    }
+
+    public DateAdded getDateAdded() {
+        return dateAdded;
+    }
+
+    public Note getNote() {
+        return note;
     }
 
     /**
@@ -94,13 +113,15 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tags.equals(otherPerson.tags)
+                && timezone.equals(otherPerson.timezone)
+                && note.equals(otherPerson.note);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, tags, timezone);
     }
 
     @Override
@@ -111,7 +132,11 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("timezone", timezone)
+                .add("dateadded", dateAdded)
+                .add("note", note)
                 .toString();
     }
+
 
 }

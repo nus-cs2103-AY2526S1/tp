@@ -4,13 +4,17 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.logic.commands.SortCommand;
 import seedu.address.model.person.Person;
 
 /**
@@ -22,6 +26,7 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final SortedList<Person> sortedPersons;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,6 +39,11 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+
+        // NOTE: the sorted list wraps around filteredPersons, that is to say any filtering will take in effect as well!
+        sortedPersons = new SortedList<>(filteredPersons,
+            SortCommand.COMPARATOR_SORT_PERSONS_BY_DATE_ADDED_ASCENDING
+        );
     }
 
     public ModelManager() {
@@ -83,6 +93,11 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public void setAddressBook(List<Person> persons) {
+        this.addressBook.setPersons(persons);
+    }
+
+    @Override
     public ReadOnlyAddressBook getAddressBook() {
         return addressBook;
     }
@@ -127,6 +142,24 @@ public class ModelManager implements Model {
         requireNonNull(predicate);
         filteredPersons.setPredicate(predicate);
     }
+
+    //=========== Sorted FilteredPerson List Accessors =======================================================
+
+    /**
+     * Returns an unmodifiable view of the list of {@code Person} that is filtered and backed by the internal list of
+     * {@code versionedAddressBook}
+     */
+    @Override
+    public ObservableList<Person> getSortedPersonList() {
+        return sortedPersons;
+    }
+
+    @Override
+    public void updateSortComparator(Comparator<Person> comparator) {
+        requireAllNonNull(comparator);
+        this.sortedPersons.setComparator(comparator);
+    }
+
 
     @Override
     public boolean equals(Object other) {
