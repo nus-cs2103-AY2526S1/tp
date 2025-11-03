@@ -3,16 +3,22 @@ package seedu.address.model;
 import java.nio.file.Path;
 import java.util.function.Predicate;
 
+import javafx.beans.property.ObjectProperty;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.model.appointment.Appointment;
+import seedu.address.model.appointment.AppointmentId;
 import seedu.address.model.person.Person;
 
 /**
  * The API of the Model component.
  */
 public interface Model {
-    /** {@code Predicate} that always evaluate to true */
+    /**
+     * {@code Predicate} that always evaluate to true
+     */
     Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
+    Predicate<Appointment> PREDICATE_SHOW_ALL_APPOINTMENTS = unused -> true;
 
     /**
      * Replaces user prefs data with the data in {@code userPrefs}.
@@ -49,7 +55,9 @@ public interface Model {
      */
     void setAddressBook(ReadOnlyAddressBook addressBook);
 
-    /** Returns the AddressBook */
+    /**
+     * Returns the AddressBook
+     */
     ReadOnlyAddressBook getAddressBook();
 
     /**
@@ -76,12 +84,84 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
-    /** Returns an unmodifiable view of the filtered person list */
+    /**
+     * Returns an unmodifiable view of the filtered person list
+     */
     ObservableList<Person> getFilteredPersonList();
 
     /**
      * Updates the filter of the filtered person list to filter by the given {@code predicate}.
+     *
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Returns true if an appointment with the same identity as {@code appointment} exists in the address book.
+     */
+    boolean hasAppointment(Appointment appointment);
+
+    /**
+     * A weaker variant of {@code hasAppointment}.
+     * Returns true if a confirmed appointment overlaps with any of the appointments in the address book.
+     */
+    Appointment getClashedAppointment(Appointment appointment);
+
+    /**
+     * Deletes the given appointment.
+     * The appointment must exist in the address book.
+     */
+    void deleteAppointment(Appointment target);
+
+    /**
+     * Adds the given appointment
+     * {@code appointment} must not already exist in the address book.
+     */
+    void addAppointment(Appointment appointment);
+
+    /**
+     * A combination of Person::withAddedAppointment, Model::setPerson
+     * and Model::addAppointment.
+     */
+    void addAppointmentWithPerson(Appointment appointment, Person client);
+
+    /**
+     * Replaces the given appointment {@code target} with {@code editedAppointment}.
+     * {@code target} must exist in the address book.
+     * The appointment identity of {@code editedAppointment} must not be the same as another existing appointment
+     * in the address book.
+     */
+    void setAppointment(Appointment target, Appointment editedAppointment);
+
+    void setAppointmentWithPerson(Appointment target, Appointment editedAppointment, Person client);
+
+    void unsetAppointmentWithPerson(Appointment target, Person client);
+
+    /**
+     * Returns an unmodifiable view of the filtered appointment list.
+     */
+    ObservableList<Appointment> getFilteredAppointmentList();
+
+    /**
+     * Updates the filter of the filtered appointment list to filter by the given {@code predicate}.
+     *
+     * @throws NullPointerException if {@code predicate} is null.
+     */
+    void updateFilteredAppointmentList(Predicate<Appointment> predicate);
+
+
+    /**
+     * Updates the view mode of the list shown in the MainWindow.
+     */
+    void setViewMode(ViewMode mode);
+
+    /**
+     * Returns an observable object for binding with FXML components
+     */
+    ObjectProperty<ViewMode> getObservableViewMode();
+
+    /**
+     * Generates a random AppointmentId
+     */
+    AppointmentId generateId();
 }

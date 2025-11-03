@@ -1,19 +1,34 @@
 package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 
+import java.time.DateTimeException;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
+import seedu.address.logic.commands.LinkAppointmentCreateCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.appointment.AppointmentDateTime;
+import seedu.address.model.appointment.AppointmentDateTimeQuery;
+import seedu.address.model.appointment.AppointmentFlag;
+import seedu.address.model.appointment.AppointmentId;
+import seedu.address.model.appointment.AppointmentLength;
+import seedu.address.model.appointment.AppointmentLocation;
+import seedu.address.model.appointment.AppointmentMessage;
+import seedu.address.model.appointment.AppointmentStatus;
+import seedu.address.model.appointment.AppointmentType;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.rank.Rank;
 import seedu.address.model.tag.Tag;
+import seedu.address.model.util.DateTimeUtil;
 
 /**
  * Contains utility methods used for parsing strings in the various *Parser classes.
@@ -96,6 +111,21 @@ public class ParserUtil {
     }
 
     /**
+     * Parses a {@code String tag} into a {@code Rank}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code Rank} is invalid.
+     */
+    public static Rank parseRank(String rank) throws ParseException {
+        requireNonNull(rank);
+        String trimmedRank = rank.trim();
+        if (!Rank.isValidRankName(trimmedRank)) {
+            throw new ParseException(Rank.MESSAGE_CONSTRAINTS);
+        }
+        return new Rank(trimmedRank);
+    }
+
+    /**
      * Parses a {@code String tag} into a {@code Tag}.
      * Leading and trailing whitespaces will be trimmed.
      *
@@ -120,5 +150,170 @@ public class ParserUtil {
             tagSet.add(parseTag(tagName));
         }
         return tagSet;
+    }
+
+    /**
+     * Parses a {@code String dateTime} into an {@code AppointmentDateTime}.
+     * Required field.
+     */
+    public static AppointmentDateTime parseAppointmentDateTime(String dateTime) throws ParseException {
+        requireNonNull(dateTime);
+        String trimmed = dateTime.trim();
+        if (!AppointmentDateTime.isValidDateTime(trimmed)) {
+            throw new ParseException(AppointmentDateTime.MESSAGE_CONSTRAINTS);
+        }
+        return new AppointmentDateTime(trimmed);
+    }
+
+    /**
+     * Parses {@code keyword} into an {@code AppointmentDateTimeQuery}.
+     * Format:
+     * key
+     */
+    public static AppointmentDateTimeQuery parseAppointmentDateTimeQuery(String keyword)
+            throws ParseException {
+        if (keyword == null) {
+            return AppointmentDateTimeQuery.empty();
+        }
+        String trimmed = keyword.trim();
+        if (!AppointmentDateTimeQuery.isValidDateTimeQuery(trimmed)) {
+            throw new ParseException(AppointmentDateTimeQuery.MESSAGE_CONSTRAINTS);
+        }
+        if (trimmed.equals(AppointmentDateTimeQuery.KEYWORD_TODAY)) {
+            return AppointmentDateTimeQuery.today();
+        }
+        if (trimmed.charAt(0) == '+') {
+            String numberPart = trimmed.substring(1);
+            long value = Long.parseLong(numberPart);
+            return AppointmentDateTimeQuery.withinRelativeDays(value);
+        }
+        if (trimmed.charAt(0) == '-') {
+            String numberPart = trimmed.substring(1);
+            long value = (-1) * Long.parseLong(numberPart);
+            return AppointmentDateTimeQuery.withinRelativeDays(value);
+        }
+        if (!trimmed.contains(" to ")) {
+            LocalDateTime current;
+            try {
+                current = DateTimeUtil.localDateTimeFromString(trimmed);
+            } catch (DateTimeException err) {
+                throw new ParseException(AppointmentDateTimeQuery.MESSAGE_CONSTRAINTS);
+            }
+            return new AppointmentDateTimeQuery(current);
+        }
+        String[] parts = trimmed.split(" to ");
+        String startStr = parts[0].trim();
+        String endStr = parts[1].trim();
+        LocalDateTime start;
+        LocalDateTime end;
+        try {
+            start = DateTimeUtil.localDateTimeFromString(startStr);
+            end = DateTimeUtil.localDateTimeFromStringEnd(endStr);
+            if (start.isAfter(end)) {
+                throw new ParseException(AppointmentDateTimeQuery.MESSAGE_START_TIME_AFTER_END_TIME);
+            }
+        } catch (DateTimeException err) {
+            throw new ParseException(AppointmentDateTimeQuery.MESSAGE_CONSTRAINTS);
+        }
+        return new AppointmentDateTimeQuery(start, end);
+    }
+
+    /**
+     * Parses a {@code String length} into an {@code AppointmentLength}.
+     * Optional; empty string means unspecified.
+     */
+    public static AppointmentLength parseAppointmentLength(String length) throws ParseException {
+        if (length == null || length.trim().isEmpty()) {
+            throw new ParseException(AppointmentLength.MESSAGE_CONSTRAINTS);
+        }
+        String trimmed = length.trim();
+        if (!AppointmentLength.isValidLength(trimmed)) {
+            throw new ParseException(AppointmentLength.MESSAGE_CONSTRAINTS);
+        }
+        return new AppointmentLength(trimmed);
+    }
+
+    /**
+     * Parses a {@code String location} into an {@code AppointmentLocation}.
+     * Optional; empty string means no location.
+     */
+    public static AppointmentLocation parseAppointmentLocation(String location) throws ParseException {
+        if (location == null || location.trim().isEmpty()) {
+            return new AppointmentLocation(AppointmentLocation.NO_LOCATION);
+        }
+        String trimmed = location.trim();
+        if (!AppointmentLocation.isValidLocation(trimmed)) {
+            throw new ParseException(AppointmentLocation.MESSAGE_CONSTRAINTS);
+        }
+        return new AppointmentLocation(trimmed);
+    }
+
+    /**
+     * Parses a {@code String type} into an {@code AppointmentType}.
+     * Optional; empty string means no type.
+     */
+    public static AppointmentType parseAppointmentType(String type) {
+        if (type == null || type.trim().isEmpty()) {
+            return new AppointmentType(AppointmentType.NO_TYPE);
+        }
+        return new AppointmentType(type.trim());
+    }
+
+    /**
+     * Parses a {@code String note} into an {@code AppointmentNote}.
+     * Optional; empty string means no note.
+     */
+    public static AppointmentMessage parseAppointmentMessage(String message) {
+        if (message == null || message.trim().isEmpty()) {
+            return new AppointmentMessage(AppointmentMessage.NO_MESSAGE);
+        }
+        return new AppointmentMessage(message.trim());
+    }
+
+    /**
+     * Parses a {@code String status} into an {@code AppointmentStatus}.
+     * Optional; empty string defaults to "PLANNED".
+     */
+    public static AppointmentStatus parseAppointmentStatus(String status) throws ParseException {
+        if (status == null || status.trim().isEmpty()) {
+            return new AppointmentStatus("planned");
+        }
+        String trimmed = status.trim().toLowerCase();
+        if (!AppointmentStatus.isValidStatus(trimmed)) {
+            throw new ParseException(AppointmentStatus.MESSAGE_CONSTRAINTS);
+        }
+        return new AppointmentStatus(trimmed);
+    }
+
+    /**
+     * Parses a {@code String flag} into an {@code AppointmentFlag}.
+     * @param flag String to parse
+     * @return An appointment flag
+     * @throws ParseException
+     */
+    public static AppointmentFlag parseAppointmentFlag(String flag) throws ParseException {
+        if (flag == null || flag.trim().isEmpty() || flag.length() > 1
+                || !AppointmentFlag.isValidFlag(flag.charAt(0))) {
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT,
+                    LinkAppointmentCreateCommand.MESSAGE_INCLUDE_FLAG));
+        }
+
+        char charFlag = flag.toLowerCase().charAt(0);
+
+        return new AppointmentFlag(charFlag);
+    }
+
+    /**
+     * Parses a {@code String flag} into an {@code AppointmentId}.
+     * @param id String to parse
+     * @return An appointment ID
+     * @throws ParseException
+     */
+    public static AppointmentId parseAppointmentId(String id) throws ParseException {
+        if (id.trim().isEmpty() || id == null) {
+            throw new ParseException("Invalid ID!");
+        }
+
+        return new AppointmentId(id);
     }
 }

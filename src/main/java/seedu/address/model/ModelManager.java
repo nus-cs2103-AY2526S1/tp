@@ -4,13 +4,18 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.model.appointment.Appointment;
+import seedu.address.model.appointment.AppointmentId;
 import seedu.address.model.person.Person;
 
 /**
@@ -22,6 +27,9 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final FilteredList<Appointment> filteredAppointments;
+
+    private final ObjectProperty<ViewMode> visibleViewMode;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,6 +42,8 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        filteredAppointments = new FilteredList<>(this.addressBook.getAppointmentList());
+        visibleViewMode = new SimpleObjectProperty<>(ViewMode.PERSONS);
     }
 
     public ModelManager() {
@@ -129,6 +139,75 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public boolean hasAppointment(Appointment appointment) {
+        requireNonNull(appointment);
+        return addressBook.hasAppointment(appointment);
+    }
+
+    @Override
+    public Appointment getClashedAppointment(Appointment appointment) {
+        requireNonNull(appointment);
+        return addressBook.getClashedAppointment(appointment);
+    }
+
+    @Override
+    public void deleteAppointment(Appointment target) {
+        requireNonNull(target);
+        addressBook.removeAppointment(target);
+    }
+
+    @Override
+    public void addAppointment(Appointment appointment) {
+        requireNonNull(appointment);
+        addressBook.addAppointment(appointment);
+        updateFilteredAppointmentList(PREDICATE_SHOW_ALL_APPOINTMENTS);
+    }
+
+    @Override
+    public void addAppointmentWithPerson(Appointment appointment, Person client) {
+        Person updatedClient = client.withAddedAppointment(appointment);
+        setPerson(client, updatedClient);
+        addAppointment(appointment);
+    }
+
+    @Override
+    public void setAppointment(Appointment target, Appointment editedAppointment) {
+        requireAllNonNull(target, editedAppointment);
+        addressBook.setAppointment(target, editedAppointment);
+    }
+
+    @Override
+    public void setAppointmentWithPerson(Appointment target, Appointment editedAppointment, Person client) {
+        Person updatedClient = client.withUpdatedAppointment(target, editedAppointment);
+        setPerson(client, updatedClient);
+        setAppointment(target, editedAppointment);
+    }
+
+    @Override
+    public void unsetAppointmentWithPerson(Appointment target, Person client) {
+        Person updatedClient = client.withoutAppointments(List.of(target));
+        setPerson(client, updatedClient);
+        deleteAppointment(target);
+    }
+
+    //=========== Filtered Appointment List Accessors =======================================================
+
+    @Override
+    public ObservableList<Appointment> getFilteredAppointmentList() {
+        return filteredAppointments;
+    }
+
+    @Override
+    public void updateFilteredAppointmentList(Predicate<Appointment> predicate) {
+        requireNonNull(predicate);
+        // It is important to check whether the client of the corresponding
+        // appointment is in the list or not
+        filteredAppointments.setPredicate(
+                appt -> getPerson(appt.getClientName().toString()) != null
+                        && predicate.test(appt));
+    }
+
+    @Override
     public boolean equals(Object other) {
         if (other == this) {
             return true;
@@ -140,9 +219,38 @@ public class ModelManager implements Model {
         }
 
         ModelManager otherModelManager = (ModelManager) other;
-        return addressBook.equals(otherModelManager.addressBook)
-                && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+        Boolean addressBookEqual = addressBook.equals(otherModelManager.addressBook);
+        Boolean userPrefsEqual = userPrefs.equals(otherModelManager.userPrefs);
+        Boolean filteredPersonsEqual = filteredPersons.equals(otherModelManager.filteredPersons);
+        Boolean filteredAppointmentsEqual = filteredAppointments.equals(otherModelManager.filteredAppointments);
+        return addressBookEqual && userPrefsEqual && filteredPersonsEqual && filteredAppointmentsEqual;
     }
 
+    public Person getPerson(String name) {
+        for (int i = 0; i < filteredPersons.size(); i++) {
+            Person curr = filteredPersons.get(i);
+            String tempName = curr.getName().toString().trim();
+            if (tempName.equals(name)) {
+                return curr;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void setViewMode(ViewMode mode) {
+        visibleViewMode.set(mode);
+    }
+
+    @Override
+    public ObjectProperty<ViewMode> getObservableViewMode() {
+        return visibleViewMode;
+    }
+
+    //=========== ID List Accessor =======================================================]
+
+    @Override
+    public AppointmentId generateId() {
+        return addressBook.generateId();
+    }
 }

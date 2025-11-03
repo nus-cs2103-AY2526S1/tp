@@ -11,8 +11,10 @@ public class Phone {
 
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Phone numbers should only contain numbers, and it should be 8 digits long starting with 9, 8 or 6\n"
+            + "Spaces are only allowed after +65 and in the middle of the 8 digits";
+    public static final String ERROR_MESSAGE = "Invalid phone number. \n" + MESSAGE_CONSTRAINTS;
+    public static final String VALIDATION_REGEX = "^(\\+65)?\\s?[689]\\d{3}\\s?\\d{4}$";
     public final String value;
 
     /**
@@ -22,7 +24,7 @@ public class Phone {
      */
     public Phone(String phone) {
         requireNonNull(phone);
-        checkArgument(isValidPhone(phone), MESSAGE_CONSTRAINTS);
+        checkArgument(isValidPhone(phone), ERROR_MESSAGE);
         value = phone;
     }
 

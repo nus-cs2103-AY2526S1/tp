@@ -141,8 +141,7 @@ blockquote {
   color: $brand-color;
   border-left: 4px solid $brand-color-light;
   padding-left: $spacing-unit / 2;
-  @include relative-font-size(1.125);
-  font-style: italic;
+  @include relative-font-size(0.95);
 
   > :last-child {
     margin-bottom: 0;
@@ -288,7 +287,7 @@ table {
     text-align: center;
   }
   .site-header:before {
-    content: "AB-3";
+    content: "HeartLink";
     font-size: 32px;
   }
 }

@@ -8,6 +8,12 @@ src/main/resources/docs/
 /out/
 /*.iml
 
+# bin
+/bin/
+
+# VSCode files
+/.vscode/
+
 # Storage/log files
 /data/
 /config.json
@@ -21,3 +27,11 @@ src/test/data/sandbox/
 # MacOS custom attributes files created by Finder
 .DS_Store
 docs/_site/
+
+# npm packages
+/node_modules/
+
+#docs
+/docs/ReleaseNotes.md
+
+/htmlReport/
