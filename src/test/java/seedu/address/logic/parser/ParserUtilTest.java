@@ -9,6 +9,7 @@ import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.skill.Skill;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
@@ -27,12 +29,18 @@ public class ParserUtilTest {
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
 
+    // Skills: now allow +, #, ., _, -, and single spaces. Keep '@' invalid.
+    private static final String INVALID_SKILL = "C@";
+
     private static final String VALID_NAME = "Rachel Walker";
     private static final String VALID_PHONE = "123456";
     private static final String VALID_ADDRESS = "123 Main Street #0505";
     private static final String VALID_EMAIL = "rachel@example.com";
     private static final String VALID_TAG_1 = "friend";
     private static final String VALID_TAG_2 = "neighbour";
+
+    private static final String VALID_SKILL_1 = "C++";
+    private static final String VALID_SKILL_2 = "Node.js";
 
     private static final String WHITESPACE = " \t\r\n";
 
@@ -192,5 +200,49 @@ public class ParserUtilTest {
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    // ===== Skills (new/updated) =====
+
+    @Test
+    public void parseSkill_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseSkill((String) null));
+    }
+
+    @Test
+    public void parseSkill_invalidValue_throwsParseException() {
+        // '@' is not allowed -> still invalid
+        assertThrows(ParseException.class, () -> ParserUtil.parseSkill(INVALID_SKILL));
+    }
+
+    @Test
+    public void parseSkill_validValueWithoutWhitespace_returnsSkill() throws Exception {
+        Skill expected = new Skill(VALID_SKILL_1);
+        assertEquals(expected, ParserUtil.parseSkill(VALID_SKILL_1));
+    }
+
+    @Test
+    public void parseSkill_validValueWithWhitespace_returnsTrimmedSkill() throws Exception {
+        String withWhitespace = WHITESPACE + VALID_SKILL_2 + WHITESPACE;
+        Skill expected = new Skill(VALID_SKILL_2);
+        assertEquals(expected, ParserUtil.parseSkill(withWhitespace));
+    }
+
+    @Test
+    public void parseSkills_collectionWithInvalidSkills_throwsParseException() {
+        List<String> list = Arrays.asList(VALID_SKILL_1, INVALID_SKILL, VALID_SKILL_2);
+        assertThrows(ParseException.class, () -> ParserUtil.parseSkills(list));
+    }
+
+    @Test
+    public void parseSkills_emptyCollection_returnsEmptySet() throws Exception {
+        assertTrue(ParserUtil.parseSkills(Collections.emptyList()).isEmpty());
+    }
+
+    @Test
+    public void parseSkills_collectionWithValidSkills_returnsSkillSet() throws Exception {
+        Set<Skill> actual = ParserUtil.parseSkills(Arrays.asList(VALID_SKILL_1, VALID_SKILL_2));
+        Set<Skill> expected = new HashSet<Skill>(Arrays.asList(new Skill(VALID_SKILL_1), new Skill(VALID_SKILL_2)));
+        assertEquals(expected, actual);
     }
 }
