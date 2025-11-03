@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.logging.Logger;
 
 import javafx.application.Application;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType;
 import javafx.stage.Stage;
 import seedu.address.commons.core.Config;
 import seedu.address.commons.core.LogsCenter;
@@ -46,9 +48,12 @@ public class MainApp extends Application {
     protected Model model;
     protected Config config;
 
+    // If set during init, we will show an error alert and exit in start().
+    private String startupWarningMessage;
+
     @Override
     public void init() throws Exception {
-        logger.info("=============================[ Initializing AddressBook ]===========================");
+        logger.info("=============================[ Initializing AbsoluteSin-Ema ]===========================");
         super.init();
 
         AppParameters appParameters = AppParameters.parse(getParameters());
@@ -60,36 +65,29 @@ public class MainApp extends Application {
         AddressBookStorage addressBookStorage = new JsonAddressBookStorage(userPrefs.getAddressBookFilePath());
         storage = new StorageManager(addressBookStorage, userPrefsStorage);
 
-        model = initModelManager(storage, userPrefs);
-
+        try {
+            model = initModelManager(storage, userPrefs);
+        } catch (DataLoadingException e) {
+            logger.warning("Invalid data file. Starting with empty data: " + e.getMessage());
+            String path = String.valueOf(storage.getAddressBookFilePath());
+            startupWarningMessage = "The data file contains invalid or unsupported values. "
+                    + "The application will start with empty data so you can restart.\n\nFile: " + path;
+            model = new ModelManager(new AddressBook(), userPrefs);
+        }
         logic = new LogicManager(model, storage);
-
         ui = new UiManager(logic);
     }
 
     /**
      * Returns a {@code ModelManager} with the data from {@code storage}'s address book and {@code userPrefs}. <br>
      * The data from the sample address book will be used instead if {@code storage}'s address book is not found,
-     * or an empty address book will be used instead if errors occur when reading {@code storage}'s address book.
+     * or throws {@code DataLoadingException} if errors occur when reading {@code storage}'s address book.
      */
-    private Model initModelManager(Storage storage, ReadOnlyUserPrefs userPrefs) {
+    private Model initModelManager(Storage storage, ReadOnlyUserPrefs userPrefs) throws DataLoadingException {
         logger.info("Using data file : " + storage.getAddressBookFilePath());
 
-        Optional<ReadOnlyAddressBook> addressBookOptional;
-        ReadOnlyAddressBook initialData;
-        try {
-            addressBookOptional = storage.readAddressBook();
-            if (!addressBookOptional.isPresent()) {
-                logger.info("Creating a new data file " + storage.getAddressBookFilePath()
-                        + " populated with a sample AddressBook.");
-            }
-            initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
-        } catch (DataLoadingException e) {
-            logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
-                    + " Will be starting with an empty AddressBook.");
-            initialData = new AddressBook();
-        }
-
+        Optional<ReadOnlyAddressBook> addressBookOptional = storage.readAddressBook();
+        ReadOnlyAddressBook initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
         return new ModelManager(initialData, userPrefs);
     }
 
@@ -170,13 +168,21 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        logger.info("Starting AddressBook " + MainApp.VERSION);
+        logger.info("Starting AbsoluteSin-Ema " + MainApp.VERSION);
+        if (startupWarningMessage != null) {
+            // Show a warning dialog for data issues, but allow the app to start.
+            final Alert alert = new Alert(AlertType.WARNING);
+            alert.setTitle("Invalid data file");
+            alert.setHeaderText("Some data could not be loaded. Starting with empty data.");
+            alert.setContentText(startupWarningMessage);
+            alert.showAndWait();
+        }
         ui.start(primaryStage);
     }
 
     @Override
     public void stop() {
-        logger.info("============================ [ Stopping AddressBook ] =============================");
+        logger.info("============================ [ Stopping AbsoluteSin-Ema ] =============================");
         try {
             storage.saveUserPrefs(model.getUserPrefs());
         } catch (IOException e) {

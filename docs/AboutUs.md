@@ -9,51 +9,51 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Lin Tao
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/infinex123.png" width="200px">
 
 [[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/infinex123)]
+[[portfolio](team/lintao.md)]
 
 * Role: Project Advisor
 
-### Jane Doe
+### Gabriel Simundo
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/gabriel-lll.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/gabriel-lll)]
+[[portfolio](team/gabriel.md)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Documentation
+* Responsibilities: Responsible for the quality of various project documents.
 
-### Johnny Doe
+### Rahul Mallavarapu
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/rahulmllvrp.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/rahulmllvrp)] [[portfolio](team/rahulmllvrp.md)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Team Welfare Director
 
-### Jean Doe
+### Josh Loh
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/joshlohh.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/JoshLohh)]
+[[portfolio](team/joshloh.md)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Yoson Teo
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yosonteo.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/yosonteo)]
+[[portfolio](team/yosonteo.md)]
 
-* Role: Developer
+* Role: Member
 * Responsibilities: UI

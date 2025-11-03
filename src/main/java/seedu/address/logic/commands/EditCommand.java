@@ -1,11 +1,12 @@
 package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_BUDGET;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_WEBSITE;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
 import java.util.Collections;
@@ -21,11 +22,13 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
-import seedu.address.model.person.Address;
+import seedu.address.model.person.Budget;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.PersonId;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Website;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -42,8 +45,9 @@ public class EditCommand extends Command {
             + "[" + PREFIX_NAME + "NAME] "
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
-            + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + "[" + PREFIX_WEBSITE + "WEBSITE] "
+            + "[" + PREFIX_TAG + "TAG]... "
+            + "[" + PREFIX_BUDGET + "BUDGET]\n"
             + "Example: " + COMMAND_WORD + " 1 "
             + PREFIX_PHONE + "91234567 "
             + PREFIX_EMAIL + "johndoe@example.com";
@@ -83,7 +87,61 @@ public class EditCommand extends Command {
             throw new CommandException(MESSAGE_DUPLICATE_PERSON);
         }
 
+        // Check if budget has changed and update associated events
+        if (!personToEdit.getBudget().equals(editedPerson.getBudget())) {
+            List<seedu.address.model.event.Event> allEvents = model.getAddressBook().getEventList();
+            for (seedu.address.model.event.Event event : allEvents) {
+                boolean isParticipant = event.getParticipants().contains(personToEdit.getId());
+
+                if (isParticipant) {
+                    double newBudget = Double.parseDouble(editedPerson.getBudget().value);
+                    double initialEventBudget = Double.parseDouble(event.getInitialBudget().value);
+                    double totalBudgetOfOtherParticipants = 0;
+
+                    for (PersonId participantId : event.getParticipants()) {
+                        if (!participantId.equals(personToEdit.getId())) {
+                            Optional<Person> participant = model.getPersonById(participantId);
+                            if (participant.isPresent()) {
+                                totalBudgetOfOtherParticipants +=
+                                        Double.parseDouble(participant.get().getBudget().value);
+                            }
+                        }
+                    }
+
+                    if (totalBudgetOfOtherParticipants + newBudget > initialEventBudget) {
+                        throw new CommandException("Editing budget failed: New budget exceeds event budget limit. "
+                                + "Please unassign the person from the party first before editing their budget.");
+                    }
+                }
+            }
+        }
+
+        model.saveStateForUndo("edit " + personToEdit.getName().fullName);
         model.setPerson(personToEdit, editedPerson);
+
+        if (!personToEdit.getBudget().equals(editedPerson.getBudget())) {
+            List<seedu.address.model.event.Event> allEvents = model.getAddressBook().getEventList();
+            for (seedu.address.model.event.Event event : allEvents) {
+                boolean isParticipant = event.getParticipants().contains(editedPerson.getId());
+                if (isParticipant) {
+                    double totalParticipantBudget = 0;
+                    for (PersonId participantId : event.getParticipants()) {
+                        Optional<Person> participant = model.getPersonById(participantId);
+                        if (participant.isPresent()) {
+                            totalParticipantBudget += Double.parseDouble(participant.get().getBudget().value);
+                        }
+                    }
+                    double newRemainingBudget =
+                            Double.parseDouble(event.getInitialBudget().value) - totalParticipantBudget;
+                    seedu.address.model.event.Event updatedEvent = new seedu.address.model.event.Event(
+                            event.getName(), event.getDate(), event.getTime(),
+                            event.getParticipants(), event.getInitialBudget(),
+                            new Budget(String.valueOf(newRemainingBudget)));
+                    model.setEvent(event, updatedEvent);
+                }
+            }
+        }
+
         model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
         return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
     }
@@ -98,10 +156,12 @@ public class EditCommand extends Command {
         Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
-        Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
+        Website updatedWebsite = editPersonDescriptor.getWebsite().orElse(personToEdit.getWebsite());
         Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Budget updatedBudget = editPersonDescriptor.getBudget().orElse(personToEdit.getBudget());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        return new Person(personToEdit.getId(), updatedName, updatedPhone, updatedEmail, updatedWebsite,
+                updatedTags, updatedBudget);
     }
 
     @Override
@@ -110,7 +170,6 @@ public class EditCommand extends Command {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof EditCommand)) {
             return false;
         }
@@ -136,8 +195,9 @@ public class EditCommand extends Command {
         private Name name;
         private Phone phone;
         private Email email;
-        private Address address;
+        private Website website;
         private Set<Tag> tags;
+        private Budget budget;
 
         public EditPersonDescriptor() {}
 
@@ -149,15 +209,16 @@ public class EditCommand extends Command {
             setName(toCopy.name);
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
-            setAddress(toCopy.address);
+            setWebsite(toCopy.website);
             setTags(toCopy.tags);
+            setBudget(toCopy.budget);
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, website, tags, budget);
         }
 
         public void setName(Name name) {
@@ -184,12 +245,20 @@ public class EditCommand extends Command {
             return Optional.ofNullable(email);
         }
 
-        public void setAddress(Address address) {
-            this.address = address;
+        public void setWebsite(Website website) {
+            this.website = website;
         }
 
-        public Optional<Address> getAddress() {
-            return Optional.ofNullable(address);
+        public Optional<Website> getWebsite() {
+            return Optional.ofNullable(website);
+        }
+
+        public void setBudget(Budget budget) {
+            this.budget = budget;
+        }
+
+        public Optional<Budget> getBudget() {
+            return Optional.ofNullable(budget);
         }
 
         /**
@@ -224,8 +293,9 @@ public class EditCommand extends Command {
             return Objects.equals(name, otherEditPersonDescriptor.name)
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
-                    && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(website, otherEditPersonDescriptor.website)
+                    && Objects.equals(tags, otherEditPersonDescriptor.tags)
+                    && Objects.equals(budget, otherEditPersonDescriptor.budget);
         }
 
         @Override
@@ -234,8 +304,9 @@ public class EditCommand extends Command {
                     .add("name", name)
                     .add("phone", phone)
                     .add("email", email)
-                    .add("address", address)
+                    .add("website", website)
                     .add("tags", tags)
+                    .add("budget", budget)
                     .toString();
         }
     }

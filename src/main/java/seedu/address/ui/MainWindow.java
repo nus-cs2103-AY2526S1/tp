@@ -13,6 +13,7 @@ import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.Logic;
+import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
@@ -32,8 +33,12 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private EventListPanel eventListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private Command pendingConfirmationCommand = null;
+    private boolean isAwaitingConfirmation = false;
+
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -43,6 +48,9 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane personListPanelPlaceholder;
+
+    @FXML
+    private StackPane eventListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -65,7 +73,11 @@ public class MainWindow extends UiPart<Stage> {
 
         setAccelerators();
 
-        helpWindow = new HelpWindow();
+        // Create the help window with the primary stage as its owner to avoid
+        // fullscreen/size inheritance issues when the primary stage toggles fullscreen.
+        javafx.stage.Stage helpStage = new javafx.stage.Stage();
+        helpStage.initOwner(primaryStage);
+        helpWindow = new HelpWindow(helpStage);
     }
 
     public Stage getPrimaryStage() {
@@ -113,11 +125,15 @@ public class MainWindow extends UiPart<Stage> {
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
+        eventListPanel = new EventListPanel(logic.getFilteredEventList());
+        eventListPanelPlaceholder.getChildren().add(eventListPanel.getRoot());
+
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
+
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
@@ -174,9 +190,36 @@ public class MainWindow extends UiPart<Stage> {
      */
     private CommandResult executeCommand(String commandText) throws CommandException, ParseException {
         try {
+            if (isAwaitingConfirmation) {
+                if (commandText.equalsIgnoreCase("y")) {
+                    CommandResult confirmedResult = logic.execute(pendingConfirmationCommand);
+                    resultDisplay.setFeedbackToUser(confirmedResult.getFeedbackToUser());
+                    isAwaitingConfirmation = false;
+                    pendingConfirmationCommand = null;
+                    return confirmedResult;
+                } else if (commandText.equalsIgnoreCase("n")) {
+                    resultDisplay.setFeedbackToUser("Command cancelled.");
+                    isAwaitingConfirmation = false;
+                    pendingConfirmationCommand = null;
+                    return new CommandResult("Command cancelled.");
+                } else {
+                    resultDisplay.setFeedbackToUser("Invalid input. Please type 'y' for yes or 'n' for no.");
+                    return new CommandResult("Invalid input. Please type 'y' for yes or 'n' for no.");
+                }
+            }
+
+            // If not awaiting confirmation, execute the new command
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+
+            if (commandResult.isShowConfirmation()) {
+                isAwaitingConfirmation = true;
+                pendingConfirmationCommand = commandResult.getCommandToExecute();
+                resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser()
+                        + " (Type 'y' to confirm, 'n' to cancel)");
+                return new CommandResult(commandResult.getFeedbackToUser());
+            }
 
             if (commandResult.isShowHelp()) {
                 handleHelp();

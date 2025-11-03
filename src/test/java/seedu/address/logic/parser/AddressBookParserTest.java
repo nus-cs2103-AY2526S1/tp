@@ -23,7 +23,7 @@ import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.NameAndTagContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
@@ -42,8 +42,16 @@ public class AddressBookParserTest {
 
     @Test
     public void parseCommand_clear() throws Exception {
-        assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD) instanceof ClearCommand);
-        assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD + " 3") instanceof ClearCommand);
+        // bare 'clear' or invalid arguments should result in a ParseException with usage information
+        String expectedUsage = String.format(MESSAGE_INVALID_COMMAND_FORMAT, ClearCommand.MESSAGE_USAGE);
+        assertThrows(ParseException.class, expectedUsage, () -> parser.parseCommand(ClearCommand.COMMAND_WORD));
+        assertThrows(ParseException.class, expectedUsage, () -> parser.parseCommand(
+                ClearCommand.COMMAND_WORD + " 3"));
+
+        // allowed forms
+        assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD + " all") instanceof ClearCommand);
+        assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD + " parties") instanceof ClearCommand);
+        assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD + " contacts") instanceof ClearCommand);
     }
 
     @Test
@@ -51,6 +59,16 @@ public class AddressBookParserTest {
         DeleteCommand command = (DeleteCommand) parser.parseCommand(
                 DeleteCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
         assertEquals(new DeleteCommand(INDEX_FIRST_PERSON), command);
+    }
+
+    @Test
+    public void parseCommand_deletep() throws Exception {
+        seedu.address.logic.commands.DeleteEventCommand command =
+                (seedu.address.logic.commands.DeleteEventCommand) parser.parseCommand(
+                        seedu.address.logic.commands.DeleteEventCommand.COMMAND_WORD + " "
+                                + seedu.address.testutil.TypicalIndexes.INDEX_FIRST_EVENT.getOneBased());
+        assertEquals(new seedu.address.logic.commands.DeleteEventCommand(
+                seedu.address.testutil.TypicalIndexes.INDEX_FIRST_EVENT), command);
     }
 
     @Test
@@ -73,7 +91,7 @@ public class AddressBookParserTest {
         List<String> keywords = Arrays.asList("foo", "bar", "baz");
         FindCommand command = (FindCommand) parser.parseCommand(
                 FindCommand.COMMAND_WORD + " " + keywords.stream().collect(Collectors.joining(" ")));
-        assertEquals(new FindCommand(new NameContainsKeywordsPredicate(keywords)), command);
+        assertEquals(new FindCommand(new NameAndTagContainsKeywordsPredicate(keywords)), command);
     }
 
     @Test
