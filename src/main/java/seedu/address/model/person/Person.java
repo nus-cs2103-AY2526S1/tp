@@ -4,6 +4,7 @@ import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -22,18 +23,31 @@ public class Person {
     private final Email email;
 
     // Data fields
-    private final Address address;
+    private final TeleHandle teleHandle;
+    private final TutorialGroup tutorialGroup;
+    private final GradeMap gradeMap;
+    private final AttendMap attendMap;
     private final Set<Tag> tags = new HashSet<>();
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name,
+                  Phone phone,
+                  Email email,
+                  TeleHandle teleHandle,
+                  TutorialGroup tutorialGroup,
+                  GradeMap gradeMap,
+                 AttendMap attendMap,
+                  Set<Tag> tags) {
+        requireAllNonNull(name, phone, email, teleHandle, tutorialGroup, gradeMap, attendMap, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
-        this.address = address;
+        this.teleHandle = teleHandle;
+        this.tutorialGroup = tutorialGroup;
+        this.gradeMap = gradeMap;
+        this.attendMap = attendMap;
         this.tags.addAll(tags);
     }
 
@@ -49,8 +63,40 @@ public class Person {
         return email;
     }
 
-    public Address getAddress() {
-        return address;
+    public TeleHandle getTeleHandle() {
+        return teleHandle;
+    }
+
+    public TutorialGroup getTutorialGroup() {
+        return tutorialGroup;
+    }
+
+    public GradeMap getGradeMap() {
+        return gradeMap;
+    }
+
+    public Grade getOverallGrade() {
+        return gradeMap.getOverallGrade();
+    }
+
+    public String getFormattedGrades() {
+        return gradeMap.formatGrades();
+    }
+
+    public AttendMap getAttendMap() {
+        return attendMap;
+    }
+
+    public Map<String, String> getAttendMapAsStringMap() {
+        return attendMap.toStringMap();
+    }
+
+    public String getOverallAttendance() {
+        return attendMap.getOverallAttendance();
+    }
+
+    public String getFormattedAttendance() {
+        return attendMap.formatAttendance();
     }
 
     /**
@@ -69,9 +115,21 @@ public class Person {
         if (otherPerson == this) {
             return true;
         }
+        if (otherPerson == null) {
+            return false;
+        }
+        String thisPersonEmail = getEmail().toString();
+        String otherPersonEmail = otherPerson.getEmail().toString();
+        return otherPersonEmail.equalsIgnoreCase(thisPersonEmail);
+    }
 
-        return otherPerson != null
-                && otherPerson.getName().equals(getName());
+    // Model methods used by UI
+    public boolean hasAttendedTutorial(TutorialClass tutorialId) {
+        return attendMap.isPresent(tutorialId);
+    }
+
+    public Float getAssignmentScore(Assignments assignmentId) {
+        return gradeMap.get(assignmentId).valueFloat;
     }
 
     /**
@@ -91,27 +149,33 @@ public class Person {
 
         Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
-                && phone.equals(otherPerson.phone)
-                && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+            && phone.equals(otherPerson.phone)
+            && email.equals(otherPerson.email)
+            && teleHandle.equals(otherPerson.teleHandle)
+            && tutorialGroup.equals(otherPerson.tutorialGroup)
+            && gradeMap.equals(otherPerson.gradeMap)
+            && attendMap.equals(otherPerson.attendMap)
+            && tags.equals(otherPerson.tags);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, teleHandle, tutorialGroup, gradeMap, attendMap, tags);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .add("name", name)
-                .add("phone", phone)
-                .add("email", email)
-                .add("address", address)
-                .add("tags", tags)
-                .toString();
+            .add("name", name)
+            .add("phone", phone)
+            .add("email", email)
+            .add("teleHandle", teleHandle)
+            .add("tutorialGroup", tutorialGroup)
+            .add("gradeMap", gradeMap)
+            .add("attendMap", attendMap)
+            .add("tags", tags)
+            .toString();
     }
 
 }

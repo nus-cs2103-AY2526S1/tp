@@ -10,7 +10,7 @@ import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
 
 /**
- * An UI component that displays information of a {@code Person}.
+ * A UI component that displays information of a {@code Person}.
  */
 public class PersonCard extends UiPart<Region> {
 
@@ -27,6 +27,10 @@ public class PersonCard extends UiPart<Region> {
     public final Person person;
 
     @FXML
+    protected Label assignmentsTitle;
+    @FXML
+    protected Label tutorialsTitle;
+    @FXML
     private HBox cardPane;
     @FXML
     private Label name;
@@ -35,11 +39,15 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label phone;
     @FXML
-    private Label address;
+    private Label teleHandle;
     @FXML
     private Label email;
     @FXML
-    private FlowPane tags;
+    private Label grade;
+    @FXML
+    private FlowPane tutorialGroupAndTags;
+    @FXML
+    private Label attend;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -50,10 +58,35 @@ public class PersonCard extends UiPart<Region> {
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
         phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
+        teleHandle.setText(person.getTeleHandle().value);
+        String tutorialGroup = person.getTutorialGroup().value;
+        if (!tutorialGroup.isEmpty()) {
+            Label tutorialLabel = new Label(tutorialGroup);
+            tutorialLabel.getStyleClass().add("tutorial-label");
+            tutorialGroupAndTags.getChildren().add(tutorialLabel);
+        }
         email.setText(person.getEmail().value);
+        grade.setText(getGradeText());
+        attend.setText(getAttendText());
         person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+            .sorted(Comparator.comparing(tag -> tag.tagName))
+            .forEach(tag -> tutorialGroupAndTags.getChildren().add(new Label(tag.tagName)));
+        assignmentsTitle.setText(""); // only shown for verbose view
+        tutorialsTitle.setText(""); // only shown for verbose view
+    }
+
+    /**
+     * Returns the average grade text to be displayed.
+     */
+    private String getGradeText() {
+        String overallGrade = person.getOverallGrade().value;
+        return overallGrade.isBlank() ? "No grades yet." : "Overall grade: " + overallGrade;
+    }
+
+    /**
+     * Returns the overall attendance text to be displayed.
+     */
+    private String getAttendText() {
+        return "Overall attendance: " + person.getOverallAttendance();
     }
 }

@@ -151,6 +151,7 @@
     -fx-font-family: "Segoe UI Light";
     -fx-font-size: 13pt;
     -fx-text-fill: white;
+    -fx-wrap-text: true;
 }
 
 .result-display .label {
@@ -337,16 +338,57 @@
     -fx-background-radius: 0;
 }
 
-#tags {
+#tutorialGroupAndTags {
     -fx-hgap: 7;
     -fx-vgap: 3;
+    -fx-padding: 3 0 3 0;
 }
 
-#tags .label {
+#tutorialGroupAndTags .label {
     -fx-text-fill: white;
     -fx-background-color: #3e7b91;
     -fx-padding: 1 3 1 3;
     -fx-border-radius: 2;
     -fx-background-radius: 2;
+    -fx-font-size: 11;
+}
+
+#tutorialGroupAndTags .tutorial-label {
+    -fx-background-color: #2e7134;
+}
+
+.assignment-tag-graded {
+    -fx-text-fill: white;
+    -fx-background-color: #5989f0; /* light blue */
+    -fx-padding: 1 6 1 6;
+    -fx-background-radius: 2;
+    -fx-border-radius: 2;
+    -fx-font-size: 11;
+}
+
+.assignment-tag-ungraded {
+    -fx-text-fill: white;
+    -fx-background-color: #d06651; /* red */
+    -fx-padding: 1 6 1 6;
+    -fx-background-radius: 2;
+    -fx-border-radius: 2;
+    -fx-font-size: 11;
+}
+
+.tutorial-tag-attended {
+    -fx-text-fill: white;
+    -fx-background-color: #2e7134; /* light green-ish to match theme */
+    -fx-padding: 1 6 1 6;
+    -fx-background-radius: 2;
+    -fx-border-radius: 2;
+    -fx-font-size: 11;
+}
+
+.tutorial-tag-unattended {
+    -fx-text-fill: white;
+    -fx-background-color: #d06651; /* red */
+    -fx-padding: 1 6 1 6;
+    -fx-background-radius: 2;
+    -fx-border-radius: 2;
     -fx-font-size: 11;
 }

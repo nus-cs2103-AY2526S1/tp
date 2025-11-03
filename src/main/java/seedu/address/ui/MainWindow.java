@@ -1,13 +1,21 @@
 package seedu.address.ui;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.logging.Logger;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
@@ -16,6 +24,9 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.CommandHistoryManager;
+import seedu.address.model.person.Assignments;
+import seedu.address.model.person.TutorialClass;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -30,10 +41,15 @@ public class MainWindow extends UiPart<Stage> {
     private Stage primaryStage;
     private Logic logic;
 
+    private final CommandHistoryManager commandHistoryManager;
+
+    private PopUpBox assignmentPopup = null;
+
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private CommandHistoryPanel commandHistoryPanel;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -42,10 +58,19 @@ public class MainWindow extends UiPart<Stage> {
     private MenuItem helpMenuItem;
 
     @FXML
+    private Label assignmentMenuLabel;
+
+    @FXML
+    private Label attendanceMenuLabel;
+
+    @FXML
     private StackPane personListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
+
+    @FXML
+    private StackPane commandHistoryPlaceholder;
 
     @FXML
     private StackPane statusbarPlaceholder;
@@ -53,12 +78,19 @@ public class MainWindow extends UiPart<Stage> {
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
      */
-    public MainWindow(Stage primaryStage, Logic logic) {
+    public MainWindow(Stage primaryStage, Logic logic, CommandHistoryManager commandHistoryManager) {
         super(FXML, primaryStage);
 
         // Set dependencies
         this.primaryStage = primaryStage;
         this.logic = logic;
+        this.commandHistoryManager = commandHistoryManager;
+
+        // Add window icon and title
+        primaryStage.setTitle("CalcConnect");
+        primaryStage.getIcons().setAll(
+                new javafx.scene.image.Image(getClass().getResourceAsStream("/images/calculus_icon.png"))
+        );
 
         // Configure the UI
         setWindowDefaultSize(logic.getGuiSettings());
@@ -78,6 +110,7 @@ public class MainWindow extends UiPart<Stage> {
 
     /**
      * Sets the accelerator of a MenuItem.
+     *
      * @param keyCombination the KeyCombination value of the accelerator
      */
     private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
@@ -104,6 +137,15 @@ public class MainWindow extends UiPart<Stage> {
                 event.consume();
             }
         });
+        getRoot().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (new KeyCodeCombination(KeyCode.F2).match(event)) {
+                handleAssignmentLabelPress();
+                event.consume();
+            } else if (new KeyCodeCombination(KeyCode.F3).match(event)) {
+                handleAttendanceLabelPress();
+                event.consume();
+            }
+        });
     }
 
     /**
@@ -115,6 +157,9 @@ public class MainWindow extends UiPart<Stage> {
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
+
+        commandHistoryPanel = new CommandHistoryPanel(commandHistoryManager.getObservableHistory());
+        commandHistoryPlaceholder.getChildren().add(commandHistoryPanel.getRoot());
 
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
@@ -147,6 +192,81 @@ public class MainWindow extends UiPart<Stage> {
         }
     }
 
+    /**
+     * Opens the Assignment types popup or focuses on it if it's already opened.
+     */
+    private void showAssignmentPopup() {
+        List<String> items = Arrays.stream(Assignments.values())
+                .map(a -> a.getDescription())
+                .toList();
+        assignmentPopup = new PopUpBox(items, "#97979c");
+        // Below dictates where the popup shows relative to the label
+        Node source = assignmentMenuLabel;
+        double x = source.localToScreen(0, 0).getX();
+        double y = source.localToScreen(0, ((Region) source).getBoundsInLocal().getHeight()).getY();
+        assignmentPopup.show(source, x, y);
+    }
+
+    /**
+     * Opens the Tutorial Classes types popup or focuses on it if it's already opened.
+     */
+    private void showAttendancePopup() {
+        List<String> items = Arrays.stream(TutorialClass.values())
+                .map(tc -> tc.getDescription())
+                .toList();
+        assignmentPopup = new PopUpBox(items, "#97979c");
+        // Below dictates where the popup shows relative to the label
+        Node source = attendanceMenuLabel;
+        double x = source.localToScreen(0, 0).getX();
+        double y = source.localToScreen(0, ((Region) source).getBoundsInLocal().getHeight()).getY();
+        assignmentPopup.show(source, x, y);
+    }
+
+    /**
+     * Opens the Assignment types popup or focuses on it if it's already opened.
+     */
+    @FXML
+    public void handleAssignmentLabelClick(MouseEvent event) {
+        if (assignmentPopup != null && assignmentPopup.isShowing()) {
+            assignmentPopup.hide();
+            event.consume(); // important: prevent the event from causing a show again
+            return;
+        }
+        showAssignmentPopup();
+
+    }
+
+    // Handles F2 key press for Assignment popup
+    private void handleAssignmentLabelPress() {
+        if (assignmentPopup != null && assignmentPopup.isShowing()) {
+            assignmentPopup.hide();
+            return;
+        }
+        showAssignmentPopup();
+    }
+
+    /**
+     * Opens the Tutorial Classes types popup or focuses on it if it's already opened.
+     */
+    @FXML
+    public void handleAttendanceLabelClick(MouseEvent event) {
+        if (assignmentPopup != null && assignmentPopup.isShowing()) {
+            assignmentPopup.hide();
+            event.consume(); // important: prevent the event from causing a show again
+            return;
+        }
+        showAttendancePopup();
+    }
+
+    // Handles F3 key press for Tutorial Classes popup
+    private void handleAttendanceLabelPress() {
+        if (assignmentPopup != null && assignmentPopup.isShowing()) {
+            assignmentPopup.hide();
+            return;
+        }
+        showAttendancePopup();
+    }
+
     void show() {
         primaryStage.show();
     }
@@ -157,7 +277,7 @@ public class MainWindow extends UiPart<Stage> {
     @FXML
     private void handleExit() {
         GuiSettings guiSettings = new GuiSettings(primaryStage.getWidth(), primaryStage.getHeight(),
-                (int) primaryStage.getX(), (int) primaryStage.getY());
+            (int) primaryStage.getX(), (int) primaryStage.getY());
         logic.setGuiSettings(guiSettings);
         helpWindow.hide();
         primaryStage.hide();
@@ -178,6 +298,14 @@ public class MainWindow extends UiPart<Stage> {
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
 
+            // Add to command history
+            if (commandText != null && !commandResult.getFeedbackToUser().equals("Clear command cancelled.")) {
+                String trimmed = commandText.trim();
+                if (!trimmed.isEmpty()) {
+                    commandHistoryManager.add(trimmed);
+                }
+            }
+
             if (commandResult.isShowHelp()) {
                 handleHelp();
             }
@@ -185,6 +313,8 @@ public class MainWindow extends UiPart<Stage> {
             if (commandResult.isExit()) {
                 handleExit();
             }
+
+            personListPanel.setVerbose(commandResult.isVerbose());
 
             return commandResult;
         } catch (CommandException | ParseException e) {

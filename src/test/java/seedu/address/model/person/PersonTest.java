@@ -3,11 +3,13 @@ package seedu.address.model.person;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_EMAIL_ALICE;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_EMAIL_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_GRADE_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_TUTORIAL1;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TELEHANDLE_BOB;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BOB;
@@ -32,23 +34,18 @@ public class PersonTest {
         // null -> returns false
         assertFalse(ALICE.isSamePerson(null));
 
-        // same name, all other attributes different -> returns true
-        Person editedAlice = new PersonBuilder(ALICE).withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB)
-                .withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND).build();
+        // same email, all other attributes different -> returns true
+        Person editedAlice = new PersonBuilder(ALICE).withName(VALID_NAME_BOB).withPhone(VALID_PHONE_BOB)
+            .withEmail(VALID_EMAIL_ALICE).withTeleHandle(VALID_TELEHANDLE_BOB).withTags(VALID_TAG_TUTORIAL1).build();
         assertTrue(ALICE.isSamePerson(editedAlice));
 
-        // different name, all other attributes same -> returns false
-        editedAlice = new PersonBuilder(ALICE).withName(VALID_NAME_BOB).build();
+        // email differs in case, all other attributes same -> returns true
+        Person editedBob = new PersonBuilder(BOB).withEmail(VALID_EMAIL_BOB.toLowerCase()).build();
+        assertTrue(BOB.isSamePerson(editedBob));
+
+        // different email, all other attributes same -> returns false
+        editedAlice = new PersonBuilder(ALICE).withEmail(VALID_EMAIL_BOB).build();
         assertFalse(ALICE.isSamePerson(editedAlice));
-
-        // name differs in case, all other attributes same -> returns false
-        Person editedBob = new PersonBuilder(BOB).withName(VALID_NAME_BOB.toLowerCase()).build();
-        assertFalse(BOB.isSamePerson(editedBob));
-
-        // name has trailing spaces, all other attributes same -> returns false
-        String nameWithTrailingSpaces = VALID_NAME_BOB + " ";
-        editedBob = new PersonBuilder(BOB).withName(nameWithTrailingSpaces).build();
-        assertFalse(BOB.isSamePerson(editedBob));
     }
 
     @Test
@@ -81,19 +78,53 @@ public class PersonTest {
         editedAlice = new PersonBuilder(ALICE).withEmail(VALID_EMAIL_BOB).build();
         assertFalse(ALICE.equals(editedAlice));
 
-        // different address -> returns false
-        editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).build();
+        // different teleHandle -> returns false
+        editedAlice = new PersonBuilder(ALICE).withTeleHandle(VALID_TELEHANDLE_BOB).build();
         assertFalse(ALICE.equals(editedAlice));
 
-        // different tags -> returns false
-        editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_HUSBAND).build();
+        // different grade -> returns false
+        GradeMap gradeMap = ALICE.getGradeMap();
+        GradeMap clonedGradeMap = (GradeMap) gradeMap.clone();
+        clonedGradeMap.put(Assignments.Q1, new Grade(VALID_GRADE_AMY));
+        editedAlice = new PersonBuilder(ALICE).withGradeMap(clonedGradeMap).build();
         assertFalse(ALICE.equals(editedAlice));
+
+        // different attendance, mark present -> returns false
+        AttendMap attendMap = ALICE.getAttendMap();
+        AttendMap diffAttendMap = new AttendMap(attendMap);
+        diffAttendMap.markPresent(TutorialClass.t1);
+        editedAlice = new PersonBuilder(ALICE).withAttendMap(diffAttendMap).build();
+        assertFalse(ALICE.equals(editedAlice));
+
+        // different attendance, mark absent -> returns false
+        AttendMap attendMap1 = ALICE.getAttendMap();
+        attendMap1.markPresent(TutorialClass.t1);
+        AttendMap diffAttendMap1 = new AttendMap(attendMap1);
+        diffAttendMap1.markAbsent(TutorialClass.t1);
+        editedAlice = new PersonBuilder(ALICE).withAttendMap(diffAttendMap1).build();
+        assertFalse(ALICE.equals(editedAlice));
+        attendMap1.markAbsent(TutorialClass.t1);
+
+        // same attendance -> returns true
+        AttendMap attendMap2 = ALICE.getAttendMap();
+        AttendMap sameAttendMap = new AttendMap(attendMap2);
+        Person sameAlice = new PersonBuilder(ALICE).withAttendMap(sameAttendMap).build();
+        assertTrue(ALICE.equals(sameAlice));
+
+        // different tags -> returns false
+        editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_TUTORIAL1).build();
+        assertFalse(ALICE.equals(editedAlice));
+
     }
 
     @Test
     public void toStringMethod() {
         String expected = Person.class.getCanonicalName() + "{name=" + ALICE.getName() + ", phone=" + ALICE.getPhone()
-                + ", email=" + ALICE.getEmail() + ", address=" + ALICE.getAddress() + ", tags=" + ALICE.getTags() + "}";
+                + ", email=" + ALICE.getEmail() + ", teleHandle=" + ALICE.getTeleHandle()
+                + ", tutorialGroup=" + ALICE.getTutorialGroup()
+                + ", gradeMap=" + ALICE.getGradeMap()
+                + ", attendMap=" + ALICE.getAttendMap()
+                + ", tags=" + ALICE.getTags() + "}";
         assertEquals(expected, ALICE.toString());
     }
 }

@@ -1,13 +1,19 @@
 package seedu.address.testutil;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Set;
 
-import seedu.address.model.person.Address;
+import seedu.address.model.person.Assignments;
+import seedu.address.model.person.AttendMap;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.Grade;
+import seedu.address.model.person.GradeMap;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.TeleHandle;
+import seedu.address.model.person.TutorialGroup;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -19,12 +25,16 @@ public class PersonBuilder {
     public static final String DEFAULT_NAME = "Amy Bee";
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
-    public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_TELEHANDLE = "@amy";
+    public static final String DEFAULT_TUTORIAL_GROUP = "TG01";
 
     private Name name;
     private Phone phone;
     private Email email;
-    private Address address;
+    private TeleHandle teleHandle;
+    private TutorialGroup tutorialGroup;
+    private GradeMap gradeMap;
+    private AttendMap attendMap;
     private Set<Tag> tags;
 
     /**
@@ -34,7 +44,10 @@ public class PersonBuilder {
         name = new Name(DEFAULT_NAME);
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
-        address = new Address(DEFAULT_ADDRESS);
+        teleHandle = new TeleHandle(DEFAULT_TELEHANDLE);
+        tutorialGroup = new TutorialGroup(DEFAULT_TUTORIAL_GROUP);
+        gradeMap = new GradeMap();
+        attendMap = new AttendMap();
         tags = new HashSet<>();
     }
 
@@ -45,7 +58,10 @@ public class PersonBuilder {
         name = personToCopy.getName();
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
-        address = personToCopy.getAddress();
+        teleHandle = personToCopy.getTeleHandle();
+        tutorialGroup = personToCopy.getTutorialGroup();
+        gradeMap = personToCopy.getGradeMap();
+        attendMap = personToCopy.getAttendMap();
         tags = new HashSet<>(personToCopy.getTags());
     }
 
@@ -66,10 +82,18 @@ public class PersonBuilder {
     }
 
     /**
-     * Sets the {@code Address} of the {@code Person} that we are building.
+     * Sets the {@code TeleHandle} of the {@code Person} that we are building.
      */
-    public PersonBuilder withAddress(String address) {
-        this.address = new Address(address);
+    public PersonBuilder withTeleHandle(String teleHandle) {
+        this.teleHandle = new TeleHandle(teleHandle);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Tutorial} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withTutorialGroup(String tutorial) {
+        this.tutorialGroup = new TutorialGroup(tutorial);
         return this;
     }
 
@@ -89,8 +113,39 @@ public class PersonBuilder {
         return this;
     }
 
-    public Person build() {
-        return new Person(name, phone, email, address, tags);
+    /**
+     * Sets the {@code GradeMap} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withGradeMap(LinkedHashMap<Assignments, Grade> gradeMap) {
+        this.gradeMap = new GradeMap(gradeMap);
+        return this;
     }
 
+    /**
+     * Sets the default {@code GradeMap} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withGradeMap() {
+        this.gradeMap = new GradeMap();
+        return this;
+    }
+
+    /**
+     * Sets the {@code AttendMap} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withAttendMap() {
+        this.attendMap = new AttendMap();
+        return this;
+    }
+
+    /**
+     * Sets the clone {@code AttendMap} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withAttendMap(AttendMap newAttendMap) {
+        this.attendMap = new AttendMap(newAttendMap);
+        return this;
+    }
+
+    public Person build() {
+        return new Person(name, phone, email, teleHandle, tutorialGroup, gradeMap, attendMap, tags);
+    }
 }

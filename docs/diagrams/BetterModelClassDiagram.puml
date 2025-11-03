@@ -17,5 +17,7 @@ Person -up-> "*" Tag
 Person *--> Name
 Person *--> Phone
 Person *--> Email
-Person *--> Address
+Person *--> TeleHandle
+Person *--> AttendMap
+Person *--> GradeMap
 @enduml
