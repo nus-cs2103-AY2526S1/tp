@@ -8,8 +8,10 @@ import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -23,6 +25,12 @@ import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.TimeSlot;
+import seedu.address.model.person.exceptions.DuplicatePersonException;
+import seedu.address.storage.JsonAddressBookStorage;
+import seedu.address.storage.JsonUserPrefsStorage;
+import seedu.address.storage.Storage;
+import seedu.address.storage.StorageManager;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -48,9 +56,19 @@ public class AddCommandTest {
     public void execute_duplicatePerson_throwsCommandException() {
         Person validPerson = new PersonBuilder().build();
         AddCommand addCommand = new AddCommand(validPerson);
-        ModelStub modelStub = new ModelStubWithPerson(validPerson);
 
-        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+        // --- NEW STUB ---
+        // This stub now throws the exception from addPerson, as the model does
+        ModelStub modelStub = new ModelStub() {
+            @Override
+            public void addPerson(Person person) {
+                throw new DuplicatePersonException();
+            }
+        };
+        // --- END NEW STUB ---
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, ()
+                -> addCommand.execute(modelStub));
     }
 
     @Test
@@ -91,6 +109,14 @@ public class AddCommandTest {
         @Override
         public void setUserPrefs(ReadOnlyUserPrefs userPrefs) {
             throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Storage getStorage() {
+            return new StorageManager(
+                    new JsonAddressBookStorage(Paths.get("dummy-addressbook.json")),
+                    new JsonUserPrefsStorage(Paths.get("dummy-userprefs.json"))
+            );
         }
 
         @Override
@@ -157,23 +183,16 @@ public class AddCommandTest {
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
         }
-    }
 
-    /**
-     * A Model stub that contains a single person.
-     */
-    private class ModelStubWithPerson extends ModelStub {
-        private final Person person;
-
-        ModelStubWithPerson(Person person) {
-            requireNonNull(person);
-            this.person = person;
+        @Override
+        public Optional<Person> getConflictingPerson(TimeSlot timeSlot) {
+            throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public boolean hasPerson(Person person) {
-            requireNonNull(person);
-            return this.person.isSamePerson(person);
+        public Optional<Person> getConflictingPerson(
+                TimeSlot timeSlot, Person personToIgnore) {
+            throw new AssertionError("This method should not be called.");
         }
     }
 
@@ -183,16 +202,37 @@ public class AddCommandTest {
     private class ModelStubAcceptingPersonAdded extends ModelStub {
         final ArrayList<Person> personsAdded = new ArrayList<>();
 
+        private final Storage storageStub = new StorageManager(
+                new JsonAddressBookStorage(Paths.get("dummy-ab.json")),
+                new JsonUserPrefsStorage(Paths.get("dummy-up.json"))
+        ) {
+            // Override the one method we need to control for this test
+            @Override
+            public boolean addSlot(TimeSlot timeSlot) {
+                return true; // Always return true for success
+            }
+        };
+
         @Override
         public boolean hasPerson(Person person) {
             requireNonNull(person);
-            return personsAdded.stream().anyMatch(person::isSamePerson);
+            return personsAdded.stream().anyMatch(person::hasSameDetails);
         }
 
         @Override
         public void addPerson(Person person) {
             requireNonNull(person);
             personsAdded.add(person);
+        }
+
+        @Override
+        public Optional<Person> getConflictingPerson(TimeSlot timeSlot) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Storage getStorage() {
+            return this.storageStub; // Return our new stub
         }
 
         @Override

@@ -7,7 +7,9 @@ import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TIMESLOT;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Optional;
@@ -17,6 +19,7 @@ import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.TimeSlot;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -32,7 +35,8 @@ public class EditCommandParser implements Parser<EditCommand> {
     public EditCommand parse(String args) throws ParseException {
         requireNonNull(args);
         ArgumentMultimap argMultimap =
-                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG);
+                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL,
+                        PREFIX_ADDRESS, PREFIX_TIMESLOT, PREFIX_TAG);
 
         Index index;
 
@@ -42,8 +46,10 @@ public class EditCommandParser implements Parser<EditCommand> {
             throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, EditCommand.MESSAGE_USAGE), pe);
         }
 
-        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS);
-
+        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL,
+                PREFIX_ADDRESS, PREFIX_TIMESLOT);
+        verifyNoEmbeddedSlashes(argMultimap,
+                PREFIX_PHONE, PREFIX_EMAIL, PREFIX_TIMESLOT, PREFIX_ADDRESS, PREFIX_TAG);
         EditPersonDescriptor editPersonDescriptor = new EditPersonDescriptor();
 
         if (argMultimap.getValue(PREFIX_NAME).isPresent()) {
@@ -58,12 +64,23 @@ public class EditCommandParser implements Parser<EditCommand> {
         if (argMultimap.getValue(PREFIX_ADDRESS).isPresent()) {
             editPersonDescriptor.setAddress(ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get()));
         }
-        parseTagsForEdit(argMultimap.getAllValues(PREFIX_TAG)).ifPresent(editPersonDescriptor::setTags);
 
-        if (!editPersonDescriptor.isAnyFieldEdited()) {
-            throw new ParseException(EditCommand.MESSAGE_NOT_EDITED);
+        if (argMultimap.getValue(PREFIX_TIMESLOT).isPresent()) {
+            // 1. Parse the timeslot
+            TimeSlot timeSlot = ParserUtil.parseTimeSlot(argMultimap.getValue(PREFIX_TIMESLOT).get());
+
+            // --- 2. ADD THIS CHECK ---
+            LocalDateTime startTime = LocalDateTime.of(timeSlot.getDate(), timeSlot.getStartTime());
+            if (startTime.isBefore(LocalDateTime.now())) {
+                throw new ParseException("Cannot edit a timeslot to start in the past.");
+            }
+            // --- END OF NEW CHECK ---
+
+            // 3. Set if check passes
+            editPersonDescriptor.setTimeSlot(timeSlot);
         }
 
+        parseTagsForEdit(argMultimap.getAllValues(PREFIX_TAG)).ifPresent(editPersonDescriptor::setTags);
         return new EditCommand(index, editPersonDescriptor);
     }
 
@@ -82,4 +99,22 @@ public class EditCommandParser implements Parser<EditCommand> {
         return Optional.of(ParserUtil.parseTags(tagSet));
     }
 
+    /**
+     * Verifies that the values for the given prefixes do not contain a '/' character.
+     *
+     * @param argMultimap The multimap to check.
+     * @param prefixesToCheck The prefixes whose values should be checked (e.g., all *except* n/ and t/).
+     * @throws ParseException if an embedded slash is found.
+     */
+    private void verifyNoEmbeddedSlashes(ArgumentMultimap argMultimap, Prefix... prefixesToCheck)
+            throws ParseException {
+        for (Prefix prefix : prefixesToCheck) {
+            Optional<String> value = argMultimap.getValue(prefix);
+            if (value.isPresent() && value.get().contains("/")) {
+                throw new ParseException(
+                        String.format("Error in %s field: "
+                                        + "This may be caused by an unknown prefix (e.g., 'r/').", prefix.getPrefix()));
+            }
+        }
+    }
 }
