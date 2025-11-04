@@ -25,12 +25,15 @@
             <Region fx:constant="USE_PREF_SIZE" />
           </minWidth>
         </Label>
-        <Label fx:id="name" text="\$first" styleClass="cell_big_label" />
+          <Label fx:id="name" text="\$first" styleClass="cell_big_label"
+                 wrapText="true" textOverrun="CLIP" maxWidth="Infinity"
+                 HBox.hgrow="ALWAYS" />
       </HBox>
       <FlowPane fx:id="tags" />
-      <Label fx:id="phone" styleClass="cell_small_label" text="\$phone" />
-      <Label fx:id="address" styleClass="cell_small_label" text="\$address" />
-      <Label fx:id="email" styleClass="cell_small_label" text="\$email" />
+      <Label fx:id="phone" styleClass="cell_small_label" text="\$phone" wrapText="true" />
+      <Label fx:id="email" styleClass="cell_small_label" text="\$email" wrapText="true" />
+      <Label fx:id="address" styleClass="cell_small_label" text="\$address" wrapText="true" />
+        <Label fx:id="rating" styleClass="cell_small_label" text="\$rating" />
     </VBox>
   </GridPane>
 </HBox>

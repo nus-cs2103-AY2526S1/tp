@@ -1,6 +1,7 @@
 package seedu.address.storage;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -11,10 +12,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.DateAdded;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Rating;
+import seedu.address.model.person.Stage;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -22,13 +26,16 @@ import seedu.address.model.tag.Tag;
  */
 class JsonAdaptedPerson {
 
-    public static final String MISSING_FIELD_MESSAGE_FORMAT = "Person's %s field is missing!";
+    public static final String MISSING_FIELD_MESSAGE_FORMAT = "Candidate's %s field is missing!";
 
     private final String name;
     private final String phone;
     private final String email;
     private final String address;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
+    private final Date date;
+    private final String rating;
+    private final String stage;
 
     /**
      * Constructs a {@code JsonAdaptedPerson} with the given person details.
@@ -36,7 +43,8 @@ class JsonAdaptedPerson {
     @JsonCreator
     public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
             @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+            @JsonProperty("tags") List<JsonAdaptedTag> tags, @JsonProperty("date") Date date,
+            @JsonProperty("rating") String rating, @JsonProperty("stage") String stage) {
         this.name = name;
         this.phone = phone;
         this.email = email;
@@ -44,6 +52,9 @@ class JsonAdaptedPerson {
         if (tags != null) {
             this.tags.addAll(tags);
         }
+        this.date = date;
+        this.rating = rating;
+        this.stage = stage;
     }
 
     /**
@@ -57,6 +68,9 @@ class JsonAdaptedPerson {
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
                 .collect(Collectors.toList()));
+        date = source.getDateAdded().date();
+        rating = source.getRating().toString();
+        stage = source.getStage().name();
     }
 
     /**
@@ -103,7 +117,39 @@ class JsonAdaptedPerson {
         final Address modelAddress = new Address(address);
 
         final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
+
+        // Handle date added field with backward compatibility (default to current date if missing)
+        final DateAdded modelDate;
+        if (date == null) {
+            modelDate = new DateAdded(new Date());
+        } else {
+            modelDate = new DateAdded(date);
+        }
+
+        // Handle rating field with backward compatibility
+        final Rating modelRating;
+        if (rating == null) {
+            modelRating = Rating.UNRATED;
+        } else {
+            if (!Rating.isValidRating(rating)) {
+                throw new IllegalValueException(Rating.MESSAGE_CONSTRAINTS);
+            }
+            modelRating = Rating.fromString(rating);
+        }
+
+        // Handle stage field with backward compatibility (default to CANDIDATES if missing)
+        final Stage modelStage;
+        if (stage == null) {
+            modelStage = Stage.CANDIDATES;
+        } else {
+            if (!Stage.isValidStage(stage)) {
+                throw new IllegalValueException(Stage.MESSAGE_CONSTRAINTS);
+            }
+            modelStage = Stage.fromString(stage);
+        }
+
+        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags,
+                modelDate, modelRating, modelStage);
     }
 
 }

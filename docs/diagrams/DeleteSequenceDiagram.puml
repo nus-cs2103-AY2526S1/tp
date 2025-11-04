@@ -4,8 +4,9 @@ skinparam ArrowFontStyle plain
 
 box Logic LOGIC_COLOR_T1
 participant ":LogicManager" as LogicManager LOGIC_COLOR
-participant ":AddressBookParser" as AddressBookParser LOGIC_COLOR
+participant ":FindrParser" as FindrParser LOGIC_COLOR
 participant ":DeleteCommandParser" as DeleteCommandParser LOGIC_COLOR
+participant ":ParserUtil" as ParserUtil LOGIC_COLOR
 participant "d:DeleteCommand" as DeleteCommand LOGIC_COLOR
 participant "r:CommandResult" as CommandResult LOGIC_COLOR
 end box
@@ -14,51 +15,58 @@ box Model MODEL_COLOR_T1
 participant "m:Model" as Model MODEL_COLOR
 end box
 
-[-> LogicManager : execute("delete 1")
+[-> LogicManager : execute("delete 1 from/Candidates")
 activate LogicManager
 
-LogicManager -> AddressBookParser : parseCommand("delete 1")
-activate AddressBookParser
+LogicManager -> FindrParser : parseCommand("delete 1 from/Candidates")
+activate FindrParser
 
 create DeleteCommandParser
-AddressBookParser -> DeleteCommandParser
+FindrParser -> DeleteCommandParser
 activate DeleteCommandParser
 
-DeleteCommandParser --> AddressBookParser
+DeleteCommandParser --> FindrParser
 deactivate DeleteCommandParser
 
-AddressBookParser -> DeleteCommandParser : parse("1")
+FindrParser -> DeleteCommandParser : parse("1 from/Candidates")
 activate DeleteCommandParser
+
+DeleteCommandParser -> ParserUtil : parseIndex("1")
+activate ParserUtil
+ParserUtil --> DeleteCommandParser : Index
+deactivate ParserUtil
+
+DeleteCommandParser -> ParserUtil : parseStage("Candidates")
+activate ParserUtil
+ParserUtil --> DeleteCommandParser : Stage
+deactivate ParserUtil
 
 create DeleteCommand
-DeleteCommandParser -> DeleteCommand
+DeleteCommandParser -> DeleteCommand : new DeleteCommand(Index, Stage)
 activate DeleteCommand
-
-DeleteCommand --> DeleteCommandParser :
+DeleteCommand --> DeleteCommandParser : d
 deactivate DeleteCommand
 
-DeleteCommandParser --> AddressBookParser : d
+DeleteCommandParser --> FindrParser : d
 deactivate DeleteCommandParser
 'Hidden arrow to position the destroy marker below the end of the activation bar.
-DeleteCommandParser -[hidden]-> AddressBookParser
+DeleteCommandParser -[hidden]-> FindrParser
 destroy DeleteCommandParser
 
-AddressBookParser --> LogicManager : d
-deactivate AddressBookParser
+FindrParser --> LogicManager : d
+deactivate FindrParser
 
 LogicManager -> DeleteCommand : execute(m)
 activate DeleteCommand
 
-DeleteCommand -> Model : deletePerson(1)
+DeleteCommand -> Model : deleteCandidate(person)
 activate Model
-
 Model --> DeleteCommand
 deactivate Model
 
 create CommandResult
 DeleteCommand -> CommandResult
 activate CommandResult
-
 CommandResult --> DeleteCommand
 deactivate CommandResult
 

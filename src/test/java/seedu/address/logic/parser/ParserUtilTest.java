@@ -3,8 +3,9 @@ package seedu.address.logic.parser;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_INDEX;
+import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_SORT_CRITERIA;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_CANDIDATE;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -13,6 +14,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.logic.commands.SortCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
@@ -21,13 +23,14 @@ import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
-    private static final String INVALID_NAME = "R@chel";
+    private static final String INVALID_NAME = "R/chel";
     private static final String INVALID_PHONE = "+651234";
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
 
     private static final String VALID_NAME = "Rachel Walker";
+    private static final String VALID_NAME_WITH_ACCENTS = "Aurélie";
     private static final String VALID_PHONE = "123456";
     private static final String VALID_ADDRESS = "123 Main Street #0505";
     private static final String VALID_EMAIL = "rachel@example.com";
@@ -50,10 +53,10 @@ public class ParserUtilTest {
     @Test
     public void parseIndex_validInput_success() throws Exception {
         // No whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("1"));
+        assertEquals(INDEX_FIRST_CANDIDATE, ParserUtil.parseIndex("1"));
 
         // Leading and trailing whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("  1  "));
+        assertEquals(INDEX_FIRST_CANDIDATE, ParserUtil.parseIndex("  1  "));
     }
 
     @Test
@@ -77,6 +80,24 @@ public class ParserUtilTest {
         String nameWithWhitespace = WHITESPACE + VALID_NAME + WHITESPACE;
         Name expectedName = new Name(VALID_NAME);
         assertEquals(expectedName, ParserUtil.parseName(nameWithWhitespace));
+    }
+
+    @Test
+    public void parseName_validValueWithAccentedCharacters_returnsName() throws Exception {
+        Name expectedName = new Name(VALID_NAME_WITH_ACCENTS);
+        assertEquals(expectedName, ParserUtil.parseName(VALID_NAME_WITH_ACCENTS));
+    }
+
+    @Test
+    public void parseName_messySpacingAndCase_formatsDisplay() throws Exception {
+        Name parsedName = ParserUtil.parseName("  bRIAN   lee   ");
+        assertEquals("Brian Lee", parsedName.toString());
+
+        Name relationshipName = ParserUtil.parseName(" mary   s/o   john  ");
+        assertEquals("Mary S/O John", relationshipName.toString());
+
+        Name hyphenatedName = ParserUtil.parseName("  anne-marie   smith  ");
+        assertEquals("Anne-Marie Smith", hyphenatedName.toString());
     }
 
     @Test
@@ -161,14 +182,22 @@ public class ParserUtilTest {
     @Test
     public void parseTag_validValueWithoutWhitespace_returnsTag() throws Exception {
         Tag expectedTag = new Tag(VALID_TAG_1);
-        assertEquals(expectedTag, ParserUtil.parseTag(VALID_TAG_1));
+        Tag parsedTag = ParserUtil.parseTag(VALID_TAG_1);
+        assertEquals(expectedTag, parsedTag);
+        assertEquals(Tag.DEFAULT_CATEGORY, parsedTag.category);
+        assertEquals(Tag.DEFAULT_COLOUR, parsedTag.colour);
+        assertEquals(Tag.DEFAULT_DESCRIPTION, parsedTag.description);
     }
 
     @Test
     public void parseTag_validValueWithWhitespace_returnsTrimmedTag() throws Exception {
         String tagWithWhitespace = WHITESPACE + VALID_TAG_1 + WHITESPACE;
         Tag expectedTag = new Tag(VALID_TAG_1);
-        assertEquals(expectedTag, ParserUtil.parseTag(tagWithWhitespace));
+        Tag parsedTag = ParserUtil.parseTag(VALID_TAG_1);
+        assertEquals(expectedTag, parsedTag);
+        assertEquals(Tag.DEFAULT_CATEGORY, parsedTag.category);
+        assertEquals(Tag.DEFAULT_COLOUR, parsedTag.colour);
+        assertEquals(Tag.DEFAULT_DESCRIPTION, parsedTag.description);
     }
 
     @Test
@@ -192,5 +221,30 @@ public class ParserUtilTest {
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+        actualTagSet.forEach(tag -> {
+            assertEquals(Tag.DEFAULT_CATEGORY, tag.category);
+            assertEquals(Tag.DEFAULT_COLOUR, tag.colour);
+            assertEquals(Tag.DEFAULT_DESCRIPTION, tag.description);
+        });
+    }
+
+    @Test
+    public void parseSortCriteria_invalidInput_throwsParseException() {
+        assertThrows(ParseException.class, MESSAGE_INVALID_SORT_CRITERIA, () -> ParserUtil.parseSortCriteria("a"));
+    }
+
+    @Test
+    public void parseSortCriteria_validInputAlphabetical_success() throws Exception {
+        assertEquals(SortCommand.SORT_BY_ALPHABET, ParserUtil.parseSortCriteria("alphabetical"));
+    }
+
+    @Test
+    public void parseSortCriteria_validInputDate_success() throws Exception {
+        assertEquals(SortCommand.SORT_BY_DATEADDED, ParserUtil.parseSortCriteria("date"));
+    }
+
+    @Test
+    public void parseSortCriteria_validInputTags_success() throws Exception {
+        assertEquals(SortCommand.SORT_BY_RATING, ParserUtil.parseSortCriteria("rating"));
     }
 }

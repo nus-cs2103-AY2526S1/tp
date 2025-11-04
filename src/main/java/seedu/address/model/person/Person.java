@@ -3,6 +3,7 @@ package seedu.address.model.person;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -11,7 +12,7 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.tag.Tag;
 
 /**
- * Represents a Person in the address book.
+ * Represents a Person in the candidate list.
  * Guarantees: details are present and not null, field values are validated, immutable.
  */
 public class Person {
@@ -23,18 +24,34 @@ public class Person {
 
     // Data fields
     private final Address address;
+    private final DateAdded date;
+    private final Rating rating;
     private final Set<Tag> tags = new HashSet<>();
+    private final Stage stage;
+
+    /**
+     * Every field must be present and not null.
+     * Stage defaults to CANDIDATES.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
+        this(name, phone, email, address, tags, new DateAdded(new Date()),
+                Rating.UNRATED, Stage.CANDIDATES);
+    }
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags,
+                  DateAdded date, Rating rating, Stage stage) {
+        requireAllNonNull(name, phone, email, address, tags, stage);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.date = date;
         this.tags.addAll(tags);
+        this.rating = rating;
+        this.stage = stage;
     }
 
     public Name getName() {
@@ -53,6 +70,14 @@ public class Person {
         return address;
     }
 
+    public DateAdded getDateAdded() {
+        return date;
+    }
+
+    public Rating getRating() {
+        return rating;
+    }
+
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
@@ -62,7 +87,14 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns the recruitment stage of this person.
+     */
+    public Stage getStage() {
+        return stage;
+    }
+
+    /**
+     * Returns true if both persons have the same name, email and phone.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +103,9 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getName().equals(getName())
+                && otherPerson.getEmail().equals(getEmail())
+                && otherPerson.getPhone().equals(getPhone());
     }
 
     /**
@@ -94,13 +128,14 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tags.equals(otherPerson.tags)
+                && stage.equals(otherPerson.stage);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, tags, stage);
     }
 
     @Override
@@ -111,6 +146,9 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("dateAdded", date)
+                .add("rating", rating)
+                .add("stage", stage)
                 .toString();
     }
 
