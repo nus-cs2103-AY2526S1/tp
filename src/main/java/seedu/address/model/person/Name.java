@@ -10,14 +10,19 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names can contain letters, numbers, spaces, the special characters -'/)( and should not be blank. \n"
+                    + "If a name contains text that is a valid command prefix, enclose the name in one set of double "
+                    + "quotes. \n"
+                    + "Example: n/\"Peter s/o John\"";
 
     /*
      * The first character of the address must not be a whitespace,
      * otherwise " " (a blank string) becomes a valid input.
+     * Inspired by
+     * https://stackoverflow.com/questions/6493954/how-to-properly-write-regex-for-unicode-first-name-in-java.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
-
+    private static final String VALIDATION_REGEX = "[\\p{L}\\p{M}\\p{N}\\s'\\-\\.\\(\\)/]+";
+    private static final String DELIMITERS = " -'/.()";
     public final String fullName;
 
     /**
@@ -27,8 +32,41 @@ public class Name {
      */
     public Name(String name) {
         requireNonNull(name);
+        String trimmedName = name.trim();
+
         checkArgument(isValidName(name), MESSAGE_CONSTRAINTS);
-        fullName = name;
+
+        this.fullName = standardizeName(trimmedName);
+    }
+
+    /**
+     * Standardizes the name by capitalizing the first letter of each word
+     * and converting the rest of the letters to lowercase.
+     *
+     * @param name The name to be standardized.
+     * @return The standardized name.
+     */
+    private static String standardizeName(String name) {
+        if (name.isEmpty()) {
+            return "";
+        }
+
+        StringBuilder standardizedName = new StringBuilder();
+        boolean capitalizeNext = true;
+
+        for (char c : name.toLowerCase().toCharArray()) {
+            if (DELIMITERS.indexOf(c) != -1) {
+                capitalizeNext = true;
+                standardizedName.append(c);
+            } else if (capitalizeNext && Character.isLetter(c)) {
+                standardizedName.append(Character.toUpperCase(c));
+                capitalizeNext = false;
+            } else {
+                standardizedName.append(c);
+            }
+        }
+
+        return standardizedName.toString().trim();
     }
 
     /**

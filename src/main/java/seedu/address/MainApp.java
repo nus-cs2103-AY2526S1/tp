@@ -19,11 +19,14 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.ReadOnlyInsuranceCatalog;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.UserPrefs;
 import seedu.address.model.util.SampleDataUtil;
 import seedu.address.storage.AddressBookStorage;
+import seedu.address.storage.InsuranceCatalogStorage;
 import seedu.address.storage.JsonAddressBookStorage;
+import seedu.address.storage.JsonInsuranceCatalogStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.Storage;
 import seedu.address.storage.StorageManager;
@@ -58,7 +61,10 @@ public class MainApp extends Application {
         UserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(config.getUserPrefsFilePath());
         UserPrefs userPrefs = initPrefs(userPrefsStorage);
         AddressBookStorage addressBookStorage = new JsonAddressBookStorage(userPrefs.getAddressBookFilePath());
-        storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        InsuranceCatalogStorage insuranceCatalogStorage =
+                new JsonInsuranceCatalogStorage(userPrefs.getInsuranceCatalogFilePath());
+
+        storage = new StorageManager(addressBookStorage, insuranceCatalogStorage, userPrefsStorage);
 
         model = initModelManager(storage, userPrefs);
 
@@ -68,29 +74,78 @@ public class MainApp extends Application {
     }
 
     /**
-     * Returns a {@code ModelManager} with the data from {@code storage}'s address book and {@code userPrefs}. <br>
-     * The data from the sample address book will be used instead if {@code storage}'s address book is not found,
-     * or an empty address book will be used instead if errors occur when reading {@code storage}'s address book.
+     * Returns a {@code ModelManager} with the data from {@code storage}'s address book and {@code userPrefs}.
      */
-    private Model initModelManager(Storage storage, ReadOnlyUserPrefs userPrefs) {
+    Model initModelManager(Storage storage, ReadOnlyUserPrefs userPrefs) {
         logger.info("Using data file : " + storage.getAddressBookFilePath());
 
-        Optional<ReadOnlyAddressBook> addressBookOptional;
-        ReadOnlyAddressBook initialData;
+        ReadOnlyInsuranceCatalog initialInsuranceCatalog = initInsuranceCatalog(storage);
+
+        ReadOnlyAddressBook initialData = initAddressBook(storage, initialInsuranceCatalog);
+
+        logger.info("Using insurance catalog file: " + storage.getInsuranceCatalogFilePath());
+
+        return new ModelManager(initialData, initialInsuranceCatalog, userPrefs);
+    }
+
+    /**
+     * Loads the InsuranceCatalog from storage.
+     * If the file is missing,a sample catalog is created and saved to storage.
+     */
+    ReadOnlyInsuranceCatalog initInsuranceCatalog(Storage storage) {
         try {
-            addressBookOptional = storage.readAddressBook();
+            Optional<ReadOnlyInsuranceCatalog> insuranceCatalogOptional = storage.readInsuranceCatalog();
+
+            if (insuranceCatalogOptional.isPresent()) {
+                // File exists and is valid, so just return it
+                return insuranceCatalogOptional.get();
+            } else {
+                logger.info("Creating a new insurance catalog file "
+                        + storage.getInsuranceCatalogFilePath()
+                        + " populated with a sample InsuranceCatalog.");
+            }
+        } catch (DataLoadingException e) {
+            logger.warning("Insurance catalog file at "
+                    + storage.getInsuranceCatalogFilePath()
+                    + " could not be loaded."
+                    + " Will reload the sample InsuranceCatalog.");
+        }
+        return createAndSaveSampleInsuranceCatalog(storage);
+    }
+
+    /**
+     * Creates a sample InsuranceCatalog and attempts to save it to storage.
+     * Returns the sample catalog whether the save succeeds or not.
+     */
+    ReadOnlyInsuranceCatalog createAndSaveSampleInsuranceCatalog(Storage storage) {
+        ReadOnlyInsuranceCatalog sampleCatalog = SampleDataUtil.getSampleInsuranceCatalog();
+        try {
+            storage.saveInsuranceCatalog(sampleCatalog);
+        } catch (IOException e) {
+            logger.warning("Failed to save sample insurance catalog to file."
+                    + " Will use in-memory sample catalog instead. " + StringUtil.getDetails(e));
+        }
+        return sampleCatalog;
+    }
+
+    /**
+     * Loads the AddressBook from storage, using the provided catalog for validation.
+     * If the file is missing, a sample AddressBook is used.
+     */
+    ReadOnlyAddressBook initAddressBook(Storage storage, ReadOnlyInsuranceCatalog initialInsuranceCatalog) {
+        try {
+            Optional<ReadOnlyAddressBook> addressBookOptional = storage.readAddressBook(initialInsuranceCatalog);
+
             if (!addressBookOptional.isPresent()) {
                 logger.info("Creating a new data file " + storage.getAddressBookFilePath()
                         + " populated with a sample AddressBook.");
             }
-            initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
+            return addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
         } catch (DataLoadingException e) {
             logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
                     + " Will be starting with an empty AddressBook.");
-            initialData = new AddressBook();
+            return new AddressBook();
         }
-
-        return new ModelManager(initialData, userPrefs);
     }
 
     private void initLogging(Config config) {
@@ -179,6 +234,7 @@ public class MainApp extends Application {
         logger.info("============================ [ Stopping AddressBook ] =============================");
         try {
             storage.saveUserPrefs(model.getUserPrefs());
+            storage.saveAddressBook(model.getAddressBook());
         } catch (IOException e) {
             logger.severe("Failed to save preferences " + StringUtil.getDetails(e));
         }
