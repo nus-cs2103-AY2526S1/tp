@@ -6,6 +6,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
@@ -13,15 +14,32 @@ import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.Logic;
+import seedu.address.logic.autocomplete.Autocompletor;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.logic.util.ApplicationLinkLauncher;
+import seedu.address.logic.util.ApplicationLinkResult;
+import seedu.address.model.ReadOnlyCommandHistory;
 
 /**
  * The Main Window. Provides the basic application layout containing
  * a menu bar and space where other JavaFX elements can be placed.
  */
 public class MainWindow extends UiPart<Stage> {
+    public static final KeyCode ENTER_SCROLL_MODE = KeyCode.ESCAPE;
+    public static final KeyCode SCROLL_MODE_NEXT = KeyCode.J;
+    public static final KeyCode SCROLL_MODE_PREVIOUS = KeyCode.K;
+    public static final KeyCode SCROLL_MODE_NEXT_ALT = KeyCode.DOWN;
+    public static final KeyCode SCROLL_MODE_PREVIOUS_ALT = KeyCode.UP;
+    public static final KeyCode ENTER_INPUT_MODE = KeyCode.I;
+
+    private static final String ENTER_INPUT_MODE_FEEDBACK = "Entered insert mode.\nPress "
+            + ENTER_SCROLL_MODE + " to return to scroll mode.";
+    private static final String ENTER_SCROLL_MODE_FEEDBACK = String.format(
+        "Entered scroll mode.\nPress %s to return to input mode.\nUse [%s/%s] or [%s/%s] to navigate",
+        ENTER_INPUT_MODE, SCROLL_MODE_NEXT, SCROLL_MODE_PREVIOUS, SCROLL_MODE_NEXT_ALT, SCROLL_MODE_PREVIOUS_ALT
+    );
 
     private static final String FXML = "MainWindow.fxml";
 
@@ -30,10 +48,12 @@ public class MainWindow extends UiPart<Stage> {
     private Stage primaryStage;
     private Logic logic;
 
+    private boolean isCommandMode;
+
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
     private ResultDisplay resultDisplay;
-    private HelpWindow helpWindow;
+    private CommandBox commandBox;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -59,13 +79,14 @@ public class MainWindow extends UiPart<Stage> {
         // Set dependencies
         this.primaryStage = primaryStage;
         this.logic = logic;
+        this.isCommandMode = false;
 
         // Configure the UI
         setWindowDefaultSize(logic.getGuiSettings());
 
         setAccelerators();
 
-        helpWindow = new HelpWindow();
+        setModeListeners();
     }
 
     public Stage getPrimaryStage() {
@@ -110,7 +131,8 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+        personListPanel = new PersonListPanel(logic.getFilteredPersonList(),
+                message -> resultDisplay.setFeedbackToUser(message));
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
@@ -118,9 +140,81 @@ public class MainWindow extends UiPart<Stage> {
 
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
+    }
 
-        CommandBox commandBox = new CommandBox(this::executeCommand);
+    void createCommandBox(Autocompletor autocompletor, ReadOnlyCommandHistory commandHistory) {
+        commandBox = new CommandBox(this::executeCommand, autocompletor, commandHistory);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+    }
+
+    /**
+     * Sets up the key listeners for scroll and insert modes and keybindings associated to them.
+     */
+    void setModeListeners() {
+        // Listener for entering input mode - this needs to be a KEY_TYPED event to
+        // prevent 'i' input from leaking into the command box.
+        String toMatch = ENTER_INPUT_MODE.toString().toLowerCase();
+        getRoot().addEventFilter(KeyEvent.KEY_TYPED, event -> {
+            String eventInput = event.getCharacter().toLowerCase();
+            if (isCommandMode && eventInput.equals(toMatch)) {
+                handleEnterInputMode();
+            }
+        });
+
+        // Listener for other key presses - for switching modes and navigation.
+        getRoot().addEventFilter(KeyEvent.KEY_PRESSED, this::handleKeyPressed);
+    }
+
+    /**
+     * Manages global key presses for toggling modes and navigation.
+     * @param event The key event to handle.
+     */
+    private void handleKeyPressed(KeyEvent event) {
+        KeyCode keyCode = event.getCode();
+        if (keyCode.equals(ENTER_SCROLL_MODE)) {
+            handleEnterScrollMode();
+            event.consume();
+        } else if (keyCode.equals(SCROLL_MODE_NEXT) || keyCode.equals(SCROLL_MODE_NEXT_ALT)) {
+            handleNavigateNext();
+        } else if (keyCode.equals(SCROLL_MODE_PREVIOUS) || keyCode.equals(SCROLL_MODE_PREVIOUS_ALT)) {
+            handleNavigatePrevious();
+        }
+    }
+
+    /**
+     * Handles the switch to input mode.
+     */
+    private void handleEnterInputMode() {
+        commandBox.enableInput();
+        isCommandMode = false;
+        resultDisplay.setFeedbackToUser(ENTER_INPUT_MODE_FEEDBACK);
+    }
+
+    /**
+     * Handles the switch to scroll mode.
+     */
+    private void handleEnterScrollMode() {
+        commandBox.disableInput();
+        isCommandMode = true;
+        resultDisplay.setFeedbackToUser(ENTER_SCROLL_MODE_FEEDBACK);
+    }
+
+    /**
+     * Handles navigation to the next person in scroll mode.
+     */
+    private void handleNavigateNext() {
+        if (isCommandMode) {
+            personListPanel.goToNextPerson();
+        }
+    }
+
+    /**
+     * Handles navigation to the previous person in scroll mode.
+     */
+    private void handleNavigatePrevious() {
+        if (isCommandMode) {
+            personListPanel.goToPreviousPerson();
+        }
     }
 
     /**
@@ -140,11 +234,8 @@ public class MainWindow extends UiPart<Stage> {
      */
     @FXML
     public void handleHelp() {
-        if (!helpWindow.isShowing()) {
-            helpWindow.show();
-        } else {
-            helpWindow.focus();
-        }
+        ApplicationLinkResult result = ApplicationLinkLauncher.launchUserGuide();
+        resultDisplay.setFeedbackToUser(result.getMessage());
     }
 
     void show() {
@@ -159,7 +250,6 @@ public class MainWindow extends UiPart<Stage> {
         GuiSettings guiSettings = new GuiSettings(primaryStage.getWidth(), primaryStage.getHeight(),
                 (int) primaryStage.getX(), (int) primaryStage.getY());
         logic.setGuiSettings(guiSettings);
-        helpWindow.hide();
         primaryStage.hide();
     }
 

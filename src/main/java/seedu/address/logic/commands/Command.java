@@ -17,4 +17,19 @@ public abstract class Command {
      */
     public abstract CommandResult execute(Model model) throws CommandException;
 
+    /**
+     * Returns true if the command modifies the address book.
+     * By default, commands do not modify the address book.
+     *
+     * @return <code>false</code> as this command does not modify the address book
+     */
+    public boolean requiresWrite() {
+        return false;
+    };
+
+    /**
+     * Registers this command's help information with the CommandRegistry.
+     * Subclasses should override this method to register their help information.
+     */
+    public static void registerHelp() {}
 }

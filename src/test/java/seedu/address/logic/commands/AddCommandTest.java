@@ -21,6 +21,7 @@ import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.ReadOnlyCommandHistory;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.person.Person;
 import seedu.address.testutil.PersonBuilder;
@@ -35,7 +36,8 @@ public class AddCommandTest {
     @Test
     public void execute_personAcceptedByModel_addSuccessful() throws Exception {
         ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
-        Person validPerson = new PersonBuilder().build();
+        Person validPerson = new PersonBuilder()
+                .withEmail().withTelegram().withGithub().withPreferredMode().build();
 
         CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
 
@@ -119,6 +121,16 @@ public class AddCommandTest {
         }
 
         @Override
+        public Path getCommandHistoryFilePath() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setCommandHistoryFilePath(Path commandHistoryFilePath) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void addPerson(Person person) {
             throw new AssertionError("This method should not be called.");
         }
@@ -149,12 +161,41 @@ public class AddCommandTest {
         }
 
         @Override
-        public ObservableList<Person> getFilteredPersonList() {
+        public ObservableList<Person> getSortedAndFilteredPersonList() {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void applyNameSort() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void applyRecentSort() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void resetSortOrder() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addCommandToHistory(String command) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ReadOnlyCommandHistory getCommandHistory() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        public void exportAddressBookToCsv(Path filePath) {
             throw new AssertionError("This method should not be called.");
         }
     }

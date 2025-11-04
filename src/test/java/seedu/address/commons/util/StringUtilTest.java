@@ -9,7 +9,6 @@ import java.io.FileNotFoundException;
 import org.junit.jupiter.api.Test;
 
 public class StringUtilTest {
-
     //---------------- Tests for isNonZeroUnsignedInteger --------------------------------------
 
     @Test
@@ -61,13 +60,13 @@ public class StringUtilTest {
 
     @Test
     public void containsWordIgnoreCase_emptyWord_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, "Word parameter cannot be empty", ()
+        assertThrows(IllegalArgumentException.class, StringUtil.ERROR_EMPTY_KEYWORD, ()
             -> StringUtil.containsWordIgnoreCase("typical sentence", "  "));
     }
 
     @Test
     public void containsWordIgnoreCase_multipleWords_throwsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, "Word parameter should be a single word", ()
+        assertThrows(IllegalArgumentException.class, StringUtil.ERROR_MULTIPLE_WORDS, ()
             -> StringUtil.containsWordIgnoreCase("typical sentence", "aaa BBB"));
     }
 
@@ -140,4 +139,145 @@ public class StringUtilTest {
         assertThrows(NullPointerException.class, () -> StringUtil.getDetails(null));
     }
 
+    //---------------- Tests for hasWordStartingWithIgnoreCase --------------------------------------
+
+    /*
+     * Invalid equivalence partitions for word: null, empty, multiple words
+     * Invalid equivalence partitions for sentence: null
+     * The four test cases below test one invalid input at a time.
+     */
+
+    @Test
+    public void hasWordStartingWithIgnoreCase_nullWord_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> StringUtil.hasWordStartingWithIgnoreCase(
+                "typical sentence", null));
+    }
+
+    @Test
+    public void hasWordStartingWithIgnoreCase_emptyWord_throwsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, StringUtil.ERROR_EMPTY_KEYWORD, ()
+                -> StringUtil.hasWordStartingWithIgnoreCase("typical sentence", "  "));
+    }
+
+    @Test
+    public void hasWordStartingWithIgnoreCase_multipleWords_throwsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, StringUtil.ERROR_MULTIPLE_WORDS, ()
+                -> StringUtil.hasWordStartingWithIgnoreCase("typical sentence", "aaa BBB"));
+    }
+
+    @Test
+    public void hasWordStartingWithIgnoreCase_nullSentence_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> StringUtil.hasWordStartingWithIgnoreCase(null, "abc"));
+    }
+
+    /*
+     * Valid equivalence partitions for keyword:
+     *   - any sequence of starting letters
+     *   - keyword containing symbols/numbers
+     *   - keyword with leading/trailing spaces
+     *
+     * Valid equivalence partitions for sentence:
+     *   - empty string
+     *   - one word
+     *   - multiple words
+     *   - sentence with extra spaces
+     *
+     * Possible scenarios returning true:
+     *   - keyword matches the first word in sentence
+     *   - keyword matches the last word in sentence
+     *   - keyword matches the middle word in sentence
+     *   - keyword matches multiple words
+     *
+     * Possible scenarios returning false:
+     *   - keyword matches letter in the middle or end of a word
+     *   - sentence word start with different letters than the keyword
+     *
+     * The test method below tries to verify all above with a reasonably low number of test cases.
+     */
+
+    @Test
+    public void hasWordStartingWithIgnoreCase_validInputs_correctResult() {
+
+        // Empty sentence
+        assertFalse(StringUtil.hasWordStartingWithIgnoreCase("", "abc")); // Boundary case
+        assertFalse(StringUtil.hasWordStartingWithIgnoreCase("    ", "123"));
+
+        // No word in the sentence begins with the keyword
+        assertFalse(StringUtil.hasWordStartingWithIgnoreCase("aad bbb ccc", "d"));
+
+        // Query is longer than any word in the sentence
+        assertFalse(StringUtil.hasWordStartingWithIgnoreCase("aaa bbb ccc", "bbbb"));
+
+        // Keyword matches word in the sentence, different upper/lower case letters
+        assertTrue(StringUtil.hasWordStartingWithIgnoreCase("aaa bBb ccc", "Bbb")); // Middle word (boundary case)
+        assertTrue(StringUtil.hasWordStartingWithIgnoreCase("aaa bBb ccc@1", "CCc@1")); // Last word (boundary case)
+        assertTrue(StringUtil.hasWordStartingWithIgnoreCase("  AAA   bBb   ccc  ", "aaa")); // Sentence has extra spaces
+        assertTrue(StringUtil.hasWordStartingWithIgnoreCase("Aaa", "aaa")); // Single word in sentence (boundary case)
+        assertTrue(StringUtil.hasWordStartingWithIgnoreCase("aaa bbb ccc", "  ccc  ")); // Leading/trailing spaces
+        assertTrue(StringUtil.hasWordStartingWithIgnoreCase("aaa bbb ccc", "a")); // Keyword first word (boundary case)
+        assertTrue(StringUtil.hasWordStartingWithIgnoreCase("aaa bbb ccc", "Cc")); // Keyword last word (boundary case)
+
+        // Keyword matches multiple words in sentence
+        assertTrue(StringUtil.hasWordStartingWithIgnoreCase("AAA bBb ccc  bbb", "bbB"));
+    }
+
+    //---------------- Tests for startsWithIgnoreCase --------------------------------------
+
+    /*
+     * Invalid equivalence partitions for word: null, empty, multiple words
+     * Invalid equivalence partitions for sentence: null
+     * The four test cases below test one invalid input at a time.
+     */
+
+    @Test
+    public void startsWithIgnoreCase_nullWord_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> StringUtil.startsWithIgnoreCase("typical sentence", null));
+    }
+
+    @Test
+    public void startsWithIgnoreCase_nullSentence_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> StringUtil.startsWithIgnoreCase(null, "abc"));
+    }
+
+    /*
+     * Valid equivalence partitions for keyword:
+     *   - any sequence of starting letters
+     *   - keyword containing symbols/numbers
+     *   - keyword with leading/trailing spaces
+     *
+     * Valid equivalence partitions for text:
+     *   - empty string
+     *   - one word
+     *   - word with extra spaces
+     *
+     * Possible scenarios returning true:
+     *   - keyword matches the start of the text
+     *
+     * Possible scenarios returning false:
+     *   - keyword matches letters in the middle or end of the text
+     *   - text does not start with the keyword
+     *
+     * The test method below tries to verify all above with a reasonably low number of test cases.
+     */
+
+    @Test
+    public void startsWithIgnoreCase_validInputs_correctResult() {
+
+        // Empty sentence
+        assertFalse(StringUtil.startsWithIgnoreCase("", "abc")); // Boundary case
+        assertFalse(StringUtil.startsWithIgnoreCase("    ", "123"));
+
+        // keyword does not match start of any word
+        assertFalse(StringUtil.startsWithIgnoreCase("Hansd", "d")); // keyword match letter at the end of word
+        assertFalse(StringUtil.startsWithIgnoreCase("Hans", "bbbbb")); // keyword bigger than text
+        assertFalse(StringUtil.startsWithIgnoreCase("Hans", "D")); // keyword smaller than text
+
+        // keyword matches word in the text, different upper/lower case letters
+        assertTrue(StringUtil.startsWithIgnoreCase("hans", "HA")); // First keyword (boundary case)
+        assertTrue(StringUtil.startsWithIgnoreCase("  HanS   ", "HanS")); // Sentence has extra spaces
+        assertTrue(StringUtil.startsWithIgnoreCase("HANS", "  H  ")); // Leading/trailing spaces
+        assertTrue(StringUtil.startsWithIgnoreCase("hans", "HANS")); // Capital letters
+        assertTrue(StringUtil.startsWithIgnoreCase("h", "H")); // single letter (edge case)
+        assertTrue(StringUtil.startsWithIgnoreCase("a", "A")); // single letter (edge case)
+    }
 }

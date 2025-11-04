@@ -2,9 +2,12 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
+import java.time.Instant;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
@@ -20,21 +23,48 @@ public class Person {
     private final Name name;
     private final Phone phone;
     private final Email email;
+    private final Telegram telegram;
+    private final Github github;
+    private final PreferredCommunicationMode preferredMode;
 
     // Data fields
-    private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+
+    // Status fields
+    private final PinStatus pinStatus;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Telegram telegram, Github github,
+                  PreferredCommunicationMode preferredMode, Set<Tag> tags) {
+        requireAllNonNull(name, phone, email, telegram, github, preferredMode, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
-        this.address = address;
+        this.telegram = telegram;
+        this.github = github;
+        this.preferredMode = preferredMode;
         this.tags.addAll(tags);
+        this.pinStatus = new PinStatus();
+    }
+
+    /**
+     * Constructs a Person with the isPinned and pinnedAt field.
+     * pinnedAt field can be null, every other field must be present and not null.
+     */
+    public Person(Name name, Phone phone, Email email, Telegram telegram, Github github,
+                  PreferredCommunicationMode preferredMode,
+                  Set<Tag> tags, Instant pinnedAt) {
+        requireAllNonNull(name, phone, email, telegram, github, tags);
+        this.name = name;
+        this.phone = phone;
+        this.email = email;
+        this.telegram = telegram;
+        this.github = github;
+        this.preferredMode = preferredMode;
+        this.tags.addAll(tags);
+        this.pinStatus = new PinStatus(pinnedAt);
     }
 
     public Name getName() {
@@ -49,8 +79,16 @@ public class Person {
         return email;
     }
 
-    public Address getAddress() {
-        return address;
+    public Telegram getTelegram() {
+        return telegram;
+    }
+
+    public Github getGithub() {
+        return github;
+    }
+
+    public PreferredCommunicationMode getPreferredMode() {
+        return preferredMode;
     }
 
     /**
@@ -75,7 +113,75 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same identity and data fields.
+     * Determines which communication modes are available for this person
+     * <p>
+     * Phone mode is always included as it is compulsory. Optional modes such as email, telegram and github are
+     * included only if their corresponding fields are not empty.
+     *
+     * @return a set of available {@code PreferredCommunicationMode} values
+     */
+    public Set<PreferredCommunicationMode> getAvailableModes() {
+        Set<PreferredCommunicationMode> availableModes = EnumSet.noneOf(PreferredCommunicationMode.class);
+
+        // Compulsory field
+        availableModes.add(PreferredCommunicationMode.PHONE);
+
+        // Optional field
+        if (!email.isEmpty()) {
+            availableModes.add(PreferredCommunicationMode.EMAIL);
+        }
+        if (!telegram.isEmpty()) {
+            availableModes.add(PreferredCommunicationMode.TELEGRAM);
+        }
+
+        return availableModes;
+    }
+
+    /**
+     * Returns a pinned copy of this person, setting the pin timestamp if not already pinned.
+     * If the person is already pinned, returns this instance unchanged.
+     *
+     * @return a new Person instance marked as pinned with the current timestamp if not already pinned
+     */
+    public Person pin() {
+        if (pinStatus.isPinned()) {
+            return this;
+        }
+
+        Instant pinnedAt = Instant.now();
+        return new Person(name, phone, email, telegram, github, preferredMode, tags, pinnedAt);
+    }
+
+    /**
+     * Returns an unpinned copy of this person, removing the pin timestamp if already pinned.
+     * If the person is not yet pinned, returns this instance unchanged.
+     *
+     * @return a new Person instance marked as unpinned with the timestamp removed if already pinned
+     */
+    public Person unpin() {
+        if (!pinStatus.isPinned()) {
+            return this;
+        }
+
+        return new Person(name, phone, email, telegram, github, preferredMode, tags);
+    }
+
+    /**
+     * Returns true if person isPinned
+     */
+    public Boolean isPinned() {
+        return pinStatus.isPinned();
+    }
+
+    /**
+     * Returns the time at which person is pinned
+     */
+    public Optional<Instant> getPinnedAt() {
+        return pinStatus.getPinnedAt();
+    }
+
+    /**
+     * Returns true if both persons have the same identity, data and status fields.
      * This defines a stronger notion of equality between two persons.
      */
     @Override
@@ -93,14 +199,17 @@ public class Person {
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && telegram.equals(otherPerson.telegram)
+                && github.equals(otherPerson.github)
+                && preferredMode.equals(otherPerson.preferredMode)
+                && tags.equals(otherPerson.tags)
+                && pinStatus.equals(otherPerson.pinStatus);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, telegram, github, preferredMode, tags, pinStatus);
     }
 
     @Override
@@ -109,7 +218,8 @@ public class Person {
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
-                .add("address", address)
+                .add("telegram", telegram)
+                .add("github", github)
                 .add("tags", tags)
                 .toString();
     }

@@ -132,6 +132,24 @@
     -fx-text-fill: #010504;
 }
 
+.cell_small_hyperlink {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-text-fill: #ffffff;
+    -fx-padding: 0;
+    -fx-border-width: 0;
+}
+
+.cell_small_hyperlink:visited {
+    -fx-text-fill: #c74ac7; /* set to purple for visited links */
+    -fx-underline: false;
+}
+
+.cell_small_hyperlink:hover {
+    -fx-text-fill: #4077b3; /* light blue on hover */
+    -fx-underline: false;
+}
+
 .stack-pane {
      -fx-background-color: derive(#1d1d1d, 20%);
 }
@@ -141,7 +159,6 @@
      -fx-border-color: derive(#1d1d1d, 10%);
      -fx-border-top-width: 1px;
 }
-
 .status-bar {
     -fx-background-color: derive(#1d1d1d, 30%);
 }
@@ -317,15 +334,16 @@
     -fx-text-fill: #F70D1A;
 }
 
-#commandTextField {
-    -fx-background-color: transparent #383838 transparent #383838;
-    -fx-background-insets: 0;
-    -fx-border-color: #383838 #383838 #ffffff #383838;
-    -fx-border-insets: 0;
-    -fx-border-width: 1;
+#commandTextField, #commandHintField {
     -fx-font-family: "Segoe UI Light";
     -fx-font-size: 13pt;
+    -fx-background-color: transparent #383838 transparent #383838;
+    -fx-border-color: #383838 #383838 #ffffff #383838;
     -fx-text-fill: white;
+}
+
+#commandHintField{
+    -fx-text-fill: #ABAFA3 !important;
 }
 
 #filterField, #personListPanel, #personWebpage {
@@ -350,3 +368,8 @@
     -fx-background-radius: 2;
     -fx-font-size: 11;
 }
+.preferred-tag {
+    -fx-fill: #daa520; /* GOLDENROD */;
+    -fx-font-weight: bold;
+}
+

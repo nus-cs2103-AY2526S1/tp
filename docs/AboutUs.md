@@ -9,51 +9,50 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Yeo Wen Cong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/wen-cong.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/wen-cong)]
+[[portfolio](team/wen-cong.md)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Scheduling and tracking
 
-### Jean Doe
+### Wang Daohang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/itsdaodao.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/itsdaodao)] [[portfolio](team/itsdaodao.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Testing
+
+### Harvinder Arjun Singh S/O Sukhwant Singh
+<img src="images/harjun751.png" width="200px">
+
+* Role: Developer
+* Responsibilities: Integration
+
+[[github](https://github.com/Harjun751/)]
+[[portfolio](team/harjun751.md)]
+
+### Thaddaeus Chua
+
+<img src="images/moshimoshimochi.png" width="200px">
+
+[[github](http://github.com/MoshiMoshiMochi)]
+[[portfolio](team/moshimoshimochi.md)]
+
+* Role: Developer
+* Responsibilities: Deliverables and Deadlines
+
+### Derek Qua
+
+<img src="images/derekqua.png" width="200px">
+
+[[github](https://github.com/Derekqua)]
+[[portfolio](team/derekqua.md)]
+
+* Role: Developer
+* Responsibilities: Documentation

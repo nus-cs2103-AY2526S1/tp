@@ -3,12 +3,20 @@
     "name": "Alice Pauline",
     "phone": "94351253",
     "email": "alice@example.com",
-    "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "telegram": "alice_p",
+    "github": "alice123",
+    "preferredCommunicationMode": "phone",
+    "tags": [ "friends" ],
+    "isPinned" : false,
+    "pinnedAt" : null
   }, {
     "name": "Alice Pauline",
     "phone": "94351253",
     "email": "pauline@example.com",
-    "address": "4th street"
+    "telegram": "alice_p",
+    "github": "alice123",
+    "preferredCommunicationMode": "phone",
+    "isPinned" : false,
+    "pinnedAt" : null
   } ]
 }
