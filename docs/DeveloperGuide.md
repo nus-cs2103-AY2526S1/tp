@@ -9,7 +9,8 @@ title: Developer Guide
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+* This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org).
+* Libraries used: [JavaFX](https://openjfx.io/), [Jackson](https://github.com/FasterXML/jackson), [JUnit5](https://github.com/junit-team/junit5)
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -23,7 +24,7 @@ Refer to the guide [_Setting up and getting started_](SettingUp.md).
 
 <div markdown="span" class="alert alert-primary">
 
-:bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
+:bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial at se-edu/guides_](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
 </div>
 
 ### Architecture
@@ -36,7 +37,7 @@ Given below is a quick overview of main components and how they interact with ea
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
+**`Main`** (consisting of classes [`Main`](https://github.com/AY2526S1-CS2103T-T11-1/tp/tree/master/src/main/java/seedu/job/Main.java) and [`MainApp`](https://github.com/AY2526S1-CS2103T-T11-1/tp/tree/master/src/main/java/seedu/job/MainApp.java)) is in charge of the app launch and shut down.
 * At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
 * At shut down, it shuts down the other components and invokes cleanup methods where necessary.
 
@@ -68,24 +69,24 @@ The sections below give more details of each component.
 
 ### UI component
 
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
+The **API** of this component is specified in [`Ui.java`](https://github.com/AY2526S1-CS2103T-T11-1/tp/tree/master/src/main/java/seedu/job/ui/Ui.java)
 
 ![Structure of the UI Component](images/UiClassDiagram.png)
 
-The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
+The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `JobApplicationListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
 
-The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
+The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/AY2526S1-CS2103T-T11-1/tp/tree/master/src/main/java/seedu/job/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/AY2526S1-CS2103T-T11-1/tp/tree/master/src/main/resources/view/MainWindow.fxml)
 
 The `UI` component,
 
 * executes user commands using the `Logic` component.
 * listens for changes to `Model` data so that the UI can be updated with the modified data.
 * keeps a reference to the `Logic` component, because the `UI` relies on the `Logic` to execute commands.
-* depends on some classes in the `Model` component, as it displays `Person` object residing in the `Model`.
+* depends on some classes in the `Model` component, as it displays `JobApplication` objects residing in the `Model`.
 
 ### Logic component
 
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
+**API** : [`Logic.java`](https://github.com/AY2526S1-CS2103T-T11-1/tp/tree/master/src/main/java/seedu/job/logic/Logic.java)
 
 Here's a (partial) class diagram of the `Logic` component:
 
@@ -100,9 +101,9 @@ The sequence diagram below illustrates the interactions within the `Logic` compo
 
 How the `Logic` component works:
 
-1. When `Logic` is called upon to execute a command, it is passed to an `AddressBookParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
-1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g., `DeleteCommand`) which is executed by the `LogicManager`.
-1. The command can communicate with the `Model` when it is executed (e.g. to delete a person).<br>
+1. When `Logic` is called upon to execute a command, it is passed to a `JobBookCommandParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
+1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g., `DeleteJobCommand`) which is executed by the `LogicManager`.
+1. The command can communicate with the `Model` when it is executed (e.g. to delete a job application).<br>
    Note that although this is shown as a single step in the diagram above (for simplicity), in the code it can take several interactions (between the command object and the `Model`) to achieve.
 1. The result of the command execution is encapsulated as a `CommandResult` object which is returned back from `Logic`.
 
@@ -111,23 +112,26 @@ Here are the other classes in `Logic` (omitted from the class diagram above) tha
 <img src="images/ParserClasses.png" width="600"/>
 
 How the parsing works:
-* When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
-* All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
+* When called upon to parse a user command, the `JobBookCommandParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddJobCommand`) which the `JobBookCommandParser` returns back as a `Command` object.
+* All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `JobParser` interface so that they can be treated similarly where possible e.g, during testing.
 
 ### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
+**API** : [`Model.java`](https://github.com/AY2526S1-CS2103T-T11-1/tp/tree/master/src/main/java/seedu/job/model/jobapplication/Model.java)
 
 <img src="images/ModelClassDiagram.png" width="450" />
 
 
 The `Model` component,
 
-* stores the address book data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
-* stores the currently 'selected' `Person` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
-* stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
+* stores the job book data i.e., all `JobApplication` objects (which are contained in a `UniqueJobApplicationList` object).
+* wraps all job application data in a `JobBook` object which implements the `ReadOnlyJobBook` interface to provide read-only access to external components.
+* stores the currently 'selected' `JobApplication` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<JobApplication>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
+* stores a `UserPrefs` object that represents the user's preferences. This is exposed to the outside as a `ReadOnlyUserPrefs` objects.
+* stores a reference to the recently modified `JobApplication` for UI highlighting purposes.
 * does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
+**Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `JobBook`, which `JobApplication` references. This allows `JobBook` to only require one `Tag` object per unique tag, instead of each `JobApplication` needing their own `Tag` objects.<br>
+
 
 <img src="images/BetterModelClassDiagram.png" width="450" />
 
@@ -136,113 +140,137 @@ The `Model` component,
 
 ### Storage component
 
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
+**API** : [`DataStorage.java`](https://github.com/AY2526S1-CS2103T-T11-1/tp/blob/master/src/main/java/seedu/job/storage/DataStorage.java)
 
-<img src="images/StorageClassDiagram.png" width="550" />
+<img src="images/StorageClassDiagram.png"/>
 
-The `Storage` component,
-* can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
-* inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
-* depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects that belong to the `Model`)
+The `Storage` component manages **persistence (saving and loading)** for job application and user preference data, using the JSON format.
+
+
+* For easy customisation/replacement, `JobApplicationStorage` and `UserPrefStorage` are left as interfaces to abstract the storage component.
+* `DataStorageManager` can be treated as a `JobApplicationStorage` or `UserPrefStorage` object as it implements both interfaces.
+* Depends on some classes in the `Model` component such as `JobApplication` as it saves or loads objects from said component.
+* `JsonSerializableJobApplicationList & SerializableJobApplication` have a dependency with on JobApplications as both classes possess logic to deserialize/serialize `JobApplication` objects.
+
+---
 
 ### Common classes
 
-Classes used by multiple components are in the `seedu.address.commons` package.
+Classes used by multiple components are in the `seedu.job.commons` package.
 
 --------------------------------------------------------------------------------------------------------------------
 
-## **Implementation**
+## Design Considerations
 
-This section describes some noteworthy details on how certain features are implemented.
+### Job Application Uniqueness
 
-### \[Proposed\] Undo/redo feature
 
-#### Proposed Implementation
+A job application in HustleHub is uniquely identified by the combination of:
+- **Company Name** (case-sensitive)
+- **Role** (case-sensitive)
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+**Uniqueness Implementation:**
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+```java
+public final String getUniqueKey() {
+    return this.companyName + "|" + this.role;
+}
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
+public boolean isSameJobApplication(JobApplication otherJobApplication) {
+    return otherJobApplication != null
+        && otherJobApplication.getUniqueKey().equals(this.getUniqueKey());
+}
+```
 
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
+**Duplicate Handling:**
+* Given that companies allows users to have 1 job application per job opening. Minimally these 2 compulsory values are required. Adding additional fields may allow even more duplicate-related issues to arise.
 
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
+**Alternative Considerations:**
 
-![UndoRedoState0](images/UndoRedoState0.png)
+We considered but rejected these alternatives:
 
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
+| Uniqueness Criteria       | Reason for Rejection                                                                                            |
+|---------------------------|-----------------------------------------------------------------------------------------------------------------|
+| Company + Role + deadline | Consider that users are restricted to 1 application per job opening.                                            |
+| Company + Role + Tags     | Tags are optional and mutable; would force users to add tags to differentiate positions; breaks tag flexibility |
+| Company + Role + Status   | Status changes as application progresses; would prevent natural status updates                                  |
 
-![UndoRedoState1](images/UndoRedoState1.png)
+### Tag Management
 
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
+The tag management feature allows users to add and remove tags from job applications. Tags are implemented as immutable `Tag` objects with validation constraints.
 
-![UndoRedoState2](images/UndoRedoState2.png)
+**Key Classes:**
+* `Tag`: Represents an immutable tag with validation
+* `TagJobCommand`: Adds tags to a job application
+* `UntagJobCommand`: Removes tags from a job application
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
+**Duplicate Handling:**
+* Tags are case-insensitive during computation to disallow tags like `t/Java` and `t/java` from existing at the same time as they are fundamentally the same tag.
+* Note that the displayed case is preserved to allow users to see their original input.
 
-</div>
+**Tag Command Implementation:**
 
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
+The `TagJobCommand` creates a new `JobApplication` instance with the updated tag set, following the immutable pattern:
 
-![UndoRedoState3](images/UndoRedoState3.png)
+<img src="images/TagSequenceDiagram.png"/>
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
+1. Retrieves the target application from the filtered list
+2. Checks if the index is invalid
+3. Validates tag capacity (max 3 tags)
+4. Creates new application with `createTaggedJob()` method
+5. Calls `model.setJobApplication()` to replace the old application
 
-</div>
 
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
+**Untag Command Implementation:**
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
+Similar to tag command but removes tags:
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
+<img src="images/UntagSequenceDiagram.png"/>
 
-</div>
+1. Retrieves the target application
+2. Checks if the index is invalid
+3. Validates that all tags to remove exist
+4. Creates new application with `createUntaggedJob()` method
+5. Calls `model.setJobApplication()` to replace the old application
 
-Similarly, how an undo operation goes through the `Model` component is shown below:
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
+---
 
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
+### [Proposed] Job Application Expiry
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
+#### Requirements
 
-</div>
+This feature intends to mark job applications as `STALE` when they have not been edited for 14 days.
 
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
+- Add a new status value to the existing status enum: `STALE`.
+- Add a new field to `JobApplication`: `lastEditedTime` (type: `java.time.LocalDateTime`). This field records the last time the application was modified by any modifying command (add, update, tag, untag).
+- On application start-up, HustleHub will perform a one-time calculation over all persisted job applications and set any application whose `lastEditedTime` is 14 full days (>= 14 days) in the past to have status `STALE`.
 
-![UndoRedoState4](images/UndoRedoState4.png)
+Notes:
+- `STALE` is intended to be an additional, non-terminal status used to surface older, unattended applications. It does not replace `REJECTED` and may coexist with other workflows.
 
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
+#### Data model changes
 
-![UndoRedoState5](images/UndoRedoState5.png)
+1. Status enum (in `JobApplication` or `Status` enum type)
+   - Add: `STALE`
 
-The following activity diagram summarizes what happens when a user executes a new command:
+2. `JobApplication` fields
+   - Add: `private final LocalDateTime lastEditedTime;`
+   - Constructor(s) and factory methods must accept and persist `lastEditedTime`.
+   - All modifying operations (add, update, tag, untag) must set `lastEditedTime = LocalDateTime.now()` for the newly created `JobApplication` instance.
+   - `SerializableJobApplication` (storage layer) must be updated to read/write `lastEditedTime` (ISO-8601 format via `LocalDateTime.toString()` / `LocalDateTime.parse(...)`).
 
-<img src="images/CommitActivityDiagram.png" width="250" />
+#### Startup calculation (where to run)
+- Run the staleness calculation once during application startup after the data is read from disk in `MainApp.initModelManager()`.
 
-#### Design considerations:
+#### Persistence
+- Update `SerializableJobApplication` / `JsonSerializableJobApplicationList` to include `lastEditedTime` when serializing.
 
-**Aspect: How undo & redo executes:**
+#### Command behavior changes
+- Every command that modifies a job application must update `lastEditedTime` to `LocalDateTime.now()` on the newly created `JobApplication` object that replaces the old one. This includes: `AddJobCommand`, `UpdateJobCommand`, `TagJobCommand`, `UntagJobCommand` (and any future modifying commands such as `Clone`, `Archive`, etc.).
 
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
-
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
-
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
+#### Edge cases
+- Timezones: Use `LocalDateTime` consistently across serialization and comparisons; if your app will run across machines in different timezones, consider `ZonedDateTime` or persist UTC (`Instant`) instead. For single-user desktop app, `LocalDateTime` is acceptable.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -262,71 +290,302 @@ _{Explain here how the data archiving feature will be implemented}_
 
 **Target user profile**:
 
-* has a need to manage a significant number of contacts
-* prefer desktop apps over other types
-* can type fast
-* prefers typing to mouse interactions
-* is reasonably comfortable using CLI apps
+* is a **computing student** actively applying for internships or full-time positions
+* needs to **manage multiple job applications** simultaneously across different companies
+* values **speed and organization** in tracking application statuses, deadlines, and details
+* prefers **desktop applications** over mobile or web-based solutions
+* is **comfortable with command-driven interfaces** (CLI) for faster interaction 
+* seeks **a streamlined tool** for tracking applications, deadlines, and interview stages
+* is **tech-savvy** and appreciates keyboard-optimized workflows like Notion, GitHub, or Google Calendar  
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**:  
+HustleHub empowers computing students to **efficiently manage their job application process** — providing a fast, keyboard-optimized interface to track applications, deadlines, statuses, and tags all in one place, helping students stay organized during their job search.
 
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
+| Priority | As a …​                    | I want to …​                                                                                              | So that I can…​                                              |
+|----------|----------------------------|-----------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| `* * *`  | student                    | view the list of all my job applications                                                                  | see everything I'm tracking in one place                     |
+| `* * *`  | student                    | add job application details (company name, role, application status, deadline)                            | track multiple applications efficiently                      |
+| `* * *`  | student                    | delete a job application                                                                                  | remove entries I no longer want to track                     |
+| `* * *`  | student                    | view details of a specific job application                                                                | review all the information I've saved about that application |
+| `* *`    | student                    | update job application details                                                                            | keep my records current as my applications progress          |
+| `* *`    | student                    | sort applications by deadline                                                                             | prioritize applications that need attention first            |
+| `* *`    | student                    | sort applications by company name                                                                         | organize my applications alphabetically                      |
+| `* *`    | student                    | sort applications by status                                                                               | group applications by their current stage                    |
+| `* *`    | student                    | search for job applications by keyword                                                                    | quickly find a specific application                          |
+| `* *`    | student                    | filter applications by company name                                                                       | focus on applications from a particular employer             |
+| `* *`    | student                    | filter applications by status                                                                             | view only applications at a specific stage                   |
+| `* *`    | student                    | add custom tags to job applications                                                                       | categorize them by priority, location, or other criteria     |
+| `* *`    | student                    | remove tags from applications                                                                             | update categorization as my needs change                     |
+| `* *`    | student                    | see recently modified applications highlighted                                                            | quickly identify which applications I just updated           |
+| `* *`    | student                    | set and view application deadlines with date and time                                                     | manage my time effectively and submit applications on time   |
+| `* *`    | student                    | track application status (applied, in progress, rejected)                                                 | know the current stage of each application                   |
+| `* *`    | student with many applications | clear the application list                                                                             | start fresh when needed                                      |
+| `* *`      | new user                   | see usage instructions                                                                                    | learn how to use the app when I forget commands              |
+| `* *`      | student                    | have data automatically persisted                                                                         | save my application data after closing the app                 |
+| `*`      | student                    | export my job application data                                                                            | back up my data or share it with career counselors           |
+| `*`      | student                    | archive old or rejected applications                                                                      | keep my active list clean without losing historical data     |
+| `*`      | student                    | add notes to applications                                                                                 | remember specific details about each position or company     |
+| `*`      | student                    | track interview rounds completed                                                                          | assess my application progress at a detailed level           |
+| `*`      | student                    | store recruiter contact information                                                                       | easily reach out for follow-up questions or updates          |
+| `*`      | student                    | track application sources (LinkedIn, company website, referral)                                           | know where my opportunities are coming from                  |
+| `*`      | student                    | store links to job postings                                                                               | quickly access the original application details              |
+| `*`      | student                    | categorize applications by job type (software engineering, data science)                                  | focus on specific career paths                               |
+| `*`      | student                    | see how many days remain until each deadline                                                              | prioritize urgent applications                               |
+| `*`      | student                    | track when I applied to each position                                                                     | know when to follow up with companies                        |
+| `*`      | student                    | set priority levels for applications                                                                      | focus my efforts on high-priority opportunities              |
+| `*`      | student                    | view application status history                                                                           | track how my applications have progressed over time          |
+| `*`      | student                    | track rejection reasons                                                                                   | learn from each experience and improve future applications   |
+| `*`      | student                    | track multiple interview stages for each application                                                      | easily identify where I am in the hiring process             |
+| `*`      | student                    | track the number of applications submitted per time period                                                | measure my job search activity and adjust my strategy        |
 
-*{More to be added}*
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+_For all use cases below, the **System** is `HustleHub` and the **Actor** is the `user`, unless specified otherwise._
 
-**Use case: Delete a person**
+### UC01 - View all job applications
 
 **MSS**
+1. User requests to list all job applications.
+2. System displays all job applications.
+3. System displays a success message.
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+   Use case ends.
 
-    Use case ends.
+### UC02 - Add a job application
+
+**MSS**
+1. User inputs job application details.
+2. System adds the job application.
+3. System displays the newly added application.
+
+   Use case ends.
 
 **Extensions**
 
-* 2a. The list is empty.
+* 1a. System detects invalid details.
+  * 1a1. System shows an error message.
 
-  Use case ends.
+    Use case ends.
 
-* 3a. The given index is invalid.
+* 1b. System detects a duplicate job application.
+  * 1b1. System shows an error message.
 
-    * 3a1. AddressBook shows an error message.
+     Use case ends.
 
-      Use case resumes at step 2.
+### UC03 - Delete a job application
 
-*{More to be added}*
+**MSS**
+1. User requests to delete a specific application.
+2. System deletes the application.
+3. System displays confirmation message.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. System detects an invalid index.
+  * 1a1. System shows an error message.
+    
+    Use case ends.
+
+### UC04 - Update a job application
+
+**MSS**
+1. User requests to update specific fields of an application.
+2. System updates the application.
+3. System displays the updated application.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. System detects an invalid index.
+    * 1a1. System shows an error message.
+
+      Use case ends.
+
+* 1b. No fields provided to update.
+  * 1b1. System shows an error message.
+
+    Use case ends.
+
+* 1c. Updated details would create a duplicate.
+  * 1c1. System shows duplicate application error message.
+
+    Use case ends.
+
+* 1d. Invalid field format provided.
+  * 1d1. System shows an error message.
+
+    Use case ends.
+
+### UC05 - Adding tags
+
+**Preconditions**
+* There is minimally one job application in HustleHub.
+
+**MSS**
+1. User requests to add tags to a specific job application.
+2. System adds the tags to the job application.
+3. System displays the updated application.
+4. System displays a success message.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. System detects an invalid index.
+    * 1a1. System shows an error message.
+
+      Use case ends.
+
+* 1b. System detects an invalid tag.
+  * 1a1. System shows an error message.
+    
+      Use case ends.
+
+* 1c. System detects new number of tags to exceed maximum number of tags
+    * 1a1. System shows an error message.
+
+      Use case ends.
+
+### UC06 - Removing tags
+
+**Preconditions**
+* There is minimally one job application in HustleHub.
+
+**MSS**
+1. User requests to delete tags.
+2. System deletes the tags.
+3. System displays the updated application.
+4. System displays a success message.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. One or more specified tags do not exist.
+  * 1a1. System shows an error message.
+
+    Use case ends.
+
+### UC07 - Sort job applications
+
+**Preconditions**
+* User has <u>viewed the list of applications (UC01).</u>
+* There is minimally one job application in HustleHub.
+
+**MSS**
+1. User requests to sort applications by a specific criterion.
+2. System sorts the applications.
+3. System displays the sorted list.
+
+     Use case ends.
+
+**Extensions**
+
+* 1a. Invalid sort criterion provided.
+  * 1a1. System shows an error message.
+
+    Use case ends.
+
+### UC08 - Filter job applications
+
+**Preconditions**
+* User has <u>viewed the list of applications (UC01).</u>
+* There is minimally one job application in HustleHub.
+
+**MSS**
+1. User requests to filter applications by specific criteria.
+2. System filters the applications matching the criteria.
+3. System displays the filtered list.
+4. System displays a success message.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. Invalid filter criteria provided.
+  * 1a1. System shows an error message.
+
+    Use case ends.
+
+* 2a. No applications match the filter criteria.
+  * 2a1. System displays empty list.
+
+    Use case continues from step 4.
+
+**Guarantees**
+* Only applications matching the criteria are displayed.
+* Original application data remains unchanged.
+
+### UC09 - Search for job applications
+
+Similar to <u>UC08</u> but we are searching via keywords instead.
+
+**MSS**
+1. User provides search keywords.
+2. System searches for matching applications.
+3. System displays all matching applications.
+4. System displays a success message.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. System detects no keywords.
+  * 1a1. System displays an error message.
+
+    Use case ends.
+
+* 2a. No applications match the search keywords.
+  * 2a1. System displays empty list.
+
+    Use case continues from step 4.
+
+**Guarantees**
+* Only applications fully matching the keywords are displayed.
+* Original application data remains unchanged.
+
+### UC10 - View help information
+
+**MSS**
+1. User requests help information.
+2. System displays link to user guide.
+
+   Use case ends.
+
+
+---
+
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
-
-*{More to be added}*
+1. **Operating Systems Compatibility**: Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
+2. **Performance - Capacity**: Should be able to hold up to 1000 job applications without noticeable sluggishness in performance for typical usage.
+3. **Performance - Efficiency**: A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most tasks faster using commands than using the mouse.
+4. **Performance - Response Time**: All commands should complete within 2 seconds for typical operations.
+5. **Usability**: The user interface should be intuitive enough for computing students familiar with CLI tools to use without extensive training.
+6. **Reliability - Data Persistence**: All modifications to job application data should be automatically saved to prevent data loss in the event of an application crash or closure.
+7. **Usability - Error Handling**: Error messages should be clear and actionable, guiding users to correct their input.
 
 ### Glossary
-
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
+* **Application status**: A status for a job application that can be 1 of 3 values: APPLIED, INPROGRESS, REJECTED.
+* **Deadline**: A combination of a date and time.
+* **Filtered List**: A subset of job applications displayed based on search, filter, or sort criteria.
+* **Immutable Pattern**: A design pattern where objects cannot be modified after creation; modifications create new objects instead.
+* **Job Application**: A record containing company name, role, application status, deadline, and optional tags.
+* **Mainstream OS**: Windows, Linux, Unix, MacOS.
+* **Serialization**: The process to convert complex objects (like JobApplication) into JSON format for storage.
+* **JSON**: A text-based data format for storing and exchanging information in a readable format for both humans and machines.
+* **Tag**: A short label used to categorize job applications.
+* **Unique Key**: The combination of company name and role that uniquely identifies a job application. No two applications can have the same unique key.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -345,7 +604,8 @@ testers are expected to do more *exploratory* testing.
 
    1. Download the jar file and copy into an empty folder
 
-   1. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
+   1. Double-click the jar file or run `java -jar HustleHub.jar` from the terminal<br>
+      Expected: Shows the GUI with no job applications. The window size may not be optimum.
 
 1. Saving window preferences
 
@@ -354,29 +614,204 @@ testers are expected to do more *exploratory* testing.
    1. Re-launch the app by double-clicking the jar file.<br>
        Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
+### Adding a job application
 
-### Deleting a person
+1. Adding a job application with all required fields
 
-1. Deleting a person while all persons are being shown
+   1. Test case: `add n/Google r/Software Engineer s/APPLIED d/2025-12-31T23:59`<br>
+      Expected: New application is added to the list. The card is highlighted with a white-to-blue gradient. Details of the added application shown in the result display.
 
-   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+   1. Test case: `add n/Meta r/Software Engineer s/APPLIED d/2025-12-31T23:59 t/urgent t/remote`<br>
+      Expected: Similar to previous, but with tags displayed on the card.
+
+   1. Test case: `add n/Google r/Software Engineer s/INVALID d/2025-12-31T23:59`<br>
+      Expected: No application is added. Error message about invalid status shown.
+
+   1. Test case: `add n/Tiktok r/Software Engineer`<br>
+      Expected: No application is added. Error message about invalid format shown.
+
+### Deleting a job application
+
+1. Deleting a job application while all applications are shown
+
+   1. Prerequisites: List all applications using the `list` command. Multiple applications in the list.
 
    1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+      Expected: First application is deleted from the list. Details of the deleted application shown in the result display. Any highlighting is cleared.
 
    1. Test case: `delete 0`<br>
-      Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
+      Expected: No application is deleted. Error message about invalid index shown.
 
    1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
       Expected: Similar to previous.
 
-1. _{ more test cases …​ }_
+### Updating a job application
+
+1. Updating one or more fields of a job application
+
+   1. Prerequisites: At least one application in the list.
+
+   1. Test case: `update 1 s/INPROGRESS`<br>
+      Expected: Status of first application updated to INPROGRESS. Card is highlighted. Updated details shown.
+
+   1. Test case: `update 1 n/Facebook r/Data Scientist d/2026-01-15T12:00`<br>
+      Expected: Company name, role, and deadline of first application updated. Card is highlighted.
+
+   1. Test case: `update 1 t/priority t/urgent`<br>
+      Expected: Tags of first application replaced with "priority" and "urgent". Card is highlighted.
+
+   1. Test case: `update 1`<br>
+      Expected: No update occurs. Error message about needing at least one field shown.
+
+### Tagging a job application
+
+1. Adding tags to a job application
+
+   1. Prerequisites: At least one application in the list with fewer than 3 tags.
+
+   1. Test case: `tag 1 t/urgent`<br>
+      Expected: Tag "urgent" added to first application. Card is highlighted. Success message shown.
+
+   1. Test case: `tag 1 t/priority t/remote`<br>
+      Expected: Both tags added if total doesn't exceed 3. Card is highlighted.
+
+   1. Test case: `tag 1 t/invalid tag` (with space)<br>
+      Expected: No tag added. Error message about tag format shown.
+
+   1. Test case: Tag an application that already has 3 tags<br>
+      Expected: No tag added. Error message about maximum tags shown.
+
+### Finding job applications
+
+1. Finding applications by keyword
+
+   1. Prerequisites: At least a few applications in the list with different company names and roles.
+
+   1. Test case: `find Google`<br>
+      Expected: All applications with "Google" in either company name or role shown. Highlighting cleared. Success message with number of applications found.
+
+   1. Test case: `find Software Engineer`<br>
+      Expected: All applications containing both "Software" and "Engineer" in company name or role shown.
+
+   1. Test case: `find XYZ123NonExistent`<br>
+      Expected: Empty list shown. Message indicates 0 applications found.
+
+   1. Test case: `find` (without keywords)<br>
+      Expected: Error message about invalid command format. List remains unchanged.
+
+### Untagging a job application
+
+1. Removing tags from a job application
+
+   1. Prerequisites: At least one application in the list with one or more tags.
+
+   1. Test case: `untag 1 t/urgent`<br>
+      Expected: Tag "urgent" removed from first application if it exists. Card is highlighted. Success message shown.
+
+   1. Test case: `untag 1 t/priority t/remote`<br>
+      Expected: Both tags removed if they exist. Card is highlighted.
+
+   1. Test case: `untag 1 t/nonexistent`<br>
+      Expected: No tag removed. Error message indicating the tag doesn't exist on this application.
+
+   1. Test case: Untag an application with no tags<br>
+      Expected: Error message indicating no tags to remove.
+
+   1. Test case: `untag 0 t/urgent`<br>
+      Expected: Error message about invalid index shown.
+
+### Listing all applications
+
+1. Viewing all job applications after filtering/finding
+
+   1. Prerequisites: Filter or find applications to show a subset.
+
+   1. Test case: `list`<br>
+      Expected: All applications shown again. Highlighting cleared. Success message indicates total number of applications.
+
+   1. Test case: Execute `list` when all applications already shown<br>
+      Expected: No change. Success message still shown.
+
+### Filtering and Sorting
+
+1. Filtering applications
+
+   1. Test case: `filter s/APPLIED`<br>
+      Expected: Only applications with APPLIED status shown. Highlighting cleared.
+
+   1. Test case: `filter s/INPROGRESS`<br>
+      Expected: Only applications with INPROGRESS status shown.
+
+   1. Test case: `filter s/REJECTED`<br>
+      Expected: Only applications with REJECTED status shown.
+
+   1. Test case: `filter t/urgent`<br>
+      Expected: Only applications tagged with "urgent" shown.
+
+   1. Test case: `filter d/2025-12-31`<br>
+      Expected: Only applications with deadline on 2025-12-31 are shown.
+
+   1. Test case: `filter s/APPLIED t/urgent`<br>
+      Expected: Error message about using more than one filter.
+
+   1. Test case: `filter none`<br>
+      Expected: All applications shown again.
+
+   1. Test case: `filter s/INVALID`<br>
+      Expected: Error message about invalid status value.
+
+2. Sorting applications
+
+   1. Test case: `sort deadline`<br>
+      Expected: Applications sorted by deadline ascending. Highlighting cleared.
+
+   1. Test case: `sort deadline desc`<br>
+      Expected: Applications sorted by deadline descending (latest first).
+
+   1. Test case: `sort company`<br>
+      Expected: Applications sorted by company name ascending (A-Z).
+
+   1. Test case: `sort company desc`<br>
+      Expected: Applications sorted by company name descending (Z-A).
+
+   1. Test case: `sort role asc`<br>
+      Expected: Applications sorted by role ascending (A-Z).
+
+   1. Test case: `sort status`<br>
+      Expected: Applications sorted by status (alphabetical order).
+
+   1. Test case: `sort invalid`<br>
+      Expected: Error message about invalid sort field.
+
+### Viewing help
+
+1. Accessing help information
+
+   1. Test case: `help`<br>
+      Expected: Help window displays ink to user guide.
+
+   1. Test case: Execute `help` when help window already open<br>
+      Expected: Help window gains focus (brought to front).
+
+### Exiting the application
+
+1. Closing the application
+
+   1. Test case: `exit`<br>
+      Expected: Application closes gracefully. All data saved.
+
+   1. Test case: Close window using window close button (X)<br>
+      Expected: Same as `exit` command - application closes and data saved.
 
 ### Saving data
 
 1. Dealing with missing/corrupted data files
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+   1. Simulate missing file: Delete `data/JobApplications.json` before launching<br>
+      Expected: App launches with sample data.
 
-1. _{ more test cases …​ }_
+   1. Simulate corrupted file: Edit `data/JobApplications.json` with invalid JSON<br>
+      Expected: App launches with empty data or sample data, depending on implementation.
+
+   1. Test automatic saving: Add an application, close app, relaunch<br>
+      Expected: Added application persists across sessions.
