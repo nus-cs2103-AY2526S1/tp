@@ -11,33 +11,45 @@ import com.fasterxml.jackson.annotation.JsonRootName;
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.appointment.Appointment;
 import seedu.address.model.person.Person;
 
 /**
  * An Immutable AddressBook that is serializable to JSON format.
  */
-@JsonRootName(value = "addressbook")
+@JsonRootName(value = "clientsquare")
 class JsonSerializableAddressBook {
 
     public static final String MESSAGE_DUPLICATE_PERSON = "Persons list contains duplicate person(s).";
+    public static final String MESSAGE_DUPLICATE_APPOINTMENT = "Appointments list contains duplicate appointment(s).";
 
     private final List<JsonAdaptedPerson> persons = new ArrayList<>();
+    private final List<JsonAdaptedAppointment> appointments = new ArrayList<>();
 
     /**
-     * Constructs a {@code JsonSerializableAddressBook} with the given persons.
+     * Constructs a {@code JsonSerializableAddressBook} with the given persons and appointments;
      */
     @JsonCreator
-    public JsonSerializableAddressBook(@JsonProperty("persons") List<JsonAdaptedPerson> persons) {
-        this.persons.addAll(persons);
+    public JsonSerializableAddressBook(@JsonProperty("persons") List<JsonAdaptedPerson> persons,
+                                       @JsonProperty("appointments") List<JsonAdaptedAppointment> appointments) {
+        if (persons != null) {
+            this.persons.addAll(persons);
+        }
+        if (appointments != null) {
+            this.appointments.addAll(appointments);
+        }
     }
 
     /**
-     * Converts a given {@code ReadOnlyAddressBook} into this class for Jackson use.
+     * Converts a given {@code ReadOnlyAddressBook} into this class for Json use.
      *
      * @param source future changes to this will not affect the created {@code JsonSerializableAddressBook}.
      */
     public JsonSerializableAddressBook(ReadOnlyAddressBook source) {
         persons.addAll(source.getPersonList().stream().map(JsonAdaptedPerson::new).collect(Collectors.toList()));
+        appointments.addAll(source.getAppointmentList().stream()
+                .map(JsonAdaptedAppointment::new)
+                .collect(Collectors.toList()));
     }
 
     /**
@@ -54,7 +66,31 @@ class JsonSerializableAddressBook {
             }
             addressBook.addPerson(person);
         }
+        for (JsonAdaptedAppointment jsonAdaptedAppointment : appointments) {
+            Appointment appointment = toModelAppointment(jsonAdaptedAppointment, addressBook);
+            if (addressBook.hasAppointment(appointment)) {
+                throw new IllegalValueException(MESSAGE_DUPLICATE_APPOINTMENT);
+            }
+            addressBook.addAppointment(appointment);
+        }
         return addressBook;
+    }
+
+    /**
+     * Converts a given {@code JsonAdaptedAppointment} into the model's {@code Appointment} object, given an
+     * AddressBook.
+     *
+     * @param jsonAdaptedAppointment the JsonAdaptedAppointment to be converted.
+     * @param addressBook the AddressBook to be referenced
+     * @return the Appointment object to be added.
+     * @throws IllegalValueException if there were any data constraints violated.
+     */
+    public Appointment toModelAppointment(JsonAdaptedAppointment jsonAdaptedAppointment, AddressBook addressBook)
+            throws IllegalValueException {
+        Person seller = addressBook.findPerson(jsonAdaptedAppointment.getSeller());
+        Person buyer = addressBook.findPerson(jsonAdaptedAppointment.getBuyer());
+
+        return jsonAdaptedAppointment.toModelType(seller, buyer);
     }
 
 }

@@ -87,6 +87,10 @@
     -fx-background-color: derive(#1d1d1d, 20%);
 }
 
+cell {
+    -fx-background-color: derive(#1d1d1d, 20%);
+}
+
 .list-view {
     -fx-background-insets: 0;
     -fx-padding: 0;
@@ -124,12 +128,69 @@
     -fx-font-family: "Segoe UI Semibold";
     -fx-font-size: 16px;
     -fx-text-fill: #010504;
+    -fx-text-overrun: ellipsis;
+}
+
+.role_label {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 16px;
+    -fx-padding: 2 6 2 6;
+    -fx-background-radius: 4;
+    -fx-text-fill: white;
+    -fx-translate-x: 10;
+}
+
+.buyer {
+    -fx-background-color: #CE4A50;
+}
+
+.seller {
+    -fx-background-color: #377375;
+}
+
+.property_type_label {
+-fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 13px;
+    -fx-padding: 2 6 2 6;
+    -fx-background-radius: 4;
+    -fx-text-fill: white;
+    -fx-translate-x: 10;
+}
+
+.property_hdb {
+    -fx-background-color: #C62828;
+}
+
+.property_executive{
+    -fx-background-color: #E65100;
+}
+
+.property_condo{
+    -fx-background-color: #1565C0;
+}
+
+.property_landed{
+    -fx-background-color: #2E7D32;
+}
+
+.property_commercial{
+    -fx-background-color: #424242;
+}
+
+.property_unknown{
+    -fx-background-color: #6A1B9A;
 }
 
 .cell_small_label {
     -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
     -fx-text-fill: #010504;
+    -fx-text-overrun: ellipsis;
+}
+
+.tag_label {
+    -fx-max-width: 80px;
+    -fx-text-overrun: ellipsis;
 }
 
 .stack-pane {
@@ -152,6 +213,7 @@
     -fx-font-size: 13pt;
     -fx-text-fill: white;
 }
+
 
 .result-display .label {
     -fx-text-fill: black !important;

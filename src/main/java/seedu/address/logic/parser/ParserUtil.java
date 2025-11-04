@@ -9,10 +9,14 @@ import java.util.Set;
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
+import seedu.address.model.appointment.AppointmentDatetime;
+import seedu.address.model.appointment.TimeFrame;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Role;
+import seedu.address.model.person.address.Address;
+import seedu.address.model.person.address.AddressType;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -66,18 +70,38 @@ public class ParserUtil {
     }
 
     /**
+     * Parses a {@code String Role} into an {@code Role}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code role} is invalid.
+     */
+    public static Role parseRole(String role) throws ParseException {
+        requireNonNull(role);
+        String trimmedRole = role.trim();
+        if (!Role.isValidRole(trimmedRole)) {
+            throw new ParseException(Role.MESSAGE_CONSTRAINTS);
+        }
+        return new Role(trimmedRole);
+    }
+
+    /**
      * Parses a {@code String address} into an {@code Address}.
      * Leading and trailing whitespaces will be trimmed.
      *
-     * @throws ParseException if the given {@code address} is invalid.
+     * @throws ParseException if the given {@code address} and {@code addressType} is invalid.
      */
-    public static Address parseAddress(String address) throws ParseException {
+    public static Address parseAddress(String address, String addressType) throws ParseException {
         requireNonNull(address);
         String trimmedAddress = address.trim();
         if (!Address.isValidAddress(trimmedAddress)) {
             throw new ParseException(Address.MESSAGE_CONSTRAINTS);
         }
-        return new Address(trimmedAddress);
+
+        if (!AddressType.isValidType(addressType)) {
+            throw new ParseException(AddressType.MESSAGE_CONSTRAINTS);
+        }
+
+        return new Address(trimmedAddress, new AddressType(addressType));
     }
 
     /**
@@ -108,6 +132,36 @@ public class ParserUtil {
             throw new ParseException(Tag.MESSAGE_CONSTRAINTS);
         }
         return new Tag(trimmedTag);
+    }
+
+    /**
+     * Parses a {@code String datetime} into an {@code Appointment}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code datetime} is invalid.
+     */
+    public static AppointmentDatetime parseAppointmentDatetime(String datetime) throws ParseException {
+        requireNonNull(datetime);
+        String trimmedDatetime = datetime.trim();
+        if (!AppointmentDatetime.isValidDatetime(trimmedDatetime)) {
+            throw new ParseException(AppointmentDatetime.MESSAGE_CONSTRAINTS);
+        }
+        return new AppointmentDatetime(trimmedDatetime);
+    }
+
+    /**
+     * Parses a {@code String timeFrame} into a {@code TimeFrame}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code timeFrame} is invalid.
+     */
+    public static TimeFrame parseTimeFrame(String timeFrame) throws ParseException {
+        requireNonNull(timeFrame);
+        String trimmedTimeFrame = timeFrame.trim();
+        if (!TimeFrame.isValidTimeFrame(trimmedTimeFrame)) {
+            throw new ParseException(TimeFrame.MESSAGE_CONSTRAINTS);
+        }
+        return TimeFrame.fromString(trimmedTimeFrame);
     }
 
     /**

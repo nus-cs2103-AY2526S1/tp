@@ -14,22 +14,27 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
+import seedu.address.model.appointment.TimeFrame;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.address.Address;
+import seedu.address.model.person.address.AddressType;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
-    private static final String INVALID_NAME = "R@chel";
-    private static final String INVALID_PHONE = "+651234";
+    private static final String INVALID_NAME = " ";
+    private static final String INVALID_PHONE = "*651234";
     private static final String INVALID_ADDRESS = " ";
+    private static final String INVALID_PROPERTY_TYPE = "HDB_10";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_TIMEFRAME = "tomorrow";
 
     private static final String VALID_NAME = "Rachel Walker";
     private static final String VALID_PHONE = "123456";
     private static final String VALID_ADDRESS = "123 Main Street #0505";
+    private static final String VALID_PROPERTY_TYPE = "HDB_4";
     private static final String VALID_EMAIL = "rachel@example.com";
     private static final String VALID_TAG_1 = "friend";
     private static final String VALID_TAG_2 = "neighbour";
@@ -104,25 +109,25 @@ public class ParserUtilTest {
 
     @Test
     public void parseAddress_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> ParserUtil.parseAddress((String) null));
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseAddress((String) null, (String) null));
     }
 
     @Test
     public void parseAddress_invalidValue_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parseAddress(INVALID_ADDRESS));
+        assertThrows(ParseException.class, () -> ParserUtil.parseAddress(INVALID_ADDRESS, INVALID_PROPERTY_TYPE));
     }
 
     @Test
     public void parseAddress_validValueWithoutWhitespace_returnsAddress() throws Exception {
-        Address expectedAddress = new Address(VALID_ADDRESS);
-        assertEquals(expectedAddress, ParserUtil.parseAddress(VALID_ADDRESS));
+        Address expectedAddress = new Address(VALID_ADDRESS, new AddressType(VALID_PROPERTY_TYPE));
+        assertEquals(expectedAddress, ParserUtil.parseAddress(VALID_ADDRESS, VALID_PROPERTY_TYPE));
     }
 
     @Test
     public void parseAddress_validValueWithWhitespace_returnsTrimmedAddress() throws Exception {
         String addressWithWhitespace = WHITESPACE + VALID_ADDRESS + WHITESPACE;
-        Address expectedAddress = new Address(VALID_ADDRESS);
-        assertEquals(expectedAddress, ParserUtil.parseAddress(addressWithWhitespace));
+        Address expectedAddress = new Address(VALID_ADDRESS, new AddressType(VALID_PROPERTY_TYPE));
+        assertEquals(expectedAddress, ParserUtil.parseAddress(addressWithWhitespace, VALID_PROPERTY_TYPE));
     }
 
     @Test
@@ -192,5 +197,28 @@ public class ParserUtilTest {
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    @Test
+    public void parseTimeFrame_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseTimeFrame(null));
+    }
+
+    @Test
+    public void parseTimeFrame_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseTimeFrame(INVALID_TIMEFRAME));
+    }
+
+    @Test
+    public void parseTimeFrame_validValueWithoutWhitespace_returnsTimeFrame() throws Exception {
+        TimeFrame expectedTimeFrame = TimeFrame.PAST;
+        assertEquals(expectedTimeFrame, ParserUtil.parseTimeFrame("past"));
+    }
+
+    @Test
+    public void parseTimeFrame_validValueWithWhitespace_returnsTrimmedTimeFrame() throws Exception {
+        String timeFrameWithWhitespace = WHITESPACE + "today" + WHITESPACE;
+        TimeFrame expectedTimeFrame = TimeFrame.TODAY;
+        assertEquals(expectedTimeFrame, ParserUtil.parseTimeFrame(timeFrameWithWhitespace));
     }
 }

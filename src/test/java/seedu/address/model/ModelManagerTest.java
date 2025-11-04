@@ -15,8 +15,13 @@ import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.appointment.Appointment;
+import seedu.address.model.appointment.AppointmentDatetime;
+import seedu.address.model.person.Person;
+import seedu.address.model.person.PersonContainsKeywordsPredicate;
+import seedu.address.model.person.Role;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.PersonBuilder;
 
 public class ModelManagerTest {
 
@@ -89,8 +94,61 @@ public class ModelManagerTest {
     }
 
     @Test
+    public void hasPersonWithPhone_nullPerson_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.hasPersonWithPhone(null));
+    }
+
+    @Test
+    public void hasPersonWithPhone_personNotInAddressBook_returnsFalse() {
+        assertFalse(modelManager.hasPersonWithPhone(ALICE.getPhone()));
+    }
+
+    @Test
+    public void hasPersonWithPhone_personInAddressBook_returnsTrue() {
+        modelManager.addPerson(ALICE);
+        assertTrue(modelManager.hasPersonWithPhone(ALICE.getPhone()));
+    }
+
+    @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void getAppointmentList_noAppointments_returnsEmptyList() {
+        modelManager = new ModelManager();
+        assertEquals(0, modelManager.getAppointmentList().size());
+    }
+
+    @Test
+    public void getAppointmentList_withAppointments_returnsAppointmentList() {
+        // Create persons with appointments at different times
+        Person person1 = new PersonBuilder().withPhone("111").withRole(Role.SELLER).build();
+        Person person2 = new PersonBuilder().withPhone("222").withRole(Role.SELLER).build();
+
+        modelManager.addPerson(person1);
+        modelManager.addPerson(person2);
+
+        Appointment appointment1 = new Appointment(new AppointmentDatetime("2025-01-15T10:00"),
+                person1, person2);
+        Appointment appointment2 = new Appointment(new AppointmentDatetime("2025-01-10T14:00"),
+                person2, person1);
+        Appointment appointment3 = new Appointment(new AppointmentDatetime("2025-01-20T09:00"),
+                person2, person1);
+        modelManager.addAppointment(appointment1);
+        modelManager.addAppointment(appointment2);
+        modelManager.addAppointment(appointment3);
+
+        // Get the appointment list
+        var appointmentList = modelManager.getAppointmentList();
+
+        // Verify the list has 3 appointments
+        assertEquals(3, appointmentList.size());
+
+        // Verify all appointments are in the list
+        assertTrue(appointmentList.contains(appointment1));
+        assertTrue(appointmentList.contains(appointment2));
+        assertTrue(appointmentList.contains(appointment3));
     }
 
     @Test
@@ -118,7 +176,7 @@ public class ModelManagerTest {
 
         // different filteredList -> returns false
         String[] keywords = ALICE.getName().fullName.split("\\s+");
-        modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
+        modelManager.updateFilteredPersonList(new PersonContainsKeywordsPredicate(Arrays.asList(keywords)));
         assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
 
         // resets modelManager to initial state for upcoming tests
