@@ -5,42 +5,70 @@
     "phone" : "94351253",
     "email" : "alice@example.com",
     "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "date": "Monday",
+    "slot": "09:00-11:00",
+    "tags" : [ "friends" ],
+    "contacts" : ["81250293"],
+    "remark" : "New tutee"
   }, {
     "name" : "Benson Meier",
     "phone" : "98765432",
     "email" : "johnd@example.com",
     "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "date": "Wednesday",
+    "slot": "19:00-21:00",
+    "tags" : [ "owesMoney", "friends" ],
+    "contacts" : ["81250293"],
+    "remark" : "New tutee"
   }, {
     "name" : "Carl Kurz",
     "phone" : "95352563",
     "email" : "heinz@example.com",
     "address" : "wall street",
-    "tags" : [ ]
+    "date": "Tuesday",
+    "slot": "16:00-18:00",
+    "tags" : [ ],
+    "contacts" : [ ],
+    "remark" : "New tutee"
   }, {
     "name" : "Daniel Meier",
     "phone" : "87652533",
     "email" : "cornelia@example.com",
     "address" : "10th street",
-    "tags" : [ "friends" ]
+    "date": "Tuesday",
+    "slot": "19:00-21:00",
+    "tags" : [ "friends" ],
+    "contacts" : [ ],
+    "remark" : "Exams soon"
   }, {
     "name" : "Elle Meyer",
-    "phone" : "9482224",
+    "phone" : "94382224",
     "email" : "werner@example.com",
     "address" : "michegan ave",
-    "tags" : [ ]
+    "date": "Thursday",
+    "slot": "16:00-18:00",
+    "tags" : [ ],
+    "contacts" : [ ],
+    "remark" : "New tutee"
   }, {
     "name" : "Fiona Kunz",
-    "phone" : "9482427",
+    "phone" : "94824227",
     "email" : "lydia@example.com",
     "address" : "little tokyo",
-    "tags" : [ ]
+    "date": "Thursday",
+    "slot": "19:00-21:00",
+    "tags" : [ ],
+    "contacts" : [ ],
+    "remark" : "New tutee"
   }, {
     "name" : "George Best",
-    "phone" : "9482442",
+    "phone" : "94824421",
     "email" : "anna@example.com",
     "address" : "4th street",
-    "tags" : [ ]
+    "date": "Saturday",
+    "slot": "17:00-19:00",
+    "tags" : [ ],
+    "contacts" : [ ],
+    "remark" : "New tutee"
   } ]
 }

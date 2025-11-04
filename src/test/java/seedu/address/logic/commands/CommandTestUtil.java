@@ -3,9 +3,13 @@ package seedu.address.logic.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DATE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_INFO;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_REMARK;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_SLOT;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.testutil.Assert.assertThrows;
 
@@ -28,14 +32,19 @@ public class CommandTestUtil {
 
     public static final String VALID_NAME_AMY = "Amy Bee";
     public static final String VALID_NAME_BOB = "Bob Choo";
-    public static final String VALID_PHONE_AMY = "11111111";
-    public static final String VALID_PHONE_BOB = "22222222";
+    public static final String VALID_PHONE_AMY = "99999999";
+    public static final String VALID_PHONE_BOB = "88888888";
     public static final String VALID_EMAIL_AMY = "amy@example.com";
     public static final String VALID_EMAIL_BOB = "bob@example.com";
     public static final String VALID_ADDRESS_AMY = "Block 312, Amy Street 1";
     public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
+    public static final String VALID_DATE_AMY = "Wednesday";
+    public static final String VALID_DATE_BOB = "Friday";
+    public static final String VALID_SLOT_AMY = "09:00-12:00";
+    public static final String VALID_SLOT_BOB = "16:00-18:00";
     public static final String VALID_TAG_HUSBAND = "husband";
     public static final String VALID_TAG_FRIEND = "friend";
+    public static final String VALID_REMARK_TUTEE = "New tutee";
 
     public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
     public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
@@ -47,12 +56,40 @@ public class CommandTestUtil {
     public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
     public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
     public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String DATE_DESC_AMY = " " + PREFIX_DATE + VALID_DATE_AMY;
+    public static final String DATE_DESC_BOB = " " + PREFIX_DATE + VALID_DATE_BOB;
+    public static final String SLOT_DESC_AMY = " " + PREFIX_SLOT + VALID_SLOT_AMY;
+    public static final String SLOT_DESC_BOB = " " + PREFIX_SLOT + VALID_SLOT_BOB;
+    public static final String REMARK_DESC_AMY = " " + PREFIX_REMARK + VALID_REMARK_TUTEE;
+    public static final String REMARK_DESC_BOB = " " + PREFIX_REMARK + VALID_REMARK_TUTEE;
+
 
     public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
     public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
     public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
     public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
     public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
+
+    public static final String VALID_INFO_CS2106_LECTURE = "CS2106 Lecture";
+    public static final String VALID_INFO_CS2106_TUTORIAL = "CS2106 Tutorial";
+    public static final String VALID_INFO_MISMATCHED_TIME_ACTIVITY = "Mismatched Time Activity";
+    public static final String VALID_INFO_OVERLAPPING_ACTIVITY = "Overlapping Activity";
+    public static final String VALID_DAY_CS2106_LECTURE = "wednesday";
+    public static final String VALID_DAY_CS2106_TUTORIAL = "tuesday";
+    public static final String VALID_DAY_MISMATCHED_TIME_ACTIVITY = "sunday";
+    public static final String VALID_DAY_OVERLAPPING_ACTIVITY = "friday";
+    public static final String VALID_TIMESLOT_CS2106_LECTURE = "12:00-14:00";
+    public static final String VALID_TIMESLOT_CS2106_TUTORIAL = "10:00-11:00";
+    public static final String VALID_TIMESLOT_MISMATCHED_TIME_ACTIVITY = "13:00-12:00";
+    public static final String VALID_TIMESLOT_OVERLAPPING_ACTIVITY = "09:30-10:30";
+
+    public static final String INFO_DESC_CS2106_LECTURE = " " + PREFIX_INFO + VALID_INFO_CS2106_LECTURE;
+    public static final String DAY_DESC_CS2106_LECTURE = " " + PREFIX_DATE + VALID_DAY_CS2106_LECTURE;
+    public static final String TIMESLOT_DESC_CS2106_LECTURE = " " + PREFIX_SLOT + VALID_TIMESLOT_CS2106_LECTURE;
+
+    public static final String INVALID_INFO_DESC = " " + PREFIX_INFO;
+    public static final String INVALID_DAY_DESC = " " + PREFIX_DATE + "mon";
+    public static final String INVALID_TIMESLOT_DESC = " " + PREFIX_SLOT + "0900-1000";
 
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";

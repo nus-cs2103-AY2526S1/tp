@@ -8,15 +8,25 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.logic.commands.AddActivityCommand;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.Command;
+import seedu.address.logic.commands.DeleteActivityCommand;
 import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
+import seedu.address.logic.commands.EditHoursCommand;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.GetAddressCommand;
+import seedu.address.logic.commands.GetAmountOwedCommand;
+import seedu.address.logic.commands.GetBillingContactCommand;
+import seedu.address.logic.commands.GetEmailCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.PaidFullCommand;
+import seedu.address.logic.commands.ScheduleCommand;
+import seedu.address.logic.commands.SortCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -63,19 +73,67 @@ public class AddressBookParser {
             return new DeleteCommandParser().parse(arguments);
 
         case ClearCommand.COMMAND_WORD:
+            if (!arguments.trim().isEmpty()) {
+                throw new ParseException("Invalid command, use ‘clear’ instead.");
+            }
             return new ClearCommand();
 
         case FindCommand.COMMAND_WORD:
             return new FindCommandParser().parse(arguments);
 
+        case GetEmailCommand.COMMAND_WORD:
+            return new GetEmailCommandParser().parse(arguments);
+
+        case GetAddressCommand.COMMAND_WORD:
+            return new GetAddressCommandParser().parse(arguments);
+
+        case GetBillingContactCommand.COMMAND_WORD:
+            return new GetBillingContactCommandParser().parse(arguments);
+
         case ListCommand.COMMAND_WORD:
+            if (!arguments.trim().isEmpty()) {
+                throw new ParseException("Invalid command, use ‘list’ instead.");
+            }
             return new ListCommand();
 
         case ExitCommand.COMMAND_WORD:
+            if (!arguments.trim().isEmpty()) {
+                throw new ParseException("Invalid command, use ‘exit’ instead.");
+            }
             return new ExitCommand();
 
         case HelpCommand.COMMAND_WORD:
+            if (!arguments.trim().isEmpty()) {
+                throw new ParseException("Invalid command, use ‘help’ instead.");
+            }
             return new HelpCommand();
+
+        case ScheduleCommand.COMMAND_WORD:
+            if (!arguments.trim().isEmpty()) {
+                throw new ParseException("Invalid command, use ‘schedule’ instead.");
+            }
+            return new ScheduleCommand();
+
+        case SortCommand.COMMAND_WORD:
+            if (!arguments.trim().isEmpty()) {
+                throw new ParseException("Invalid command, use ‘sortbydate’ instead.");
+            }
+            return new SortCommand();
+
+        case AddActivityCommand.COMMAND_WORD:
+            return new AddActivityCommandParser().parse(arguments);
+
+        case DeleteActivityCommand.COMMAND_WORD:
+            return new DeleteActivityCommandParser().parse(arguments);
+
+        case PaidFullCommand.COMMAND_WORD:
+            return new PaidFullCommandParser().parse(arguments);
+
+        case GetAmountOwedCommand.COMMAND_WORD:
+            return new GetAmountOwedCommandParser().parse(arguments);
+
+        case EditHoursCommand.COMMAND_WORD:
+            return new EditHoursCommandParser().parse(arguments);
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);

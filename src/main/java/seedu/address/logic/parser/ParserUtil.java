@@ -13,6 +13,13 @@ import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
+import seedu.address.model.person.TuitionDate;
+import seedu.address.model.person.TuitionSlot;
+import seedu.address.model.schedule.activity.Day;
+import seedu.address.model.schedule.activity.Info;
+import seedu.address.model.schedule.activity.Timeslot;
+import seedu.address.model.tag.BillingContact;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -96,6 +103,36 @@ public class ParserUtil {
     }
 
     /**
+     * Parses a {@code String date} into an {@code TuitionDate}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code date} is invalid.
+     */
+    public static TuitionDate parseDate(String date) throws ParseException {
+        requireNonNull(date);
+        String trimmedDate = date.trim();
+        if (!TuitionDate.isValidDate(trimmedDate)) {
+            throw new ParseException(TuitionDate.MESSAGE_CONSTRAINTS);
+        }
+        return new TuitionDate(trimmedDate);
+    }
+
+    /**
+     * Parses a {@code String slot} into an {@code TuitionSlot}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code slot} is invalid.
+     */
+    public static TuitionSlot parseSlot(String slot) throws ParseException {
+        requireNonNull(slot);
+        String trimmedSlot = slot.trim();
+        if (!TuitionSlot.isValidSlot(trimmedSlot)) {
+            throw new ParseException(TuitionSlot.MESSAGE_CONSTRAINTS);
+        }
+        return new TuitionSlot(trimmedSlot);
+    }
+
+    /**
      * Parses a {@code String tag} into a {@code Tag}.
      * Leading and trailing whitespaces will be trimmed.
      *
@@ -121,4 +158,105 @@ public class ParserUtil {
         }
         return tagSet;
     }
+
+    /**
+     * Parses a {@code String contact} into a {@code BillingContact}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code contact} is invalid.
+     */
+    public static BillingContact parseContact(String contact) throws ParseException {
+        requireNonNull(contact);
+        String trimmedContact = contact.trim();
+        if (!BillingContact.isValidContact(trimmedContact)) {
+            throw new ParseException(BillingContact.MESSAGE_CONSTRAINTS);
+        }
+        return new BillingContact(trimmedContact);
+    }
+
+    /**
+     * Parses {@code Collection<String> contact} into a {@code Set<BillingContacts>}.
+     */
+    public static Set<BillingContact> parseContacts(Collection<String> contacts) throws ParseException {
+        requireNonNull(contacts);
+        final Set<BillingContact> contactSet = new HashSet<>();
+        for (String contactNumber : contacts) {
+            contactSet.add(parseContact(contactNumber));
+        }
+        return contactSet;
+    }
+
+    /**
+     * Parses a {@code String info} into an {@code Info}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code info} is invalid.
+     */
+    public static Info parseInfo(String info) throws ParseException {
+        requireNonNull(info);
+        String trimmedInfo = info.trim();
+        if (!Info.isValidInfo(trimmedInfo)) {
+            throw new ParseException(Info.MESSAGE_CONSTRAINTS);
+        }
+        return new Info(trimmedInfo);
+    }
+
+    /**
+     * Parses a {@code String day} into an {@code Day}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code day} is invalid.
+     */
+    public static Day parseDay(String day) throws ParseException {
+        requireNonNull(day);
+        String trimmedDay = day.trim();
+        if (!Day.isValidDay(trimmedDay)) {
+            throw new ParseException(Day.MESSAGE_CONSTRAINTS);
+        }
+        return new Day(trimmedDay);
+    }
+
+    /**
+     * Parses a {@code String timeslot} into an {@code Timeslot}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code timeslot} is invalid.
+     */
+    public static Timeslot parseTimeslot(String timeslot) throws ParseException {
+        requireNonNull(timeslot);
+        String trimmedTimeslot = timeslot.trim();
+        if (!Timeslot.isValidTimeslot(trimmedTimeslot)) {
+            throw new ParseException(Timeslot.MESSAGE_CONSTRAINTS);
+        }
+        return new Timeslot(trimmedTimeslot);
+    }
+
+    /**
+     * Parses a {@code String remark} into a {@code Remark}.
+     * Leading and trailing whitespaces will be trimmed.
+     */
+    public static Remark parseRemark(String remark) {
+        requireNonNull(remark);
+        if (remark.trim().isEmpty()) {
+            return new Remark("NIL");
+        }
+        return new Remark(remark.trim());
+    }
+
+    /**
+     * Parses a {@code String intString} into an {@code int}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code intString} is not a valid integer.
+     */
+    public static int parseInt(String intString) throws ParseException {
+        requireNonNull(intString);
+        String trimmed = intString.trim();
+        try {
+            return Integer.parseInt(trimmed);
+        } catch (NumberFormatException e) {
+            throw new ParseException("Input is not a valid integer: " + trimmed, e);
+        }
+    }
+
 }

@@ -9,7 +9,7 @@ title: Developer Guide
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+* This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org).
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -58,7 +58,7 @@ The *Sequence Diagram* below shows how the components interact with each other f
 Each of the four main components (also shown in the diagram above),
 
 * defines its *API* in an `interface` with the same name as the Component.
-* implements its functionality using a concrete `{Component Name}Manager` class (which follows the corresponding API `interface` mentioned in the previous point.
+* implements its functionality using a concrete `{Component Name}Manager` class (which follows the corresponding API `interface` mentioned in the previous point).
 
 For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the implementation of a component), as illustrated in the (partial) class diagram below.
 
@@ -83,6 +83,11 @@ The `UI` component,
 * keeps a reference to the `Logic` component, because the `UI` relies on the `Logic` to execute commands.
 * depends on some classes in the `Model` component, as it displays `Person` object residing in the `Model`.
 
+<div markdown="span" class="alert alert-info">
+
+:information_source: **Note:** The dotted arrow leading to Ui interface comes from the hidden user and does not extend out from the arrow pointing from UiManager to Logic. This confusion is due to a limitation of PlantUML.
+</div>
+
 ### Logic component
 
 **API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
@@ -95,14 +100,16 @@ The sequence diagram below illustrates the interactions within the `Logic` compo
 
 ![Interactions Inside the Logic Component for the `delete 1` Command](images/DeleteSequenceDiagram.png)
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
+<div markdown="span" class="alert alert-info">
+
+:information_source: **Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
 </div>
 
 How the `Logic` component works:
 
 1. When `Logic` is called upon to execute a command, it is passed to an `AddressBookParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
 1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g., `DeleteCommand`) which is executed by the `LogicManager`.
-1. The command can communicate with the `Model` when it is executed (e.g. to delete a person).<br>
+1. The command can communicate with the `Model` when it is executed (e.g. to delete a person or to delete an activity).<br>
    Note that although this is shown as a single step in the diagram above (for simplicity), in the code it can take several interactions (between the command object and the `Model`) to achieve.
 1. The result of the command execution is encapsulated as a `CommandResult` object which is returned back from `Logic`.
 
@@ -117,21 +124,17 @@ How the parsing works:
 ### Model component
 **API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
 
-<img src="images/ModelClassDiagram.png" width="450" />
+<img src="images/ModelClassDiagram.png" width="800" height="900"/>
 
 
 The `Model` component,
 
 * stores the address book data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
 * stores the currently 'selected' `Person` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
+* stores the schedule data i.e., all `Activity` objects.
 * stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
 * does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
-
-<img src="images/BetterModelClassDiagram.png" width="450" />
-
-</div>
 
 
 ### Storage component
@@ -141,8 +144,8 @@ The `Model` component,
 <img src="images/StorageClassDiagram.png" width="550" />
 
 The `Storage` component,
-* can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
-* inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
+* can save address book data, schedule data, and user preference data in JSON format, and read them back into corresponding objects.
+* inherits from `AddressBookStorage`, `ScheduleStorage` and `UserPrefStorage`, which means it can be treated as either one (if the functionality of only one is needed).
 * depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects that belong to the `Model`)
 
 ### Common classes
@@ -155,93 +158,20 @@ Classes used by multiple components are in the `seedu.address.commons` package.
 
 This section describes some noteworthy details on how certain features are implemented.
 
-### \[Proposed\] Undo/redo feature
+### Sortbydate feature
 
-#### Proposed Implementation
+Given below shows the sequence diagram of how the sortbydate command goes through the Logic component.
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+![SortSequenceDiagram](images/SortByDateSequenceDiagram-Logic.png)
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+<div markdown="span" class="alert alert-info">
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
-
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
-
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
-
-![UndoRedoState0](images/UndoRedoState0.png)
-
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
-
-![UndoRedoState1](images/UndoRedoState1.png)
-
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
-
-![UndoRedoState2](images/UndoRedoState2.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
-
+:information_source: **Note:** The lifeline for `SortCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
 </div>
 
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
+The calls to Model class shown above are shown in detail in the sequence diagram below.
 
-![UndoRedoState3](images/UndoRedoState3.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
-
-</div>
-
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
-
-</div>
-
-Similarly, how an undo operation goes through the `Model` component is shown below:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
-
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
-
-</div>
-
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
-
-![UndoRedoState4](images/UndoRedoState4.png)
-
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
-
-![UndoRedoState5](images/UndoRedoState5.png)
-
-The following activity diagram summarizes what happens when a user executes a new command:
-
-<img src="images/CommitActivityDiagram.png" width="250" />
-
-#### Design considerations:
-
-**Aspect: How undo & redo executes:**
-
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
-
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
-
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
+![SortSequenceDiagram](images/SortByDateSequenceDiagram-Model.png)
 
 
 --------------------------------------------------------------------------------------------------------------------
@@ -262,42 +192,93 @@ _{Explain here how the data archiving feature will be implemented}_
 
 **Target user profile**:
 
-* has a need to manage a significant number of contacts
+* Private tuition teacher who does one-on-one physical classes in Singapore, aged 21 years old, doing part-time studies
 * prefer desktop apps over other types
 * can type fast
 * prefers typing to mouse interactions
 * is reasonably comfortable using CLI apps
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**:
+* Managing Tutee contacts
+* Managing timing conflicts: Tuition classes / Study schedule
+  * Note that we do not support activities that span across midnight.
+* Tracking of billing status
+* Tracking of Tutee’s learning topic status (via Remarks)
 
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
+| Priority | As a …​                               | I want to …​                                                              | So that…​                                                      |
+|-----|---------------------------------------|---------------------------------------------------------------------------|----------------------------------------------------------------|
+| `* * *` | new user                              | see information page                                                      | I can refer to instructions when I forget how to use the App   |
+| `* * *` | student                               | add my own activities                                                     | I can account for potential timetable conflicts in my schedule |
+| `* * *` | student                               | delete my activities                                                      | I can free up the timeslot                                     |
+| `* * *` | tuition teacher                       | add a tutee’s data                                                        |                                                                |
+| `* * *` | tuition teacher                       | delete a tutee's data                                                     |                                                                |
+| `* * *` | tuition teacher                       | get the email of my tutee                                                 | I can email them their homework for the week                   |
+| `* * *` | tuition teacher                       | get the billing contact of my tutee                                       | I can contact them about payment                               |
+| `* * *` | tuition teacher                       | get the address of my tutee                                               | I can proceed to the location for the lesson                   |
+| `* * *` | tuition teacher                       | sort the list of tutees according to date of lesson                       | I can see more easily who I am teaching next                   |
+| `* *` | tuition teacher                       | edit the number of unpaid hours for a tutee                               | I know the number of unpaid hours                              |
+| `* *` | tuition teacher                       | get the amount each tutee owes                                            | I know how much I should be getting                            |
+| `* *` | tuition teacher                       | leave notes on what my tutee is weak in                                   | I know how to help them more                                   |
+| `* *` | tuition teacher and part-time student | have a daily overview of my activities for the day                        | I know and can prepare for my day efficiently                  |
+| `*` | tuition teacher                       | get suggested time slots for new tutees based on lesson date and duration | I can slot in new tutees more easily                           |
+| `*` | expert user                           | create shortcuts for tasks                                                | I can save time on frequently performed tasks                  |
 
-*{More to be added}*
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+(For all use cases below, the **System** is the `TuitionSync` and the **Actor** is the `user`, unless specified otherwise)
 
-**Use case: Delete a person**
+**Use case: Add a tutee**
 
 **MSS**
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+1. User enters details for the new tutee.
+2. TuitionSync adds the tuition to schedule.
+3. TuitionSync adds the tutee to address book.
+
+    Use case ends.
+
+**Extensions**
+
+* 1a. User does not enter all compulsory details.
+  * 1a1. TuitionSync shows an error message.
+
+    Use case resumes at step 1.
+
+* 1b. User enters details with incorrect format.
+  * 1b1. TuitionSync shows an error message.
+
+    Use case resumes at step 1.
+
+* 1c. User enters details of a person that already exists.
+  * 1c1. TuitionSync shows an error message.
+
+    Use case resumes at step 1.
+
+* 2a. Start time of tuition is equal to or after end time.
+  * 2a1. TuitionSync shows an error message.
+
+    Use case resumes at step 1.
+
+* 2b. Day and timeslot is already occupied.
+  * 2b1. TuitionSync shows an error message.
+
+    Use case resumes at step 1.
+
+**Use case: Delete a tutee**
+
+**MSS**
+
+1. User requests to list tutees.
+2. TuitionSync shows a list of tutees.
+3. User requests to delete a specific tutee in the list.
+4. TuitionSync deletes the tuition from schedule.
+5. TuitionSync deletes the tutee from address book.
 
     Use case ends.
 
@@ -309,24 +290,95 @@ Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unli
 
 * 3a. The given index is invalid.
 
-    * 3a1. AddressBook shows an error message.
+    * 3a1. TuitionSync shows an error message.
 
       Use case resumes at step 2.
 
-*{More to be added}*
+**Use case: Add activity**
+
+**MSS**
+
+1. User enters details for the activity.
+2. TuitionSync adds the activity to schedule.
+
+    Use case ends.
+
+**Extensions**
+
+* 1a. User enters details with incorrect format.
+  * 1a1. TuitionSync shows an error message.
+
+    Use case resumes at step 1.
+
+* 1b. User enters details of an activity that already exists.
+  * 1b1. TuitionSync shows an error message.
+
+    Use case resumes at step 1.
+
+* 1c. User enters a timeslot where start time is equal to or after end time.
+  * 1c1. TuitionSync shows an error message.
+  
+    Use case resumes at step 1.
+
+* 1d. User enters a timeslot that is already occupied.
+  * 1d1. TuitionSync shows an error message.
+
+    Use case resumes at step 1.
+
+**Use case: Sort list of tutees by date**
+
+**MSS**
+
+1. User requests to list tutees by date.
+2. TuitionSync shows a list of tutees sorted by date of tuition.
+
+    Use case ends.
+
+**Extensions**
+
+* 2a. The list is empty.
+
+    Use case ends.
+
+**Use Case: Edit a person**
+
+Assumption: User can already view the person that they wish to edit
+
+**MSS**
+
+1. User requests to edit person at a certain index and the fields to be changed
+2. TuitionSync edits the person at the specified index, changing the specified fields
+
+**Extensions**
+
+* 1a. User enters details with incorrect format.
+    * 1a1. TuitionSync shows an error message.
+
+      Use case resumes at step 1.
 
 ### Non-Functional Requirements
+**Performance**
+1. The system should  be able to load all contacts upon opening of the app within 2 seconds.
+2. All function calls should take no more than 1 second to complete.
+3. Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
 
+**Reliability**
+1. The system should be able to handle a certain number of data and requests without slowing down.
+2. The system should consistently perform its functions without critical failures, and it should be able to recover quickly from interruptions.
+
+**Usability**
+1. Users should be able to input data easily and intuitively and understand the system output easily.
+2. The system should offer a specific error message if user input is wrong.
+3. A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
+
+**Compatibility**
 1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
 
-*{More to be added}*
 
 ### Glossary
 
+* **TuitionSync**: An address book that caters towards private tuition teachers who studies part-time, and helps them keep track of their contacts, schedule, and activity locations.
 * **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -334,9 +386,10 @@ Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unli
 
 Given below are instructions to test the app manually.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** These instructions only provide a starting point for testers to work on;
-testers are expected to do more *exploratory* testing.
+<div markdown="block" class="alert alert-info">
 
+:information_source: **Note:** These instructions only provide a starting point for testers to work on;
+testers are expected to do more *exploratory* testing.
 </div>
 
 ### Launch and shutdown
@@ -349,12 +402,10 @@ testers are expected to do more *exploratory* testing.
 
 1. Saving window preferences
 
-   1. Resize the window to an optimum size. Move the window to a different location. Close the window.
+   1. Resize the window to an optimum size. Move the window to a different location. Close the window using the command `exit`
 
    1. Re-launch the app by double-clicking the jar file.<br>
        Expected: The most recent window size and location is retained.
-
-1. _{ more test cases …​ }_
 
 ### Deleting a person
 
@@ -368,15 +419,66 @@ testers are expected to do more *exploratory* testing.
    1. Test case: `delete 0`<br>
       Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
+   1. Other incorrect delete commands to try: `delete x`, `...` (where x is larger than the list size)<br>
       Expected: Similar to previous.
 
-1. _{ more test cases …​ }_
+### Showing current schedule
+1. Showing current schedule
+   1. Test case: `schedule` <br> Expected: Tutee list will be gone and instead a schedule view will be shown. Success message shown on status message.
+   2.    Test case: `schedule hh` <br> Nothing done. Error details shown in the status message.
 
-### Saving data
+### Adding an Activity
+1. Adds an activity with the parameters of information (about the activity), date, and time.
+   1. Test case: `addactivity i/CCA d/wednesday s/15:00-16:00` <br> Expected: Activity added to the schedule in chronological order. Details of the added activity will be shown in the status message.
+   2. Test case: `addactivity d/tuesday s/12:00-13:00` <br> Expected: No activity added. Error details shown in the status message.
+   3. Other incorrect test cases: `addactivity i/CCA s/12:00-13:00`, `addactivity i/ Class d/tuesday s/9:00-13:00` <br> Expected: Similar to previous.
 
-1. Dealing with missing/corrupted data files
+### Deleting an Activity
+1. Deletes an activity specified by the day and slot of the activity.
+   1. Prerequisites: Activity slot needs to be exact and reflect an activity slot in the current schedule.
+   2. Prerequisites: Activity deleted cannot be a tuition slot, that was added via `add command` in address book.
+   2. Test case: `deleteactivity d/thursday s/18:00-20:00` <br> Expected: Deletes an activity. Deleted activity details will be shown on status message.
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+### Editing unpaid hours
+1. Editing the unpaid hours of a tutee while all tutees are being shown
+   1. Prerequisites: List all tutees using the `list` command. Multiple tutees in the list.
+   2. Test case: `edithours 1 h/7` <br> Expected: First contact in the list will now have 7 unpaid hours reflected.
+      Details of the edited contact shown in the status message.
+   3. Test case: `edithours 0 h/7` <br> Expected: No hours edited. Error details shown in the status message.
+   4. Test case: `edithours 1 h/-1` <br> Expected: No hours edited. Error details shown in the status message.
 
-1. _{ more test cases …​ }_
+
+### Indicating that a tutee has paid in full
+1. Indicating that a tutee has paid his/her amount owed in full.
+    1. Prerequisites: List all tutees using the `list` command. Multiple tutees in the list.
+   2. Test case: `paidfull 3` <br> Expected: First contact in the list will now have 0 unpaid hours and $0.00 amount owed.
+      Details of the edited contact shown in the status message.
+   3. Other test cases: Refer to "Deleting a person" above
+
+
+### Getting the address of a tutee
+1. Getting the address of a tutee using his/her name.
+    1. Prerequisites: List all tutees using the `list` command. Multiple tutees in the list.
+   2. Test case: `getaddress David Li` <br> Expected: Retrieves the email of David Li, if such a person exists in the address book. Address will be shown in the status message, allowing users to copy it.
+   3. Test case: `getaddress Doe` <br> Expected: If there are 2 persons with the surname Doe in the address book, then no address will be returned. Error message shown in the status message.
+
+### Sorting by date
+1. Sorting tutees based on their tuition date first then slot timing.
+   1. Test case: `sortbydate` <br> Expected: All tutees will be sorted and shown. Success message shown in status message.
+   2. Test case: `sortbydate hh` <br> Nothing done. Error details shown in the status message.
+
+--------------------------------------------------------------------------------------------------------------------
+
+## **Appendix: Planned Enhancements**
+
+Team size: 3
+
+1. **Restricting persons and schedule commands to only execute when the user can see their data** Currently, the user is able to edit people from the addressbook
+   despite being on the schedule page. Additionally, users can add activities despite being on the list of people's page. This can cause accidental deletions or unintended edits
+   as users are not able to see what exactly they are editing. A future enhancement is for commands to check if the user is on the right page before execution.
+
+
+2. **Checking for close / similar contacts to prevent duplicate entries** Currently, the Address Book checks for duplicate by finding exact matches to a contact's `name`, `phone`, `email` and `address`.
+This means that if the user inputs anything that is slightly off it will result in another entry. However, this system may be too strict for users and can cause alot of duplicate entries. To combat this, 
+future versions can check for similar looking persons in the address book and prompt the user about these entries before adding or cancelling the entry.
+

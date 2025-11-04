@@ -9,51 +9,28 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Jasper Yuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yuanjasper.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/yuanjasper)]
 
-* Role: Project Advisor
+* Role: In charge of UI, Testing, Integration
 
-### Jane Doe
+### Taia Yovela Pang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/taiayovelapang.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/taiayovelapang)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Documentation, Code quality
 
-### Jean Doe
+### Adon Yap
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/udonzzz.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/udonzzz)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: In charge of Schedule Component
