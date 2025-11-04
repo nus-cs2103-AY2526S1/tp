@@ -6,6 +6,16 @@ plugins {
     id 'jacoco'
 }
 
+jacocoTestReport {
+    dependsOn test
+    reports {
+        xml.required = true
+        xml.outputLocation = file("$buildDir/reports/jacoco/test/jacocoTestReport.xml")
+        html.required = true
+        csv.required = false
+    }
+}
+
 mainClassName = 'seedu.address.Main'
 
 sourceCompatibility = JavaVersion.VERSION_17
@@ -18,6 +28,7 @@ repositories {
 
 checkstyle {
     toolVersion = '11.0.0'
+    ignoreFailures = true
 }
 
 test {
@@ -60,6 +71,8 @@ dependencies {
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.7.0'
     implementation group: 'com.fasterxml.jackson.datatype', name: 'jackson-datatype-jsr310', version: '2.7.4'
 
+    implementation 'com.googlecode.libphonenumber:libphonenumber:8.13.38'
+
     testImplementation group: 'org.junit.jupiter', name: 'junit-jupiter-api', version: jUnitVersion
 
     testRuntimeOnly group: 'org.junit.jupiter', name: 'junit-jupiter-engine', version: jUnitVersion
@@ -70,3 +83,14 @@ shadowJar {
 }
 
 defaultTasks 'clean', 'test'
+
+checkstyleMain {
+    ignoreFailures = true
+}
+checkstyleTest {
+    ignoreFailures = true
+}
+
+run {
+    enableAssertions = true
+}

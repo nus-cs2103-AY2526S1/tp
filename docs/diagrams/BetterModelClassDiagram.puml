@@ -18,4 +18,12 @@ Person *--> Name
 Person *--> Phone
 Person *--> Email
 Person *--> Address
+Person *--> Country
+Person *--> Organisation
+Person *--> Event
+Person *--> Note
+Person *--> Offset
+Person *--> PreferredLanguage
+Person *--> AddedOn
+
 @enduml

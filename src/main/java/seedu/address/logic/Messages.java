@@ -18,7 +18,6 @@ public class Messages {
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
-
     /**
      * Returns an error message indicating the duplicate prefixes.
      */
@@ -43,7 +42,35 @@ public class Messages {
                 .append(person.getEmail())
                 .append("; Address: ")
                 .append(person.getAddress())
-                .append("; Tags: ");
+                .append("; Timezone (UTC offset): ")
+                .append(person.getOffset());
+
+        if (person.getCountry() != null && !person.getCountry().toString().isBlank()) {
+            builder.append("; Country: ").append(person.getCountry());
+        }
+
+        if (person.getOrganisation() != null && !person.getOrganisation().toString().isBlank()) {
+            builder.append("; Organisation: ").append(person.getOrganisation());
+        }
+
+        if (person.getEvent() != null && !person.getEvent().toString().isBlank()) {
+            builder.append("; Event: ").append(person.getEvent());
+        }
+
+        if (person.getPreferredChannel() != null && !person.getPreferredChannel().toString().isBlank()) {
+            builder.append("; Channel: ").append(person.getPreferredChannel());
+        }
+
+        if (person.getPreferredLanguage() != null && !person.getPreferredLanguage().toString().isBlank()) {
+            builder.append("; Language: ").append(person.getPreferredLanguage());
+        }
+
+        if (person.getNote() != null && !person.getNote().toString().isBlank()) {
+            builder.append("; Note: ").append(person.getNote());
+        }
+
+        builder.append("; Tags: ");
+
         person.getTags().forEach(builder::append);
         return builder.toString();
     }

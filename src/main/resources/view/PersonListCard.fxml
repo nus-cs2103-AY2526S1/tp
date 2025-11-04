@@ -9,28 +9,38 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<HBox id="cardPane" fx:id="cardPane" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
-  <GridPane HBox.hgrow="ALWAYS">
-    <columnConstraints>
-      <ColumnConstraints hgrow="SOMETIMES" minWidth="10" prefWidth="150" />
-    </columnConstraints>
-    <VBox alignment="CENTER_LEFT" minHeight="105" GridPane.columnIndex="0">
-      <padding>
-        <Insets top="5" right="5" bottom="5" left="15" />
-      </padding>
-      <HBox spacing="0.5" alignment="CENTER_LEFT">
-        <Label fx:id="id" styleClass="cell_big_label">
-          <minWidth>
-            <!-- Ensures that the label text is never truncated -->
-            <Region fx:constant="USE_PREF_SIZE" />
-          </minWidth>
-        </Label>
-        <Label fx:id="name" text="\$first" styleClass="cell_big_label" />
-      </HBox>
-      <FlowPane fx:id="tags" />
-      <Label fx:id="phone" styleClass="cell_small_label" text="\$phone" />
-      <Label fx:id="address" styleClass="cell_small_label" text="\$address" />
-      <Label fx:id="email" styleClass="cell_small_label" text="\$email" />
-    </VBox>
-  </GridPane>
+<HBox id="cardPane" fx:id="cardPane" xmlns="http://javafx.com/javafx/17"
+    xmlns:fx="http://javafx.com/fxml/1">
+    <GridPane HBox.hgrow="ALWAYS">
+        <columnConstraints>
+            <ColumnConstraints hgrow="SOMETIMES" minWidth="10" prefWidth="150" />
+        </columnConstraints>
+        <VBox alignment="CENTER_LEFT" minHeight="105" GridPane.columnIndex="0">
+            <padding>
+                <Insets top="5" right="5" bottom="5" left="15" />
+            </padding>
+            <HBox spacing="0.5" alignment="CENTER_LEFT">
+                <Label fx:id="id" styleClass="cell_big_label">
+                    <minWidth>
+                        <!-- Ensures that the label text is never truncated -->
+                        <Region fx:constant="USE_PREF_SIZE" />
+                    </minWidth>
+                </Label>
+                <Label fx:id="name" text="\$first" styleClass="cell_big_label" wrapText="true" maxWidth="Infinity" />
+            </HBox>
+            <FlowPane fx:id="tags" />
+            <Label fx:id="phone" styleClass="cell_small_label" text="\$phone" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="email" styleClass="cell_small_label" text="\$email" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="address" styleClass="cell_small_label" text="\$address" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="offset" styleClass="cell_small_label" text="$offset" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="country" styleClass="cell_small_label" text="$country" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="organisation" styleClass="cell_small_label" text="$organisation" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="event" styleClass="cell_small_label" text="$event" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="channel" styleClass="cell_small_label" text="$channel" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="preferredLanguage" styleClass="cell_small_label" text="$preferredLanguage" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="addedOn" styleClass="cell_small_label" text="$addedOn" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="note" styleClass="cell_small_label" text="$note" wrapText="true" maxWidth="Infinity" />
+            <Label fx:id="archivalStatus" styleClass="cell_small_label" text="[ARCHIVED]" wrapText="true" maxWidth="Infinity" />
+        </VBox>
+    </GridPane>
 </HBox>
