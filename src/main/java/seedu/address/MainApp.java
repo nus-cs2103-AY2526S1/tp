@@ -1,11 +1,14 @@
 package seedu.address;
 
 import java.io.IOException;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.logging.Logger;
 
 import javafx.application.Application;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import seedu.address.commons.core.Config;
 import seedu.address.commons.core.LogsCenter;
@@ -15,7 +18,6 @@ import seedu.address.commons.util.ConfigUtil;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.Logic;
 import seedu.address.logic.LogicManager;
-import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
@@ -25,11 +27,13 @@ import seedu.address.model.util.SampleDataUtil;
 import seedu.address.storage.AddressBookStorage;
 import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
+import seedu.address.storage.LoadReport;
 import seedu.address.storage.Storage;
 import seedu.address.storage.StorageManager;
 import seedu.address.storage.UserPrefsStorage;
 import seedu.address.ui.Ui;
 import seedu.address.ui.UiManager;
+
 
 /**
  * Runs the application.
@@ -37,7 +41,6 @@ import seedu.address.ui.UiManager;
 public class MainApp extends Application {
 
     public static final Version VERSION = new Version(0, 2, 2, true);
-
     private static final Logger logger = LogsCenter.getLogger(MainApp.class);
 
     protected Ui ui;
@@ -61,52 +64,54 @@ public class MainApp extends Application {
         storage = new StorageManager(addressBookStorage, userPrefsStorage);
 
         model = initModelManager(storage, userPrefs);
-
         logic = new LogicManager(model, storage);
-
         ui = new UiManager(logic);
     }
 
-    /**
-     * Returns a {@code ModelManager} with the data from {@code storage}'s address book and {@code userPrefs}. <br>
-     * The data from the sample address book will be used instead if {@code storage}'s address book is not found,
-     * or an empty address book will be used instead if errors occur when reading {@code storage}'s address book.
-     */
-    private Model initModelManager(Storage storage, ReadOnlyUserPrefs userPrefs) {
-        logger.info("Using data file : " + storage.getAddressBookFilePath());
-
-        Optional<ReadOnlyAddressBook> addressBookOptional;
+    private Model initModelManager(Storage storageArg, ReadOnlyUserPrefs userPrefs) {
+        logger.info("Using data file : " + storageArg.getAddressBookFilePath());
         ReadOnlyAddressBook initialData;
         try {
-            addressBookOptional = storage.readAddressBook();
-            if (!addressBookOptional.isPresent()) {
-                logger.info("Creating a new data file " + storage.getAddressBookFilePath()
-                        + " populated with a sample AddressBook.");
+            var dataPath = storageArg.getAddressBookFilePath();
+            if (!Files.exists(dataPath)) {
+                logger.info("Creating a new data file " + dataPath + " populated with a sample AddressBook.");
+                ReadOnlyAddressBook sample = SampleDataUtil.getSampleAddressBook();
+                initialData = sample;
+                try {
+                    storageArg.saveAddressBook(sample);
+                } catch (AccessDeniedException ade) {
+                    logger.warning(String.format("Could not save sample data to %s due to insufficient permissions.",
+                            dataPath));
+                } catch (IOException ioe) {
+                    logger.warning(String.format("Could not save sample data: %s", ioe.getMessage()));
+                }
+            } else {
+                LoadReport report = storageArg.readAddressBookWithReport();
+                initialData = report.getModelData().getAddressBook();
+                logger.info("Invalid entries detected: " + report.getInvalids().size());
             }
-            initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
-        } catch (DataLoadingException e) {
-            logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
-                    + " Will be starting with an empty AddressBook.");
-            initialData = new AddressBook();
-        }
 
+        } catch (seedu.address.commons.exceptions.DataLoadingException e) {
+            logger.warning("Data file at " + storageArg.getAddressBookFilePath()
+                    + " could not be loaded. Will be starting with an empty AddressBook.");
+            initialData = new seedu.address.model.AddressBook();
+        } catch (Exception e) {
+            logger.warning("Unexpected error loading data: " + e.getMessage());
+            initialData = new seedu.address.model.AddressBook();
+        }
         return new ModelManager(initialData, userPrefs);
     }
 
-    private void initLogging(Config config) {
-        LogsCenter.init(config);
+    private void initLogging(Config cfg) {
+        LogsCenter.init(cfg);
     }
 
     /**
-     * Returns a {@code Config} using the file at {@code configFilePath}. <br>
-     * The default file path {@code Config#DEFAULT_CONFIG_FILE} will be used instead
-     * if {@code configFilePath} is null.
+     * Loads config from file or returns default config.
      */
     protected Config initConfig(Path configFilePath) {
         Config initializedConfig;
-        Path configFilePathUsed;
-
-        configFilePathUsed = Config.DEFAULT_CONFIG_FILE;
+        Path configFilePathUsed = Config.DEFAULT_CONFIG_FILE;
 
         if (configFilePath != null) {
             logger.info("Custom Config file specified " + configFilePath);
@@ -122,12 +127,11 @@ public class MainApp extends Application {
             }
             initializedConfig = configOptional.orElse(new Config());
         } catch (DataLoadingException e) {
-            logger.warning("Config file at " + configFilePathUsed + " could not be loaded."
-                    + " Using default config properties.");
+            logger.warning("Config file at " + configFilePathUsed
+                    + " could not be loaded. Using default config properties.");
             initializedConfig = new Config();
         }
 
-        //Update config file in case it was missing to begin with or there are new/unused fields
         try {
             ConfigUtil.saveConfig(initializedConfig, configFilePathUsed);
         } catch (IOException e) {
@@ -136,31 +140,140 @@ public class MainApp extends Application {
         return initializedConfig;
     }
 
+    private seedu.address.model.AddressBook toValidOnly(seedu.address.storage.LoadReport report) {
+        java.util.Set<Integer> badIdx = report.getInvalids().stream()
+                .map(seedu.address.storage.LoadReport.InvalidPersonEntry::index)
+                .collect(java.util.stream.Collectors.toCollection(java.util.LinkedHashSet::new));
+        seedu.address.model.AddressBook filtered = new seedu.address.model.AddressBook();
+        java.util.List<seedu.address.model.person.Person> persons =
+                report.getModelData().getAddressBook().getPersonList();
+        for (int i = 0; i < persons.size(); i++) {
+            if (!badIdx.contains(i)) {
+                filtered.addPerson(persons.get(i));
+            }
+        }
+        return filtered;
+    }
+
     /**
-     * Returns a {@code UserPrefs} using the file at {@code storage}'s user prefs file path,
-     * or a new {@code UserPrefs} with default configuration if errors occur when
-     * reading from the file.
+     * Builds a human-readable summary for invalid entries detected in the loaded data.
+     * <p>
+     * The summary contains overall statistics followed by per-index details.
+     * For each person index, this method prints either:
+     * <ul>
+     *   <li>the collected reasons when there is no base-field error (e.g.,
+     *   duplicates or only properties issues), or</li>
+     *   <li>only the invalid field section when base fields (name, phone, email, address)
+     *   are invalid, to avoid duplication.</li>
+     * </ul>
+     *
+     * @param report the {@code LoadReport} containing model data and invalid person entries
+     * @return a formatted summary string to display in the UI
      */
-    protected UserPrefs initPrefs(UserPrefsStorage storage) {
-        Path prefsFilePath = storage.getUserPrefsFilePath();
+    private String buildInvalidSummary(seedu.address.storage.LoadReport report) {
+        var byIdx = report.getInvalids().stream().collect(
+                java.util.stream.Collectors.groupingBy(
+                        seedu.address.storage.LoadReport.InvalidPersonEntry::index,
+                        java.util.TreeMap::new,
+                        java.util.stream.Collectors.toList()
+                )
+        );
+
+        int invalidPersonCount = byIdx.size();
+        int invalidRecordCount = report.getInvalids().size();
+        int validCount = report.getModelData().getAddressBook().getPersonList().size();
+        int total = validCount + invalidPersonCount;
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("Some entries in your data file are invalid and will be ignored.\n\n")
+                .append(String.format("Total persons: %d\n", total))
+                .append(String.format("Invalid persons (ignored): %d\n", invalidPersonCount))
+                .append(String.format("Valid persons (loaded): %d\n", validCount))
+                .append(String.format("Invalid records: %d\n\n", invalidRecordCount))
+                .append("Details by person index:\n\n");
+
+        java.util.List<String> allFields =
+                java.util.Arrays.asList("name", "phone", "email", "address", "properties");
+
+        for (var e : byIdx.entrySet()) {
+            int idx = e.getKey();
+            var entries = e.getValue();
+
+            sb.append(String.format("• Person #%d\n", idx + 1));
+
+            java.util.Set<String> reasons = new java.util.LinkedHashSet<>();
+            for (var inv : entries) {
+                reasons.add(inv.reason());
+            }
+
+            java.util.Set<String> badFields = new java.util.LinkedHashSet<>();
+            for (String f : allFields) {
+                for (var inv : entries) {
+                    if (inv.fieldInvalid(f)) {
+                        badFields.add(f);
+                        break;
+                    }
+                }
+            }
+
+            boolean hasBaseFieldIssue = badFields.stream()
+                    .anyMatch(f -> f.equals("name") || f.equals("phone") || f.equals("email") || f.equals("address"));
+
+            if (!hasBaseFieldIssue) {
+                for (String r : reasons) {
+                    sb.append("  - Reason: ").append(r).append("\n");
+                }
+            }
+
+            if (!badFields.isEmpty()) {
+                sb.append("  - Invalid fields: ").append(String.join(", ", badFields)).append("\n");
+
+                for (String f : badFields) {
+                    String msg;
+                    if (f.equals("name")) {
+                        msg = seedu.address.model.person.Name.MESSAGE_CONSTRAINTS;
+                    } else if (f.equals("phone")) {
+                        msg = seedu.address.model.person.Phone.MESSAGE_CONSTRAINTS;
+                    } else if (f.equals("email")) {
+                        msg = seedu.address.model.person.Email.SHORT_MESSAGE_CONSTRAINTS;
+                    } else if (f.equals("address")) {
+                        msg = seedu.address.model.person.Address.MESSAGE_CONSTRAINTS;
+                    } else {
+                        msg = "Property names in 'owned' or 'interested' must refer to existing properties.";
+                    }
+                    String prettyMsg = msg.replaceAll("(?m)^", "        ");
+                    sb.append("    - ").append(f).append(":\n").append(prettyMsg).append("\n");
+                }
+            }
+
+            sb.append("\n");
+        }
+
+        return sb.toString();
+    }
+
+    /**
+     * Loads user preferences from storage or returns defaults.
+     */
+    protected UserPrefs initPrefs(UserPrefsStorage storageArg) {
+        Path prefsFilePath = storageArg.getUserPrefsFilePath();
         logger.info("Using preference file : " + prefsFilePath);
 
         UserPrefs initializedPrefs;
         try {
-            Optional<UserPrefs> prefsOptional = storage.readUserPrefs();
+            Optional<UserPrefs> prefsOptional = storageArg.readUserPrefs();
             if (!prefsOptional.isPresent()) {
                 logger.info("Creating new preference file " + prefsFilePath);
             }
             initializedPrefs = prefsOptional.orElse(new UserPrefs());
         } catch (DataLoadingException e) {
-            logger.warning("Preference file at " + prefsFilePath + " could not be loaded."
-                    + " Using default preferences.");
+            logger.warning("Preference file at " + prefsFilePath
+                    + " could not be loaded. Using default preferences.");
             initializedPrefs = new UserPrefs();
         }
 
-        //Update prefs file in case it was missing to begin with or there are new/unused fields
         try {
-            storage.saveUserPrefs(initializedPrefs);
+            storageArg.saveUserPrefs(initializedPrefs);
         } catch (IOException e) {
             logger.warning("Failed to save config file : " + StringUtil.getDetails(e));
         }
@@ -170,7 +283,31 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        logger.info("Starting AddressBook " + MainApp.VERSION);
+        logger.info("Starting AddressBook " + VERSION);
+        primaryStage.setScene(new javafx.scene.Scene(new javafx.scene.Group()));
+        try {
+            var report = storage.readAddressBookWithReport();
+            int invalidCount = report.getInvalids().size();
+            logger.info("Invalid entry count at startup: " + invalidCount);
+            if (invalidCount > 0) {
+                String summary = buildInvalidSummary(report);
+                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
+                        javafx.scene.control.Alert.AlertType.INFORMATION);
+                alert.initOwner(primaryStage);
+                alert.initModality(Modality.APPLICATION_MODAL);
+                alert.setTitle("Invalid Entries Detected");
+                alert.setHeaderText("Some entries in your data file are invalid and will be ignored.");
+                javafx.scene.control.TextArea ta = new javafx.scene.control.TextArea(summary);
+                ta.setEditable(false);
+                ta.setWrapText(true);
+                ta.setPrefRowCount(18);
+                alert.getDialogPane().setContent(ta);
+                alert.getDialogPane().setMinWidth(640);
+                alert.showAndWait();
+            }
+        } catch (seedu.address.commons.exceptions.DataLoadingException e) {
+            logger.warning("Load report failed: " + e.getMessage());
+        }
         ui.start(primaryStage);
     }
 

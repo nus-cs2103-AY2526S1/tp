@@ -15,8 +15,89 @@ import seedu.address.commons.core.LogsCenter;
  */
 public class HelpWindow extends UiPart<Stage> {
 
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
-    public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
+    public static final String BUTTON_MESSAGE = "Copy URL";
+    public static final String COPY_SUCCESSFUL_MESSAGE = "URL Copied!";
+    public static final String USERGUIDE_URL = "https://ay2526s1-cs2103t-w12-4.github.io/tp/UserGuide.html";
+    public static final String HELP_MESSAGE = "EstateSearch Help\n\n"
+            + "========================\n"
+            + "  COMMAND SUMMARY\n"
+            + "========================\n\n"
+
+            // Managing Contacts
+            + "--- Managing Clients ---\n"
+            + "add: Adds a new client to EstateSearch.\n"
+            + "  Format: add n/NAME p/PHONE e/EMAIL a/ADDRESS [t/TAG]...\n"
+            + "  Example: add n/John Doe p/98765432 e/johnd@example.com a/311, Clementi Ave 2 t/buyer\n\n"
+
+            + "edit: Edits an existing client by their index number.\n"
+            + "  Format: edit INDEX [n/NAME] [p/PHONE] [e/EMAIL] [a/ADDRESS] [t/TAG]...\n"
+            + "  Example: edit 1 p/91234567 e/new.email@example.com\n\n"
+
+            + "delete: Deletes a client by their index number.\n"
+            + "  Format: delete PERSON INDEX\n"
+            + "  Example: delete 2\n\n"
+
+            + "clear: Clears all clients from the address book.\n"
+            + "  Format: clear\n"
+            + "  >> WARNING: This command is irreversible! <<\n\n"
+
+            //Managing Properties
+            + "--- Managing Properties ---\n"
+            + "addp: Adds a new property to EstateSearch.\n"
+            + "  Format: addp a/ADDRESS pr/PRICE n/PROPERTY NAME\n"
+            + "  Example: addp a/123, Example St, #01-01 pr/500000 n/Hillside Villa\n\n"
+
+            + "deletep: Deletes a property by their index number.\n"
+            + "  Format: deletep PROPERTY INDEX\n"
+            + "  Example: deletep 2\n\n"
+
+            + "editp: Edits an existing property by their index number.\n"
+            + "  Format: editp INDEX [n/PROPERTY NAME] [a/ADDRESS] [pr/PRICE]\n"
+            + "  Example: editp 1 pr/550000 a/456, New St, #02-02\n\n"
+
+            // Managing client-property relations
+            + "--- Managing Client-Property Relations ---\n"
+            + "setip: Sets an interested property for a client.\n"
+            + "  Format: setip PERSON INDEX n/PROPERTY NAME \n"
+            + "  Example: setip 1 n/Hillside Villa\n\n"
+
+            + "setop: Sets an owned property for a client.\n"
+            + "  Format: setop PERSON INDEX n/PROPERTY NAME \n"
+            + "  Example: setop 1 n/Hillside Villa\n\n"
+
+            + "deleteip: Deletes an interested property from a client.\n"
+            + "  Format: deleteip PERSON INDEX n/PROPERTY NAME \n"
+            + "  Example: deleteip 1 n/Hillside Villa\n\n"
+
+            + "deleteop: Deletes an owned property from a client.\n"
+            + "  Format: deleteop PERSON INDEX n/PROPERTY NAME \n"
+            + "  Example: deleteop 1 n/Hillside Villa\n\n"
+
+            // Viewing Data
+            + "--- Viewing Data ---\n"
+            + "list: Shows a list of all clients.\n"
+            + "  Format: list\n\n"
+
+            + "listp: Shows a list of all properties.\n"
+            + "  Format: listp\n\n"
+
+            + "find: Finds clients who match all given criteria (case-insensitive).\n"
+            + "  Format: find [n/KEYWORD]... [t/KEYWORD]...\n"
+            + "  Example: find n/Alex t/buyer\n\n"
+
+            + "findp: Finds properties that match all given criteria (case-insensitive).\n"
+            + "  Format: findp n/PROPERTY NAME\n"
+            + "  Example: findp n/Chapel Hill House\n\n"
+
+            // Application Commands
+            + "--- Application ---\n"
+            + "help: Shows this help menu.\n"
+            + "  Format: help\n\n"
+
+            + "exit: Exits the application.\n"
+            + "  Format: exit\n\n";
+
+    public static final String URL_MESSAGE = "For more information refer to the user guide:";
 
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
     private static final String FXML = "HelpWindow.fxml";
@@ -27,6 +108,9 @@ public class HelpWindow extends UiPart<Stage> {
     @FXML
     private Label helpMessage;
 
+    @FXML
+    private Label urlMessage;
+
     /**
      * Creates a new HelpWindow.
      *
@@ -35,6 +119,7 @@ public class HelpWindow extends UiPart<Stage> {
     public HelpWindow(Stage root) {
         super(FXML, root);
         helpMessage.setText(HELP_MESSAGE);
+        urlMessage.setText(URL_MESSAGE);
     }
 
     /**
@@ -63,6 +148,7 @@ public class HelpWindow extends UiPart<Stage> {
      *     </ul>
      */
     public void show() {
+        copyButton.setText(BUTTON_MESSAGE);
         logger.fine("Showing help page about the application.");
         getRoot().show();
         getRoot().centerOnScreen();
@@ -98,5 +184,6 @@ public class HelpWindow extends UiPart<Stage> {
         final ClipboardContent url = new ClipboardContent();
         url.putString(USERGUIDE_URL);
         clipboard.setContent(url);
+        copyButton.setText(COPY_SUCCESSFUL_MESSAGE);
     }
 }

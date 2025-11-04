@@ -8,7 +8,9 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
@@ -16,6 +18,8 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.ui.person.PersonListPanel;
+import seedu.address.ui.property.PropertyListPanel;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -32,6 +36,7 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private PropertyListPanel propertyListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -42,7 +47,13 @@ public class MainWindow extends UiPart<Stage> {
     private MenuItem helpMenuItem;
 
     @FXML
-    private StackPane personListPanelPlaceholder;
+    private VBox contentList;
+
+    @FXML
+    private AnchorPane personListPanelPlaceholder;
+
+    @FXML
+    private AnchorPane propertyListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -112,6 +123,23 @@ public class MainWindow extends UiPart<Stage> {
     void fillInnerParts() {
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        AnchorPane.setTopAnchor(personListPanel.getRoot(), 0.0);
+        AnchorPane.setBottomAnchor(personListPanel.getRoot(), 0.0);
+        AnchorPane.setLeftAnchor(personListPanel.getRoot(), 0.0);
+        AnchorPane.setRightAnchor(personListPanel.getRoot(), 0.0);
+
+        propertyListPanel = new PropertyListPanel(logic.getFilteredPropertyList());
+        propertyListPanelPlaceholder.getChildren().add(propertyListPanel.getRoot());
+        AnchorPane.setTopAnchor(propertyListPanel.getRoot(), 0.0);
+        AnchorPane.setBottomAnchor(propertyListPanel.getRoot(), 0.0);
+        AnchorPane.setLeftAnchor(propertyListPanel.getRoot(), 0.0);
+        AnchorPane.setRightAnchor(propertyListPanel.getRoot(), 0.0);
+
+        // Show both Person & Property list panels by default
+        personListPanelPlaceholder.setVisible(true);
+        personListPanelPlaceholder.setManaged(true);
+        propertyListPanelPlaceholder.setVisible(true);
+        propertyListPanelPlaceholder.setManaged(true);
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -167,6 +195,10 @@ public class MainWindow extends UiPart<Stage> {
         return personListPanel;
     }
 
+    public PropertyListPanel getPropertyListPanel() {
+        return propertyListPanel;
+    }
+
     /**
      * Executes the command and returns the result.
      *
@@ -185,7 +217,6 @@ public class MainWindow extends UiPart<Stage> {
             if (commandResult.isExit()) {
                 handleExit();
             }
-
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);

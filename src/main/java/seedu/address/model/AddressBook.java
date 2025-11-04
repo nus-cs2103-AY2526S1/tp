@@ -8,6 +8,10 @@ import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.UniquePersonList;
+import seedu.address.model.property.Property;
+import seedu.address.model.property.UniquePropertyList;
+import seedu.address.model.property.exceptions.DuplicatePropertyException;
+import seedu.address.model.property.exceptions.PropertyNotFoundException;
 
 /**
  * Wraps all data at the address-book level
@@ -16,7 +20,7 @@ import seedu.address.model.person.UniquePersonList;
 public class AddressBook implements ReadOnlyAddressBook {
 
     private final UniquePersonList persons;
-
+    private final UniquePropertyList properties;
     /*
      * The 'unusual' code block below is a non-static initialization block, sometimes used to avoid duplication
      * between constructors. See https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
@@ -26,6 +30,7 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     {
         persons = new UniquePersonList();
+        properties = new UniquePropertyList();
     }
 
     public AddressBook() {}
@@ -36,6 +41,8 @@ public class AddressBook implements ReadOnlyAddressBook {
     public AddressBook(ReadOnlyAddressBook toBeCopied) {
         this();
         resetData(toBeCopied);
+        properties.setProperties(toBeCopied.getPropertyList());
+
     }
 
     //// list overwrite operations
@@ -55,6 +62,7 @@ public class AddressBook implements ReadOnlyAddressBook {
         requireNonNull(newData);
 
         setPersons(newData.getPersonList());
+        setProperties(newData.getPropertyList());
     }
 
     //// person-level operations
@@ -94,6 +102,65 @@ public class AddressBook implements ReadOnlyAddressBook {
         persons.remove(key);
     }
 
+
+    //// property-level operations
+
+    /**
+     * Returns true if the address book contains an equivalent property as the given argument.
+     *
+     * @param property the property to check for presence in this address book
+     * @return true if an equivalent property exists in the address book, false otherwise
+     * @throws NullPointerException if {@code property} is null
+     */
+    public boolean hasProperty(Property property) {
+        requireNonNull(property);
+        return properties.contains(property);
+    }
+
+    /**
+     * Adds the given property to the address book.
+     * The property must not already exist in the address book.
+     *
+     * @param property the property to add
+     * @throws NullPointerException if {@code property} is null
+     * @throws DuplicatePropertyException if the property already exists in the address book
+     */
+    public void addProperty(Property property) {
+        properties.add(property);
+    }
+
+    /**
+     * Replaces the given property {@code target} in the list with {@code editedProperty}.
+     * {@code target} must exist in the address book.
+     * The property identity of {@code editedProperty} must not be the same as another
+     *  existing property in the address book.
+     */
+    public void setProperty(Property target, Property editedProperty) {
+        requireNonNull(editedProperty);
+
+        properties.setProperty(target, editedProperty);
+    }
+
+    /**
+     * Replaces the contents of the property list with {@code properties}.
+     * {@code properties} must not contain duplicate properties.
+     */
+    public void setProperties(List<Property> properties) {
+        this.properties.setProperties(properties);
+    }
+
+    /**
+     * Removes the equivalent property from the address book.
+     * The property must exist in the address book.
+     *
+     * @param toRemove the property to remove
+     * @throws NullPointerException if {@code toRemove} is null
+     * @throws PropertyNotFoundException if the property does not exist in the address book
+     */
+    public void removeProperty(Property toRemove) {
+        properties.remove(toRemove);
+    }
+
     //// util methods
 
     @Override
@@ -109,6 +176,11 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     @Override
+    public ObservableList<Property> getPropertyList() {
+        return properties.asUnmodifiableObservableList();
+    }
+
+    @Override
     public boolean equals(Object other) {
         if (other == this) {
             return true;
@@ -120,7 +192,7 @@ public class AddressBook implements ReadOnlyAddressBook {
         }
 
         AddressBook otherAddressBook = (AddressBook) other;
-        return persons.equals(otherAddressBook.persons);
+        return persons.equals(otherAddressBook.persons) && properties.equals(otherAddressBook.properties);
     }
 
     @Override

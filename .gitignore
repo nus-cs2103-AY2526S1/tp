@@ -21,3 +21,16 @@ src/test/data/sandbox/
 # MacOS custom attributes files created by Finder
 .DS_Store
 docs/_site/
+docs/_markbind/logs/
+bin/
+build/
+out/
+.gradle/
+*.class
+*.log
+bin/
+build/
+out/
+.gradle/
+*.class
+*.log

@@ -9,29 +9,34 @@ import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
-import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.ClearCommand;
-import seedu.address.logic.commands.DeleteCommand;
-import seedu.address.logic.commands.EditCommand;
-import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.commands.ExitCommand;
-import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.ExportCommand;
 import seedu.address.logic.commands.HelpCommand;
-import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.person.AddCommand;
+import seedu.address.logic.commands.person.DeleteCommand;
+import seedu.address.logic.commands.person.EditCommand;
+import seedu.address.logic.commands.person.EditCommand.EditPersonDescriptor;
+import seedu.address.logic.commands.person.FindCommand;
+import seedu.address.logic.commands.person.ListCommand;
+import seedu.address.logic.commands.property.DeletePropertyCommand;
+import seedu.address.logic.commands.property.EditPropertyCommand;
+import seedu.address.logic.commands.property.FindPropertyCommand;
+import seedu.address.logic.commands.property.ListPropertyCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
+import seedu.address.model.property.PropertyNameContainsKeywordsPredicate;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
 import seedu.address.testutil.PersonUtil;
 
 public class AddressBookParserTest {
 
-    private final AddressBookParser parser = new AddressBookParser();
+    private final EstateSearchParser parser = new EstateSearchParser();
 
     @Test
     public void parseCommand_add() throws Exception {
@@ -72,8 +77,24 @@ public class AddressBookParserTest {
     public void parseCommand_find() throws Exception {
         List<String> keywords = Arrays.asList("foo", "bar", "baz");
         FindCommand command = (FindCommand) parser.parseCommand(
-                FindCommand.COMMAND_WORD + " " + keywords.stream().collect(Collectors.joining(" ")));
-        assertEquals(new FindCommand(new NameContainsKeywordsPredicate(keywords)), command);
+                FindCommand.COMMAND_WORD + " n/" + String.join(" ", keywords));
+        assertEquals(new FindCommand(new NameContainsKeywordsPredicate(keywords), "name", "foo bar baz"), command);
+    }
+
+    @Test
+    public void parseCommand_findp() throws Exception {
+        List<String> keywords = Arrays.asList("foo", "bar", "baz");
+        FindPropertyCommand command = (FindPropertyCommand) parser.parseCommand(
+                FindPropertyCommand.COMMAND_WORD + " n/" + String.join(" ", keywords));
+        assertEquals(new FindPropertyCommand(new PropertyNameContainsKeywordsPredicate(keywords)), command);
+    }
+
+    @Test
+    public void parseCommand_export() throws Exception {
+        String fileName = "foo";
+        ExportCommand command = (ExportCommand) parser.parseCommand(
+                ExportCommand.COMMAND_WORD + " " + fileName);
+        assertEquals(new ExportCommand(fileName), command);
     }
 
     @Test
@@ -89,6 +110,11 @@ public class AddressBookParserTest {
     }
 
     @Test
+    public void parseCommand_listProperty() throws Exception {
+        assertTrue(parser.parseCommand(ListPropertyCommand.COMMAND_WORD) instanceof ListPropertyCommand);
+    }
+
+    @Test
     public void parseCommand_unrecognisedInput_throwsParseException() {
         assertThrows(ParseException.class, String.format(MESSAGE_INVALID_COMMAND_FORMAT, HelpCommand.MESSAGE_USAGE), ()
             -> parser.parseCommand(""));
@@ -97,5 +123,19 @@ public class AddressBookParserTest {
     @Test
     public void parseCommand_unknownCommand_throwsParseException() {
         assertThrows(ParseException.class, MESSAGE_UNKNOWN_COMMAND, () -> parser.parseCommand("unknownCommand"));
+    }
+
+    @Test
+    public void parseCommand_editProperty_returnsEditPropertyCommand() throws Exception {
+        // Example edit property: editp 1 n/NewName a/New Address p/150000
+        String input = EditPropertyCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased()
+                + " n/NewName a/New Address p/150000";
+        assertTrue(parser.parseCommand(input) instanceof EditPropertyCommand);
+    }
+
+    @Test
+    public void parseCommand_deleteProperty_returnsDeletePropertyCommand() throws Exception {
+        String input = DeletePropertyCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased();
+        assertTrue(parser.parseCommand(input) instanceof DeletePropertyCommand);
     }
 }
