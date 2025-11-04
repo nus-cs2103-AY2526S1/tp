@@ -1,59 +1,61 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Jason Lim
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/rizrn.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/rizrn)]
+[[portfolio](team/rizrn.md)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Contact-event linking, Integration & testing
 
-### Jean Doe
+### Cai Zhouxuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/czx123.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/CZX123)]
+[[portfolio](team/czx123.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Contact CRUD logic, UI improvements, Release management
+
+### Yi Jie
+
+<img src="images/ywijie.png" width="200px">
+
+[[github](http://github.com/ywijie)] [[portfolio](team/ywijie.md)]
+
+* Role: Developer
+* Responsibilities: UI design & implementation, Event export logic
+
+### Darien Tan
+
+<img src="images/reven0n.png" width="200px">
+
+[[github](http://github.com/reven0n)]
+[[portfolio](team/reven0n.md)]
+
+* Role: Developer
+* Responsibilities: Event CRUD logic, Contact-event linking
+
+### Zibin
+
+<img src="images/asaiyume.png" width="200px">
+
+[[github](http://github.com/asaiyume)]
+[[portfolio](team/asaiyume.md)]
+
+* Role: Developer
+* Responsibilities: Models & abstraction, Documentation, Code quality

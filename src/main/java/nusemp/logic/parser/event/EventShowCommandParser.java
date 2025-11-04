@@ -1,0 +1,29 @@
+package nusemp.logic.parser.event;
+
+import static nusemp.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
+
+import nusemp.commons.core.index.Index;
+import nusemp.logic.commands.event.EventShowCommand;
+import nusemp.logic.parser.Parser;
+import nusemp.logic.parser.ParserUtil;
+import nusemp.logic.parser.exceptions.ParseException;
+
+/**
+ * Parses input arguments and creates a new EventShowCommand object
+ */
+public class EventShowCommandParser implements Parser<EventShowCommand> {
+    /**
+     * Parses the given {@code String} of arguments in the context of the EventShowCommand
+     * and returns a EventShowCommand object for execution.
+     * @throws ParseException if the user input does not conform the expected format
+     */
+    public EventShowCommand parse(String args) throws ParseException {
+        String trimmedArgs = args.trim();
+        if (trimmedArgs.isEmpty()) {
+            throw new ParseException(
+                    String.format(MESSAGE_INVALID_COMMAND_FORMAT, EventShowCommand.MESSAGE_USAGE));
+        }
+        Index index = ParserUtil.parseIndex(trimmedArgs);
+        return new EventShowCommand(index);
+    }
+}
