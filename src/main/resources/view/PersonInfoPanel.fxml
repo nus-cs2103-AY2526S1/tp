@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.VBox?>
+
+<?import javafx.scene.control.Separator?>
+<ScrollPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+            fitToWidth="true" fitToHeight="false" vbarPolicy="ALWAYS" styleClass="background">
+    <content>
+        <VBox fx:id="infoBox" spacing="8" alignment="TOP_LEFT" fillWidth="true"
+              styleClass="background" style="-fx-padding: 12;">
+            <Label fx:id="name" styleClass="label-header" wrapText="true"/>
+            <VBox spacing="8">
+                <Label fx:id="phoneLabel" text="Phone:" styleClass="label-info-type"/>
+                <Hyperlink fx:id="phone" styleClass="label-bright" onAction="#onPhoneClick"/>
+            </VBox>
+            <VBox spacing="8">
+                <Label fx:id="telegramLabel" text="Telegram:" styleClass="label-info-type"/>
+                <Hyperlink fx:id="telegram" styleClass="label-bright" onAction="#onTelegramClick"/>
+            </VBox>
+            <VBox spacing="8">
+                <Label fx:id="addressLabel" text="Address:" styleClass="label-info-type"/>
+                <Label fx:id="address" styleClass="label-bright"/>
+            </VBox>
+            <VBox spacing="8">
+                <Label fx:id="emailLabel" text="Email:" styleClass="label-info-type"/>
+                <Hyperlink fx:id="email" styleClass="label-bright" onAction="#onEmailClick"/>
+            </VBox>
+            <FlowPane fx:id="tags" hgap="8" vgap="8" id="tags"/>
+
+            <!-- Statistics box: defined in FXML so labels/styles come from CSS. Hidden by default. -->
+            <VBox fx:id="statsBox" spacing="12" visible="false" managed="false">
+                <VBox spacing="2">
+                    <Label text="Total contacts" styleClass="label-info-type"/>
+                    <Label fx:id="totalContactsValue" styleClass="label-bright"/>
+                </VBox>
+                <VBox spacing="4">
+                    <Label fx:id="statsTagsLabel" text="Top tags" styleClass="label-info-type"/>
+                    <FlowPane fx:id="statTagFlow" hgap="8" vgap="8" id="tags"/>
+                </VBox>
+                <VBox spacing="4">
+                    <Label text="Most common email domain" styleClass="label-info-type"/>
+                    <Label fx:id="statsEmailValue" styleClass="label-bright"/>
+                </VBox>
+                <VBox spacing="6">
+                    <Label text="Person with most logs" styleClass="label-info-type"/>
+                    <Label fx:id="statsLogValue" styleClass="label-bright"/>
+                </VBox>
+            </VBox>
+
+            <Separator/>
+            <VBox spacing="8" prefWidth="300.0">
+                <Label fx:id="notesLabel" text="Notes:" styleClass="label-info-type"/>
+                <Label fx:id="note" styleClass="label-bright" wrapText="true"
+                       maxWidth="Infinity" maxHeight="Infinity" VBox.vgrow="ALWAYS"/>
+            </VBox>
+            <Separator></Separator>
+            <VBox spacing="8" prefWidth="300.0">
+                <Label fx:id="logLabel" text="Interaction Log:" styleClass="label-info-type"/>
+                <VBox fx:id="logContainer" spacing="4" maxWidth="Infinity" fillWidth="true"/>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

@@ -32,6 +32,7 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private PersonInfoPanel personInfoPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -43,6 +44,9 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane personListPanelPlaceholder;
+
+    @FXML
+    private StackPane personInfoPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -113,6 +117,9 @@ public class MainWindow extends UiPart<Stage> {
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
+        personInfoPanel = new PersonInfoPanel(logic.getAddressBook());
+        personInfoPanelPlaceholder.getChildren().add(personInfoPanel.getRoot());
+
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
@@ -121,6 +128,10 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        personListPanel.getPersonListView().getSelectionModel().selectedItemProperty().addListener((
+                obs, oldPerson, newPerson)
+                -> personInfoPanel.displayPerson(newPerson));
     }
 
     /**
@@ -174,6 +185,7 @@ public class MainWindow extends UiPart<Stage> {
      */
     private CommandResult executeCommand(String commandText) throws CommandException, ParseException {
         try {
+            var selectedPerson = personListPanel.getPersonListView().getSelectionModel().getSelectedItem();
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
@@ -182,8 +194,26 @@ public class MainWindow extends UiPart<Stage> {
                 handleHelp();
             }
 
+            if (commandResult.isShowStats()) {
+                personListPanel.getPersonListView().getSelectionModel().clearSelection();
+                personInfoPanel.displayPerson(null);
+            }
+
+            if (!personInfoPanel.getCurrentPersonExists()) {
+                personListPanel.getPersonListView().getSelectionModel().clearSelection();
+                personInfoPanel.displayPerson(null);
+            }
+
             if (commandResult.isExit()) {
                 handleExit();
+            }
+
+            commandResult.getPersonToSelect().ifPresent(personListPanel::selectPerson);
+
+            if (commandText.trim().equalsIgnoreCase("undo")
+                    || commandText.trim().equalsIgnoreCase("redo")
+                    && selectedPerson != null) {
+                personListPanel.selectPerson(selectedPerson);
             }
 
             return commandResult;

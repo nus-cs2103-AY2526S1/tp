@@ -5,9 +5,12 @@ import java.util.Set;
 
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.InteractionLog;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Note;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.TelegramHandle;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -18,14 +21,22 @@ public class PersonBuilder {
 
     public static final String DEFAULT_NAME = "Amy Bee";
     public static final String DEFAULT_PHONE = "85355255";
+    public static final String DEFAULT_TELEGRAM = "";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    // Use an empty default note so persons created from parsed input (no note/ provided)
+    // match the test builders which also default to an empty note.
+    public static final String DEFAULT_NOTE = "";
 
     private Name name;
     private Phone phone;
+    private TelegramHandle telegramHandle;
     private Email email;
     private Address address;
     private Set<Tag> tags;
+    private boolean isPinned;
+    private Note note;
+    private InteractionLog logs;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
@@ -33,9 +44,13 @@ public class PersonBuilder {
     public PersonBuilder() {
         name = new Name(DEFAULT_NAME);
         phone = new Phone(DEFAULT_PHONE);
+        telegramHandle = new TelegramHandle(DEFAULT_TELEGRAM);
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
         tags = new HashSet<>();
+        isPinned = false;
+        note = new Note(DEFAULT_NOTE);
+        logs = new InteractionLog();
     }
 
     /**
@@ -44,9 +59,13 @@ public class PersonBuilder {
     public PersonBuilder(Person personToCopy) {
         name = personToCopy.getName();
         phone = personToCopy.getPhone();
+        telegramHandle = personToCopy.getTelegramHandle();
         email = personToCopy.getEmail();
         address = personToCopy.getAddress();
         tags = new HashSet<>(personToCopy.getTags());
+        isPinned = personToCopy.isPinned();
+        note = personToCopy.getNote();
+        logs = personToCopy.getLogs();
     }
 
     /**
@@ -82,6 +101,14 @@ public class PersonBuilder {
     }
 
     /**
+     * Sets the {@code TelegramHandle} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withTelegram(String handle) {
+        this.telegramHandle = new TelegramHandle(handle);
+        return this;
+    }
+
+    /**
      * Sets the {@code Email} of the {@code Person} that we are building.
      */
     public PersonBuilder withEmail(String email) {
@@ -89,8 +116,24 @@ public class PersonBuilder {
         return this;
     }
 
+    /**
+     * Sets the {@code isPinned} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withPinned(boolean isPinned) {
+        this.isPinned = isPinned;
+        return this;
+    }
+
+    /**
+     * Sets the {@code Note} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withNote(String note) {
+        this.note = new Note(note);
+        return this;
+    }
+
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, phone, telegramHandle, email, address, tags, note, logs, isPinned);
     }
 
 }

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_FILE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
@@ -36,6 +37,12 @@ public class CommandTestUtil {
     public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
     public static final String VALID_TAG_HUSBAND = "husband";
     public static final String VALID_TAG_FRIEND = "friend";
+    public static final String VALID_NOTE_AMY = "Like skiing.";
+    public static final String VALID_NOTE_BOB = "Favourite pastime: Eating";
+    public static final String VALID_FILEPATH_JSON = "src/test/data/ImportTest/validJsonSave.json";
+    public static final String VALID_FILEPATH_CSV = "src/test/data/ImportTest/validCsvSave.csv";
+    public static final String VALID_EXPORT_JSON = "src/test/data/ExportTest/validJsonExport.json";
+    public static final String VALID_EXPORT_CSV = "src/test/data/ExportTest/validCsvExport.csv";
 
     public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
     public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
@@ -47,12 +54,17 @@ public class CommandTestUtil {
     public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
     public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
     public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String FILEPATH_JSON = " " + PREFIX_FILE + VALID_FILEPATH_JSON;
 
     public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
     public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
     public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
     public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
     public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
+    public static final String INVALID_FILEPATH = "src/test/data/ImportTest/invalidFile.json"; // file does not exist
+    public static final String INVALID_FILEPATH_INPUT = " " + PREFIX_FILE
+            + "src/test/data/ImportTest/invalidFile.json"; // file does not exist
+    public static final String INVALID_FILE_TYPE = "src/test/data/ExportTest/invalidFile"; // file is not .json or .csv
 
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";
@@ -79,7 +91,12 @@ public class CommandTestUtil {
         try {
             CommandResult result = command.execute(actualModel);
             assertEquals(expectedCommandResult, result);
-            assertEquals(expectedModel, actualModel);
+            // compare address book and filtered list contents separately to avoid fragile ModelManager.equals
+            AddressBook expectedAddressBook = new AddressBook(expectedModel.getAddressBook());
+            List<Person> expectedFilteredList = new ArrayList<>(expectedModel.getFilteredPersonList());
+
+            assertEquals(expectedAddressBook, actualModel.getAddressBook());
+            assertEquals(expectedFilteredList, actualModel.getFilteredPersonList());
         } catch (CommandException ce) {
             throw new AssertionError("Execution of command should not fail.", ce);
         }

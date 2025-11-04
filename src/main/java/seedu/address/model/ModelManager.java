@@ -4,11 +4,14 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
@@ -22,6 +25,9 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final SortedList<Person> sortedPersons;
+    private final ObservableList<Person> unmodifiableSortedPersons;
+    private final AddressBookVersionHistory versionHistory;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -33,7 +39,15 @@ public class ModelManager implements Model {
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
-        filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        versionHistory = new AddressBookVersionHistory();
+        this.filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        this.sortedPersons = new SortedList<>(filteredPersons);
+        // Set default comparator to show pinned contacts first followed by name ascending
+        this.sortedPersons.setComparator(
+                Comparator.comparing(Person::isPinned).reversed()
+                        .thenComparing(p -> p.getName().fullName, String.CASE_INSENSITIVE_ORDER)
+        );
+        this.unmodifiableSortedPersons = FXCollections.unmodifiableObservableList(sortedPersons);
     }
 
     public ModelManager() {
@@ -119,7 +133,7 @@ public class ModelManager implements Model {
      */
     @Override
     public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+        return unmodifiableSortedPersons;
     }
 
     @Override
@@ -127,6 +141,57 @@ public class ModelManager implements Model {
         requireNonNull(predicate);
         filteredPersons.setPredicate(predicate);
     }
+
+    //=========== Undo ==================================================================================
+
+    @Override
+    public void saveAddressBookState() {
+        versionHistory.saveState(addressBook);
+    }
+
+    @Override
+    public boolean canUndoAddressBook() {
+        return versionHistory.canUndo();
+    }
+
+    @Override
+    public void undoAddressBook() {
+        if (!canUndoAddressBook()) {
+            throw new IllegalStateException("No states available to undo.");
+        }
+        addressBook.resetData(versionHistory.undo(addressBook));
+        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    }
+
+    public boolean canRedoAddressBook() {
+        return versionHistory.canRedo();
+    }
+
+    @Override
+    public void redoAddressBook() {
+        if (!canRedoAddressBook()) {
+            throw new IllegalStateException("No states available to redo.");
+        }
+        addressBook.resetData(versionHistory.redo(addressBook));
+        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    }
+
+    // === For sorting ===
+
+    @Override
+    public ObservableList<Person> getSortedPersonList() {
+        return unmodifiableSortedPersons;
+    };
+
+    @Override
+    public void sortFilteredPersonList(Comparator<Person> comparator) {
+        // Chain the comparator to ensure pinned contacts remain at the top
+        Comparator<Person> pinnedFirstComparator = Comparator.comparing(Person::isPinned).reversed();
+        if (comparator != null) {
+            pinnedFirstComparator = pinnedFirstComparator.thenComparing(comparator);
+        }
+        sortedPersons.setComparator(pinnedFirstComparator);
+    };
 
     @Override
     public boolean equals(Object other) {

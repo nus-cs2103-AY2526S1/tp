@@ -1,6 +1,7 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
@@ -13,7 +14,7 @@ import seedu.address.model.person.Person;
 public interface Model {
     /** {@code Predicate} that always evaluate to true */
     Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
-
+    ObservableList<Person> getSortedPersonList();
     /**
      * Replaces user prefs data with the data in {@code userPrefs}.
      */
@@ -84,4 +85,32 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Saves the current state of the address book for undo functionality.
+     */
+    void saveAddressBookState();
+
+    /**
+     * Returns true if there are address book states to undo.
+     */
+    boolean canUndoAddressBook();
+
+    /**
+     * Restores the address book to the previous state.
+     */
+    void undoAddressBook();
+
+    /**
+     * Returns true if there are address book states to redo.
+     */
+    boolean canRedoAddressBook();
+
+    /**
+     * Transforms address book to latest redo state.
+     */
+    void redoAddressBook();
+
+
+    void sortFilteredPersonList(Comparator<Person> comparator);
 }
