@@ -1,0 +1,82 @@
+{
+  "_comment": "ContactBook save file which contains the same Person values as in TypicalPersons#getTypicalContactBook()",
+  "persons": [
+    {
+      "name": "Alice Pauline",
+      "phone": "94351253",
+      "email": "alice@example.com",
+      "organisation": "NUS",
+      "role": "Student",
+      "categories": ["friends"],
+      "interviews": [
+        { "header": "Google Interview", "location": "Google HQ", "dateTime": "2050-10-15T14:30" }
+      ]
+    },
+    {
+      "name": "Benson Meier",
+      "phone": "98765432",
+      "email": "johnd@example.com",
+      "organisation": "NTU",
+      "role": "Student",
+      "categories": ["owesMoney", "friends"],
+      "interviews": [
+        { "header": "Facebook Interview", "location": "Facebook HQ", "dateTime": "2050-10-15T14:30" }
+      ]
+    },
+    {
+      "name": "Carl Kurz",
+      "phone": "95352563",
+      "email": "heinz@example.com",
+      "organisation": "SMU",
+      "role": "TA",
+      "categories": [],
+      "interviews": [
+        { "header": "Amazon Interview", "location": "Amazon Office", "dateTime": "2050-10-15T14:30" }
+      ]
+    },
+    {
+      "name": "Daniel Meier",
+      "phone": "87652533",
+      "email": "cornelia@example.com",
+      "organisation": "NTU",
+      "role": "Student",
+      "categories": ["friends"],
+      "interviews": [
+        { "header": "Microsoft Interview", "location": "Microsoft Campus", "dateTime": "2050-10-15T14:30" }
+      ]
+    },
+    {
+      "name": "Elle Meyer",
+      "phone": "9482224",
+      "email": "werner@example.com",
+      "organisation": "CAPT",
+      "role": "TA",
+      "categories": [],
+      "interviews": [
+        { "header": "Apple Interview", "location": "Apple Park", "dateTime": "2050-10-15T14:30" }
+      ]
+    },
+    {
+      "name": "Fiona Kunz",
+      "phone": "9482427",
+      "email": "lydia@example.com",
+      "organisation": "RC4",
+      "role": "RF",
+      "categories": [],
+      "interviews": [
+        { "header": "Goldman Interview", "location": "Goldman Sachs Office", "dateTime": "2050-10-15T14:30" }
+      ]
+    },
+    {
+      "name": "George Best",
+      "phone": "9482442",
+      "email": "anna@example.com",
+      "organisation": "CAPT",
+      "role": "Student",
+      "categories": [],
+      "interviews": [
+        { "header": "Uber Interview", "location": "Uber HQ", "dateTime": "2050-10-15T14:30" }
+      ]
+    }
+  ]
+}
