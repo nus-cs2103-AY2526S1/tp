@@ -9,7 +9,7 @@ title: Developer Guide
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+* This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org).
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -72,7 +72,7 @@ The **API** of this component is specified in [`Ui.java`](https://github.com/se-
 
 ![Structure of the UI Component](images/UiClassDiagram.png)
 
-The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
+The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `TagListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
 
 The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
 
@@ -97,6 +97,37 @@ The sequence diagram below illustrates the interactions within the `Logic` compo
 
 <div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
 </div>
+
+The following sequence diagram illustrates how the **Logic** component handles the `findlink` command.
+
+![Interactions Inside the Logic Component for the `filter math j2` Command](images/FilterByTagSequenceDiagram.png)
+
+<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `FilterTagCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
+</div>
+
+The following sequence diagram illustrates how the **Logic** component handles the `findlink` command.
+
+![Interactions Inside the Logic Component for the `findlink n/John Tan` Command](images/FindLinkSequenceDiagram.png)
+
+1. The `LogicManager#execute("findlink n/John Tan")` method receives the user's command input.
+2. The command text is passed to the `AddressBookParser#parseCommand()` method.
+3. The `AddressBookParser` identifies the keyword `findlink` and delegates the parsing to a `FindLinkCommandParser`.
+4. The `FindLinkCommandParser#parse()` method validates the input, extracts the name parameter, and constructs a new `FindLinkCommand` object with the given name.
+5. The `FindLinkCommand#execute(Model)` method is invoked by the `LogicManager`.
+6. During execution:
+    - The `Model` provides the current address book (`getAddressBook()`).
+    - The command retrieves linked contacts from the model (`getLinkedPersons(target)`).
+    - The model updates the displayed list with only those linked contacts (`updateFilteredPersonList(predicateOf(linked))`).
+7. A `CommandResult` is created containing either:
+    - The list of linked contacts, or
+    - A message indicating no linked contacts were found.
+8. This `CommandResult` is returned to the `LogicManager`, which then displays it in the UI.
+
+
+<div markdown="span" class="alert alert-info">:information_source: **Note:** The diagram abstracts away lower-level operations within the Model and UI components to maintain clarity. It focuses on how the `Logic` component parses, constructs, and executes the `findlink` command.
+</div>
+
+---
 
 How the `Logic` component works:
 
@@ -151,101 +182,6 @@ Classes used by multiple components are in the `seedu.address.commons` package.
 
 --------------------------------------------------------------------------------------------------------------------
 
-## **Implementation**
-
-This section describes some noteworthy details on how certain features are implemented.
-
-### \[Proposed\] Undo/redo feature
-
-#### Proposed Implementation
-
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
-
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
-
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
-
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
-
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
-
-![UndoRedoState0](images/UndoRedoState0.png)
-
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
-
-![UndoRedoState1](images/UndoRedoState1.png)
-
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
-
-![UndoRedoState2](images/UndoRedoState2.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
-
-</div>
-
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
-
-![UndoRedoState3](images/UndoRedoState3.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
-
-</div>
-
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
-
-</div>
-
-Similarly, how an undo operation goes through the `Model` component is shown below:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
-
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
-
-</div>
-
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
-
-![UndoRedoState4](images/UndoRedoState4.png)
-
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
-
-![UndoRedoState5](images/UndoRedoState5.png)
-
-The following activity diagram summarizes what happens when a user executes a new command:
-
-<img src="images/CommitActivityDiagram.png" width="250" />
-
-#### Design considerations:
-
-**Aspect: How undo & redo executes:**
-
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
-
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
-
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
-
---------------------------------------------------------------------------------------------------------------------
-
 ## **Documentation, logging, testing, configuration, dev-ops**
 
 * [Documentation guide](Documentation.md)
@@ -262,71 +198,385 @@ _{Explain here how the data archiving feature will be implemented}_
 
 **Target user profile**:
 
+* private tutors
+* teaching multiple small groups or  across academic levels
 * has a need to manage a significant number of contacts
 * prefer desktop apps over other types
 * can type fast
 * prefers typing to mouse interactions
 * is reasonably comfortable using CLI apps
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**:<br>Quickly **organize** and **find** the intended student/parent contact. <br>
+No more digging through a messy contact list — keep lessons running smoothly with clear, structured communication!
 
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
-
-*{More to be added}*
+| Priority | As a …                        | I want to …               | So that I can…                                                 |
+| -------- |-------------------------------| ------------------------- | -------------------------------------------------------------- |
+| `* * *`  | tutor                         | add a new student contact | keep track of the student’s details easily                     |
+| `* * *`  | tutor                         | add a new parent contact  | keep track of the student’s parents’ details easily            |
+| `* * *`  | tutor                         | delete a student’s contact | keep my list clean and up to date                              |
+| `* * *`  | tutor                         | delete a parent’s contact | keep my list clean and up to date                              |
+| `* * *`  | tutor                         | link a student contact with a parent contact | understand and manage their relationship                       |
+| `* * *`  | tutor                         | find a parent’s contact from a student’s contact | contact the parent even when I only have the student’s details |
+| `* * *`  | tutor                         | search by student name    | find a student’s information faster                            |
+| `* * *`  | tutor                         | search by parent name     | find a parent’s information faster                             |
+| `* *`    | tutor with many students      | tag students with their level | manage students based on their level                           |
+| `* *`    | tutor with many students      | tag students with their subject | manage and track students by their subjects                    |
+| `* *`    | tutor with many students      | find all linked contacts (e.g., parents of a student, students of a parent) | easily view relationships without searching manually                                                        |
+| `* *`    | tutor with many students      | tag students with their grades | identify students who need more attention                      |
+| `* *`    | tutor with many students      | tag students by their classes | manage students who are in the same class                      |
+| `* *`    | tutor with a lot of classes   | retrieve contact info of all students in the same class | send class announcements to students quickly                   |
+| `* *`    | tutor                         | search for students by level/subject/grades | target specific students more easily                           |
+| `* *`    | tutor                         | record the preferred communication method for each contact | reach students/parents effectively                             |
+| `* *`    | tutor                         | keep short notes for each contact | recall important attributes or situations                      |
+| `* *`    | new tutor                     | access a help page        | learn how to use the app                                       |
+| `* *`    | new tutor                     | see sample data on first launch | familiarise myself with the functionalities                    |
+| `*`      | tutor returning after a while | access a refresher tutorial on launch | get back up to speed quickly                                   |
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+(For all use cases below, the **System** is `ClassConnect` and the **Actor** is the `user`, unless specified otherwise)
 
-**Use case: Delete a person**
+---
+
+**Use case: Add a student contact**
 
 **MSS**
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+1. User requests to add a student with details.
+2. System validates the details and checks for duplicates.
+3. System adds the student and acknowledges success.
 
-    Use case ends.
+   Use case ends.
 
 **Extensions**
 
-* 2a. The list is empty.
+* 2a. Details are invalid.
+    * 2a1. System presents the validation issue.
+    * 2a2. User revises the details (returns to Step 2).
 
-  Use case ends.
+* 2b. A matching student already exists.
+    * 2b1. System reports the duplicate and aborts.
 
-* 3a. The given index is invalid.
+      Use case ends.
 
-    * 3a1. AddressBook shows an error message.
+---
 
-      Use case resumes at step 2.
+**Use case: Add a parent contact**
 
-*{More to be added}*
+Similar to adding a student contact except that tags will be an invalid field for parent contacts.
+
+---
+
+**Use case: Edit a contact**
+
+**MSS**
+
+1. User requests to edit a contact with details.
+2. System validates the details.
+3. System updates the contact and acknowledges success.
+
+   Use case ends.
+
+**Extensions**
+
+* 2a. Details are invalid.
+    * 2a1. System presents the validation issue.
+    * 2a2. User revises the details (returns to Step 2).
+
+---
+
+**Use case: Delete a contact**
+
+**MSS**
+1. User requests to delete a contact using either an index or identifiers.
+2. System validates the request:
+    * 2.1. If an index is provided, system checks that it exists in the current list.
+    * 2.2. If identifiers are provided, system searches for matching contact(s).
+3. If exactly one contact matches, the system deletes that contact and acknowledges success.
+
+   Use case ends.
+
+**Extensions**
+* 2a. No contact matches.
+    * 2a1. System informs the user: “No person found matching the provided identifiers.”
+
+      Use case ends.
+
+* 2b. Multiple contacts match.
+    * 2b1. System reports ambiguity and requests additional identifiers.
+
+      Use case ends.
+
+* 2c. User provides both index and identifiers.
+    * 2c1. System rejects the command with a format error message.
+
+      Use case ends.
+
+---
+
+**Use case: Find by name**
+
+**MSS**
+1. User enters a find command with one or more name keywords (e.g., find alice, find alice bob).
+2. System validates the command format (non-empty, whitespace-separated keywords).
+3. System applies a name filter to all contacts (Students and Parents) using OR semantics: a contact is shown if their name matches any of the keywords.
+4. System displays the filtered list and a success message indicating the number of contacts found and the keyword(s) used.
+
+   Use case ends.
+
+**Extensions**
+* 2a. Invalid format (e.g., empty input, only spaces).
+    * 2a1. System shows usage message for find.
+
+      Use case ends.
+
+* 3a. No contacts match any keyword.
+    * 3a1. System shows: “0 persons listed!”.
+       
+      Use case ends.
+
+* 3b. Mixed case / extra spaces in keywords.
+    * 3b1. System trims spaces and matches case-insensitively. (Continue at Step 3.)
+
+* 3c. Duplicate keywords provided.
+    * 3c1. System de-duplicates internally; behavior unchanged. (Continue at Step 3.)
+
+---
+
+**Use case: Filter by tags**
+
+**MSS**
+1. User requests to filter students by one or more tag keywords (e.g., filter Math or filter Math Chem).
+2. System validates the command format (non-empty, whitespace-separated keywords).
+3. System checks each keyword. If at least one known tag remains, System applies the filter to students only (parents are excluded) using OR-semantics (a student is shown if they have any of the known tags). 
+4. System displays the filtered list and a success message indicating the number of students and the tag(s) used. 
+5. If some requested tags are unknown, System appends a note indicating those tags were ignored.
+
+   Use case ends.
+
+**Extensions**
+* 2a. Command format invalid (e.g., empty input, only spaces).
+    * 2a1. System shows usage message for filter.
+
+      Use case ends.
+
+* 3a. All requested tags are unknown (not in master tag registry).
+    * 3a1. System informs:
+      * “The tag ‘X’ does not exist …” or
+      * • “These tags do not exist: X, Y …”
+    * 3a2. No filtering applied; current list remains unchanged. Use case ends.
+    
+      Use case ends.
+
+* 4a. Known tags provided but no student currently has them.
+    * 4a1. System applies filter and shows: “Listed 0 persons with tag(s): …”.
+
+      Use case ends.
+
+* 4b. Extra spaces in keywords.
+    * 4b1. System trims spaces. (Continue at Step 4.)
+
+---
+
+**Use case: Link a student with a parent**
+
+**MSS**
+
+1. User requests to link a specific student with a specific parent.
+2. System verifies that both contacts exist and that the link is valid and new.
+3. System creates the link and acknowledges success.
+
+   Use case ends.
+
+**Extensions**
+
+* 2a. Student does not exist.
+    * 2a1. System reports the missing student.
+
+      Use case ends.
+
+* 2b. Parent does not exist.
+    * 2b1. System reports the missing parent.
+
+      Use case ends.
+
+* 2c. Link already exists or is invalid.
+    * 2c1. System reports the issue and aborts.
+
+      Use case ends.
+
+---
+
+**Use case: Unlink a student from a parent**
+
+**MSS**
+
+1. User requests to unlink a specific student from a specific parent.
+2. System verifies that both contacts exist and that the link currently exists.
+3. System removes the link and acknowledges success.
+
+   Use case ends.
+
+**Extensions**
+
+* 2a. One or both contacts do not exist.
+    * 2a1. System reports the missing contact(s).
+
+      Use case ends.
+
+* 2b. No such link exists.
+    * 2b1. System reports that the relationship is absent.
+
+      Use case ends.
+
+* 3a. User cancels unlinking.
+    * 3a1. System aborts the operation.
+
+      Use case ends.
+
+---
+
+**Use case: Find linked contacts**
+
+**MSS**
+1. User requests to view all contacts linked to a specific student or parent.
+2. System verifies that the specified contact exists and has valid links.
+3. System displays all linked contacts.
+
+   Use case ends.
+
+**Extensions**
+* 2a. No contact matches the provided identifiers.
+    * 2a1. System informs the user that no matching contact was found.
+
+      Use case ends.
+
+* 2b. The contact exists but has no links.
+    * 2b1. System reports that no linked contacts were found.
+
+      Use case ends.
+
+---
+
+**Use case: Add new tags for future tagging**
+
+**MSS**
+1. User requests to add one or more tags to a contact.
+2System reports success and provides feedback about tags that were already present.
+
+   Use case ends.
+
+**Extensions**
+* 2a. Some or all tags already exist on the contact.
+    * 2a1. System adds only the tags that are not already present.
+    * 2a2. System reports which tags were already present and not added.
+
+      Use case ends.
+
+* 2b. Tags are invalid (e.g., empty or disallowed characters).
+    * 2b1. System reports the validation errors.
+    * 2b2. User revises the tags (returns to Step 2).  
+
+---
+
+**Use case: Delete tags for future tagging**
+
+**MSS**
+1. User requests to add one or more tags to a contact.
+2. System validates the tags and the target contact(s).
+3. System removes the deleted tag from all people associated with it. 
+4. System reports success and provides feedback about tags that were not present.
+
+   Use case ends.
+
+**Extensions**
+* 2a. Some or all tags already exist on the contact.
+    * 2a1. System deletes only the tags that are already present.
+    * 2a2. System reports which tags were not present and thus not deleted.
+
+      Use case ends.
+
+---
+
+**Use case: Save data (auto-save)**
+
+**MSS**
+
+1. User completes an operation that changes stored data.
+2. System persists the updated data and continues operation.
+
+   Use case ends.
+
+**Extensions**
+
+* 2a. Persistence fails.
+    * 2a1. System warns about the failure.
+
+      Use case ends.
+
+---
+
+**Use case: Exit the program**
+
+**MSS**
+
+1. User requests to close the application.
+2. System saves current data and terminates.
+
+   Use case ends.
+
+**Extensions**
+
+* 2a. Saving fails.
+    * 2a1. System warns about unsaved changes and proceeds or aborts per policy.
+
+      Use case ends.
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
+1.  Should work on any _mainstream OS_ as long as it has Java `17`
 2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
 3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
-
-*{More to be added}*
+4.  Should not depend on a DBMS or remote server for core operations.
+5.  Should be packaged into a single executable JAR file ≤ 100 MB, without requiring an installer.
+6.  Should run without OS-specific dependencies, allowing platform-independent execution.
+7.  Should display all functions correctly at 1920×1080 resolution (100%/125% scaling) and remain usable at 1280×720 resolution (150% scaling).
+8.  Should follow an object-oriented design so that new commands can be added with minimal changes to existing code.
+9. Should remain a single-user application, preventing simultaneous or shared multi-user access to data files.
+10. Should store data locally in a human-editable text file (JSON format), and recover gracefully by starting with an empty dataset if the file is corrupted.
 
 ### Glossary
 
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
+* **Address Book**: The core dataset of the app that stores all Student and Parent.
+* **Command**: A typed instruction from the user that tells the app to perform an action (e.g., adding a contact, finding someone, linking a parent and student).
+* **CommandResult**: The object returned after executing a Command, containing feedback and optional instructions for the UI.
+* **Command Line Interface**: A text-based interface where users type commands instead of using buttons or menus.
+* **Command Parser**: A class that reads and interprets the text the user types, then creates the appropriate Command object to execute the action.
+* **Error Message**: A message shown when a command cannot be executed or fails validation.
+* **JAR File**: A packaged Java application that can be run directly.
+* **JSON (JavaScript Object Notation)**: A lightweight text format used to save and load data on disk.
+* **Mainstream OS**: Windows, Linux, Unix, MacOS.
+* **Link (Student-Parent)**: A data relationship between a Student and a Parent contact to reflect real-world connections.
+* **Logic Component**: The part of the system that parses and executes commands. It connects user input to the Model and Storage.
+* **Main**: The entry point of the application. Initialises all components in the correct order during startup and handles shutdown.
+* **Model Component**: The in-memory representation of the app's data.
+* **Parent Contact**: A Person entry representing a parent or guardian, usually linked to one or more students.
+* **Parser**: A general interface implemented by all command parsers, ensuring a consistent way to interpret user commands.
+* **Person**: The base data entity representing any contact (student or parent) in the address book.
 * **Private contact detail**: A contact detail that is not meant to be shared with others
+* **Storage Component**: Responsible for reading from and writing to files on the disk. Uses JSON to persist address book data.
+* **Student Contact**: A Person entry representing a student taught by the tutor.
+* **Tag**: A label that can be attached to contacts (e.g., “Math”, “Sec2”, “ClassA”) to help categorize, search, and manage them efficiently.
+* **UI (User Interface) component**: The part of the app that displays information and receives user input. Although the app is CLI-driven, it uses JavaFX under the hood.
+* **UniquePersonList**: A data structure that ensures there are no duplicate Person entries in the address book.
+* **Undo / Redo**: Features that allow reversing the last action (undo) or reapplying an undone action (redo).
+* **User Preferences (UserPrefs)**: Configuration information stored per user, such as file paths and window size.
+
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -345,38 +595,168 @@ testers are expected to do more *exploratory* testing.
 
    1. Download the jar file and copy into an empty folder
 
-   1. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
+   2. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
 
-1. Saving window preferences
+2. Saving window preferences
 
    1. Resize the window to an optimum size. Move the window to a different location. Close the window.
 
-   1. Re-launch the app by double-clicking the jar file.<br>
+   2. Re-launch the app by double-clicking the jar file.<br>
        Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
+### Adding a person
+1. Adding a parent
+   1. **Prerequisites**: None
+   2. **Test case**: `addp n/Mrs Tan p/92345678 e/tanCheeWee@email.com a/Blk 1 Raffles Road, #12-34`<br>
+      Expected: A new parent contact (identified by a purple contact card with a "parent" label on the top right) is added to the base of the current contact list. Details of the new contact shown in the status message.
+2. Adding a student
+   1. **Prerequisites**: None
+   2. **Test case**: `adds n/Alice Tan p/98765432 e/alicetan0914@email.com a/Blk 2 Ang Mo Kio Ave 3, #05-12 t/Math t/Chem`<br>
+      Expected: A new student contact (identified by a blue contact card with a "student" label on the top right) is added to the base of the current contact list. Details of the new contact shown in the status message.
+
 
 ### Deleting a person
 
 1. Deleting a person while all persons are being shown
 
-   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+   1. **Prerequisites**: List all persons using the `list` command. Multiple persons in the list.
 
-   1. Test case: `delete 1`<br>
+   2. **Test case**: `delete 1`<br>
       Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
 
-   1. Test case: `delete 0`<br>
+   3. **Test case**: `delete 0`<br>
       Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
+   4. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
       Expected: Similar to previous.
 
-1. _{ more test cases …​ }_
+
+2. Deleting by identifiers (name/email/phone)
+
+   1. **Test case**: `delete n/John Doe`<br>
+      Expected: The contact whose name matches “John Doe” (case-insensitive) is deleted. Success message shows the deleted person’s details.
+
+   2. **Test case**: `delete e/alice@example.com`<br>
+      Expected: The contact with the given email address is deleted. Success message confirms deletion.
+
+   3. **Test case**: `delete p/91234567`<br>
+      Expected: The contact with the given phone number is deleted. Success message confirms deletion.
+
+   4. **Test case**: `delete n/John Tan e/john.tan@example.com`<br>
+      Expected: Deletes contact “John Tan” whose email matches the provided address. Success message confirms deletion.
+
+   5. **Test case**: `delete n/John` (ambiguous input)<br>
+      Expected: No person is deleted. Error message shown: “Multiple persons match the given detail(s). Please refine using email/phone, or delete by index after using 'find'.”
+
+   6. **Test case**: `delete n/Nonexistent Name`<br>
+      Expected: No person is deleted. Error message shown: “No person matches the given detail(s).”
+
+   7. **Test case**: `delete 1 n/John Doe`<br>
+      Expected: No person is deleted. Error message shown: “You may use either the index form or identifier form — not both.”
+
+   8. **Test case**: `delete n/`<br>
+      Expected: Error message shown: “Invalid command format! delete: Deletes the specified person from the address book. Legacy (index-based): delete INDEX (must be a positive integer) Attribute-based: delete [n/NAME] [e/EMAIL] [p/PHONE] Examples: delete 2 delete e/alex@example.com delete p/91234567 delete n/Ada Lovelace e/ada@example.com"
+
+### Linking contacts
+
+1. Links a student and a parent together to represent a relationship (e.g., a tutor linking a student to their parent).
+
+    1. **Prerequisites:**  
+       Ensure that both the student and parent contacts already exist in the address book.  
+       For example, `adds n/John Tan p/98765432 e/john@example.com a/Blk 1 t/Math` and  
+       `addp n/Mrs Tan p/92345678 e/mrs.tan@example.com a/Blk 1`.
+
+    2. **Test case:** `link sn/John Tan pn/Mrs Tan`  
+       Expected: Success message — “Linked John Tan ↔ Mrs Tan”.  
+       Both contacts now appear as linked when you use the `findlink n/John Tan` command.
+
+    3. **Test case:** `link sn/Mrs Tan pn/John Tan`  
+       Expected: Error message — “Student contact not found or is not of type Student.”  
+       The command enforces valid pairing (sn/Student ↔ pn/Parent only).
+
+    4. **Test case:** `link sn/John Tan pn/John Tan`  
+       Expected: Error message — “Student contact not found or is not of type Student.”
+
+    5. **Test case:** `link sn/John Tan pn/Nonexistent Parent`  
+       Expected: Error message — “Parent contact not found or is not of type Parent.”
+
+    6. **Test case:** `link sn/Nonexistent Student pn/Mrs Tan`  
+       Expected: Error message — “Student contact not found or is not of type Student.”
+
+    7. **Test case:** `link sn/John Tan pn/Mrs Tan` (repeat twice)  
+       Expected: Error message — “These contacts are already linked.”
+
+    8. **Test case:** Link the same student to two parents (`link sn/John Tan pn/Mrs Tan`, then `link sn/John Tan pn/Mr Tan`)  
+       Expected: Success message for both commands.  
+       Attempting a third parent link (`link sn/John Tan pn/Uncle Tan`)  
+       shows: “Each student can only be linked to up to 2 parents.”
+
+### Unlinking contacts
+
+1. Removes an existing student–parent link.
+
+    1. **Prerequisites:**  
+       The student and parent must already be linked using the `link` command.
+
+    2. **Test case:** `unlink sn/John Tan pn/Mrs Tan`  
+       Expected: Success message — “Unlinked John Tan ↔ Mrs Tan”.  
+       Running `findlink n/John Tan` afterward shows that the parent contact no longer appears.
+
+    3. **Test case:** `unlink sn/John Tan pn/Nonexistent Parent`  
+       Expected: Error message — “Parent contact not found or is not of type Parent.”
+
+    4. **Test case:** `unlink sn/Nonexistent Student pn/Mrs Tan`  
+       Expected: Error message — “Student contact not found or is not of type Student.”
+
+    5. **Test case:** `unlink sn/John Tan pn/Mr Tan` where they were never linked  
+       Expected: Error message — “These contacts are not currently linked.”
+
+### Finding linked contacts
+
+1. Displays all contacts that are linked to a given person (e.g., showing all parents linked to a student, or vice versa).
+
+   1. **Test case:** `findlink n/John Doe`<br>
+      Expected: Lists all contacts linked to “John Doe”. Message: "Showing X linked contact(s) for John Doe."
+
+   2. **Test case:** `findlink n/Nonexistent Name`<br>
+      Expected: Error: "No person found with the name: Nonexistent Name."
+
+   3. Other incorrect delete commands to try: `findlink`, `findlink n/`, `findlink 1`, `findlink n/John n/Jane`,  `findlink randomtext n/John`<br>
+      Expected: Error: "Invalid command format! findlink: Shows contacts linked to the given person. Parameters: n/NAME Example: findlink n/John Tan"
+
+### Filter contacts by tag
+
+1. Displays all contacts with the given tags if the tags exist
+
+   1. **Prerequisites:** 
+      Ensure that contacts have been added with specific tags (e.g., add n/John Tan p/98765432 e/john@example.com a/Blk 1 t/Math, add n/Jane Doe p/91234567 e/jane@example.com a/Blk 2 t/Science).
+      Ensure the desired tags are already in the tag list. If not, use addtag.
+
+   2. **Test case:** `filter t/Math`<br>
+      Expected: Display all contacts with the "Math" tag.
+   3. **Test case:** `filter t/Science`<br>
+      Expected: Display all contacts with the "Science" tag.
+   4. **Test case:** `filter t/Math t/Science`<br>
+      Expected: Display all contacts with either "Math" or "Science" tags.
+   5. **Test case:** `filter t/English` when no contacts have "English" tag <br>
+      Expected: No contacts found with the "English" tag.
 
 ### Saving data
 
-1. Dealing with missing/corrupted data files
+1. Dealing with missing files
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+    1. Navigate to the `/data` folder and delete `ClassConnect.json`. Then relaunch the app.
+       Expected: App starts with an empty address book. A new `ClassConnect.json` file is created automatically when the next change is made (e.g., after an `add` command).
 
-1. _{ more test cases …​ }_
+2. Dealing with corrupted data
+
+    1. Open `ClassConnect.json` and manually edit its contents to invalid JSON (e.g., delete a bracket, or change a field name). Then relaunch the app.
+       Expected: App detects invalid data and starts with an empty address book. An error message is shown in the terminal indicating the data could not be loaded. The corrupted file is not overwritten until a modifying command is executed. 
+
+3. Verifying Data is Saved Across Sessions
+
+    1. Launch ClassConnect.
+    2. Perform a data-editing command.
+    3. Close the application.
+    4. Relaunch the application.
+       Expected: The contact added in Step 2 is still shown. This confirms that data saving and loading work correctly.

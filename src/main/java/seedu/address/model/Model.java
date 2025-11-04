@@ -1,11 +1,14 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.Tag;
 
 /**
  * The API of the Model component.
@@ -76,6 +79,8 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
+    Set<Tag> getTags();
+
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();
 
@@ -84,4 +89,32 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    //=========== Relationship management =============================================================
+
+    /**
+     * Creates a bidirectional link between two persons.
+     * Returns true if link was added successfully, false if it already exists.
+     */
+    boolean link(Person a, Person b);
+
+    /**
+     * Removes a bidirectional link between two persons, if it exists.
+     * Returns true if link was removed, false otherwise.
+     */
+    boolean unlink(Person a, Person b);
+
+    /**
+     * Returns a list of persons linked to the given person.
+     */
+    List<Person> getLinkedPersons(Person person);
+
+    //======= Tag Management ============================================================================
+    boolean personHasValidTags(Person p);
+
+    boolean hasTag(Tag tag);
+
+    void addTagTypes(Set<Tag> tags);
+
+    void deleteTagTypes(Set<Tag> tagsDelete);
 }

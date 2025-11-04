@@ -2,8 +2,6 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -16,6 +14,9 @@ import seedu.address.model.tag.Tag;
  */
 public class Person {
 
+    // Role field
+    private final Role role;
+
     // Identity fields
     private final Name name;
     private final Phone phone;
@@ -23,18 +24,23 @@ public class Person {
 
     // Data fields
     private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    private final Remark remark; // optional field
 
     /**
-     * Every field must be present and not null.
+     * Every field must be present and not null except remark.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Role role, Name name, Phone phone, Email email, Address address, Remark remark) {
+        this.role = role;
+        requireAllNonNull(name, phone, email, address);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
-        this.tags.addAll(tags);
+        this.remark = remark;
+    }
+
+    public Role getRole() {
+        return role;
     }
 
     public Name getName() {
@@ -53,12 +59,8 @@ public class Person {
         return address;
     }
 
-    /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
-     * if modification is attempted.
-     */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    public Remark getRemark() {
+        return remark;
     }
 
     /**
@@ -72,6 +74,14 @@ public class Person {
 
         return otherPerson != null
                 && otherPerson.getName().equals(getName());
+    }
+
+    /**
+     * If student, removes the given tags from the student's tag list.
+     * If parent, does nothing.
+     * Does nothing if the tag is not present.
+     */
+    public void removeTags(Set<Tag> tag) {
     }
 
     /**
@@ -94,13 +104,13 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && remark.equals(otherPerson.remark);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, remark);
     }
 
     @Override
@@ -110,8 +120,7 @@ public class Person {
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
-                .add("tags", tags)
+                .add("remark", remark)
                 .toString();
     }
-
 }
