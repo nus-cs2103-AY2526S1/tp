@@ -10,6 +10,13 @@
     -fx-opacity: 0.9;
 }
 
+.label-bold {
+	-fx-font-family: "Segoe UI Semibold";
+	-fx-font-size: 11px;
+	-fx-font-weight: bold;
+	-fx-text-fill: white;
+}
+
 .label-bright {
     -fx-font-size: 11pt;
     -fx-font-family: "Segoe UI Semibold";
@@ -132,6 +139,13 @@
     -fx-text-fill: #010504;
 }
 
+.cell_bold_label {
+	-fx-font-family: "Segoe UI";
+	-fx-font-size: 13px;
+	-fx-font-weight: bold;
+	-fx-text-fill: #010504;
+}
+
 .stack-pane {
      -fx-background-color: derive(#1d1d1d, 20%);
 }
@@ -155,6 +169,10 @@
 
 .result-display .label {
     -fx-text-fill: black !important;
+}
+
+.result-display .corner {
+    -fx-background-color: derive(#1d1d1d, 20%);
 }
 
 .status-bar .label {
@@ -305,6 +323,14 @@
 
 .scroll-bar:horizontal .increment-arrow, .scroll-bar:horizontal .decrement-arrow {
     -fx-padding: 8 1 8 1;
+}
+
+.scroll-bar .corner {
+    -fx-background-color: derive(#1d1d1d, 20%);
+}
+
+.list-view .virtual-flow .corner {
+    -fx-background-color: derive(#1d1d1d, 20%);
 }
 
 #cardPane {

@@ -13,6 +13,8 @@ Class HelpWindow
 Class ResultDisplay
 Class PersonListPanel
 Class PersonCard
+Class DetailListPanel
+Class DetailListCard
 Class StatusBarFooter
 Class CommandBox
 }
@@ -33,10 +35,14 @@ UiManager -down-> "1" MainWindow
 MainWindow *-down->  "1" CommandBox
 MainWindow *-down-> "1" ResultDisplay
 MainWindow *-down-> "1" PersonListPanel
+MainWindow *-down-> "1" DetailListPanel
 MainWindow *-down-> "1" StatusBarFooter
 MainWindow --> "0..1" HelpWindow
 
 PersonListPanel -down-> "*" PersonCard
+
+DetailListPanel -down-> "*" DetailListCard
+DetailListCard -down-> "*" PersonAttribute
 
 MainWindow -left-|> UiPart
 
@@ -44,6 +50,8 @@ ResultDisplay --|> UiPart
 CommandBox --|> UiPart
 PersonListPanel --|> UiPart
 PersonCard --|> UiPart
+DetailListPanel --|> UiPart
+DetailListCard --|> UiPart
 StatusBarFooter --|> UiPart
 HelpWindow --|> UiPart
 
@@ -51,6 +59,7 @@ PersonCard ..> Model
 UiManager -right-> Logic
 MainWindow -left-> Logic
 
+DetailListPanel -[hidden]left- PersonListPanel
 PersonListPanel -[hidden]left- HelpWindow
 HelpWindow -[hidden]left- CommandBox
 CommandBox -[hidden]left- ResultDisplay

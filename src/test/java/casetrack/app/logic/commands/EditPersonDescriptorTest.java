@@ -1,0 +1,100 @@
+package casetrack.app.logic.commands;
+
+import static casetrack.app.logic.commands.CommandTestUtil.DESC_AMY;
+import static casetrack.app.logic.commands.CommandTestUtil.DESC_BOB;
+import static casetrack.app.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
+import static casetrack.app.logic.commands.CommandTestUtil.VALID_EMAIL_BOB;
+import static casetrack.app.logic.commands.CommandTestUtil.VALID_INCOME_BOB;
+import static casetrack.app.logic.commands.CommandTestUtil.VALID_MEDICAL_INFO_AMY;
+import static casetrack.app.logic.commands.CommandTestUtil.VALID_MEDICAL_INFO_BOB;
+import static casetrack.app.logic.commands.CommandTestUtil.VALID_NAME_BOB;
+import static casetrack.app.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
+import static casetrack.app.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+import casetrack.app.logic.commands.EditPatientCommand.EditPersonDescriptor;
+import casetrack.app.testutil.EditPersonDescriptorBuilder;
+
+public class EditPersonDescriptorTest {
+
+    @Test
+    public void equals() {
+        // same values -> returns true
+        EditPersonDescriptor descriptorWithSameValues = new EditPersonDescriptor(DESC_AMY);
+        assertTrue(DESC_AMY.equals(descriptorWithSameValues));
+
+        // same object -> returns true
+        assertTrue(DESC_AMY.equals(DESC_AMY));
+
+        // null -> returns false
+        assertFalse(DESC_AMY.equals(null));
+
+        // different types -> returns false
+        assertFalse(DESC_AMY.equals(5));
+
+        // different values -> returns false
+        assertFalse(DESC_AMY.equals(DESC_BOB));
+
+        // different name -> returns false
+        EditPersonDescriptor editedAmy = new EditPersonDescriptorBuilder(DESC_AMY).withName(VALID_NAME_BOB).build();
+        assertFalse(DESC_AMY.equals(editedAmy));
+
+        // different phone -> returns false
+        editedAmy = new EditPersonDescriptorBuilder(DESC_AMY).withPhone(VALID_PHONE_BOB).build();
+        assertFalse(DESC_AMY.equals(editedAmy));
+
+        // different email -> returns false
+        editedAmy = new EditPersonDescriptorBuilder(DESC_AMY).withEmail(VALID_EMAIL_BOB).build();
+        assertFalse(DESC_AMY.equals(editedAmy));
+
+        // different address -> returns false
+        editedAmy = new EditPersonDescriptorBuilder(DESC_AMY).withAddress(VALID_ADDRESS_BOB).build();
+        assertFalse(DESC_AMY.equals(editedAmy));
+
+        // different income -> returns false
+        editedAmy = new EditPersonDescriptorBuilder(DESC_AMY).withIncome(VALID_INCOME_BOB).build();
+        assertFalse(DESC_AMY.equals(editedAmy));
+
+        // different tags -> returns false
+        editedAmy = new EditPersonDescriptorBuilder(DESC_AMY).withTags(VALID_TAG_HUSBAND).build();
+        assertFalse(DESC_AMY.equals(editedAmy));
+    }
+
+    @Test
+    public void equals_medicalInfo() {
+        // both descriptors with same medical info -> returns true
+        EditPersonDescriptor amyWithMed1 = new EditPersonDescriptorBuilder(DESC_AMY)
+                .withMedicalInfo(VALID_MEDICAL_INFO_AMY).build();
+        EditPersonDescriptor amyWithMed2 = new EditPersonDescriptorBuilder(DESC_AMY)
+                .withMedicalInfo(VALID_MEDICAL_INFO_AMY).build();
+        assertTrue(amyWithMed1.equals(amyWithMed2));
+
+        // descriptors with different medical info -> returns false
+        EditPersonDescriptor amyWithMedBob = new EditPersonDescriptorBuilder(DESC_AMY)
+                .withMedicalInfo(VALID_MEDICAL_INFO_BOB).build();
+        assertFalse(amyWithMed1.equals(amyWithMedBob));
+
+        // one descriptor has medical info set, the other does not -> returns false
+        EditPersonDescriptor amyWithoutMed = new EditPersonDescriptor(DESC_AMY);
+        assertFalse(amyWithoutMed.equals(amyWithMed1));
+        assertFalse(amyWithMed1.equals(amyWithoutMed));
+    }
+
+    @Test
+    public void toStringMethod() {
+        EditPersonDescriptor editPersonDescriptor = new EditPersonDescriptor();
+        String expected = EditPersonDescriptor.class.getCanonicalName() + "{name="
+                + editPersonDescriptor.getName().orElse(null) + ", phone="
+                + editPersonDescriptor.getPhone().orElse(null) + ", email="
+                + editPersonDescriptor.getEmail().orElse(null) + ", address="
+                + editPersonDescriptor.getAddress().orElse(null) + ", income="
+                + editPersonDescriptor.getIncome().orElse(null) + ", medicalInfo="
+                + editPersonDescriptor.getMedicalInfo().orElse(null) + ", tags="
+                + editPersonDescriptor.getTags().orElse(null) + "}";
+        assertEquals(expected, editPersonDescriptor.toString());
+    }
+}
