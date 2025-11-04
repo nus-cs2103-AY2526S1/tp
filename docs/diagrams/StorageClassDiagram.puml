@@ -20,6 +20,10 @@ Class JsonAddressBookStorage
 Class JsonSerializableAddressBook
 Class JsonAdaptedPerson
 Class JsonAdaptedTag
+Class JsonAdaptedLesson
+Class JsonAdaptedAttendance
+Class JsonAdaptedFinance
+Class JsonAdaptedPaymentEntry
 }
 
 }
@@ -39,5 +43,8 @@ JsonAddressBookStorage .up.|> AddressBookStorage
 JsonAddressBookStorage ..> JsonSerializableAddressBook
 JsonSerializableAddressBook --> "*" JsonAdaptedPerson
 JsonAdaptedPerson --> "*" JsonAdaptedTag
-
+JsonAdaptedPerson --> "0..1" JsonAdaptedLesson
+JsonAdaptedPerson --> "0..1" JsonAdaptedFinance
+JsonAdaptedLesson --> "1" JsonAdaptedAttendance
+JsonAdaptedFinance --> "*" JsonAdaptedPaymentEntry
 @enduml

@@ -3,10 +3,13 @@ package seedu.address.logic.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DATE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_LOCATION;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TIME;
 import static seedu.address.testutil.Assert.assertThrows;
 
 import java.util.ArrayList;
@@ -19,6 +22,7 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
+import seedu.address.testutil.AddLessonDescriptorBuilder;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 
 /**
@@ -37,6 +41,12 @@ public class CommandTestUtil {
     public static final String VALID_TAG_HUSBAND = "husband";
     public static final String VALID_TAG_FRIEND = "friend";
 
+    public static final String VALID_LESSON_NAME_MATH = "Math";
+    public static final String VALID_LESSON_NAME_PHYSICS = "Physics";
+    public static final String VALID_DATE = "Monday";
+    public static final String VALID_TIME = "12:00";
+    public static final String VALID_LOCATION = "Online";
+
     public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
     public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
     public static final String PHONE_DESC_AMY = " " + PREFIX_PHONE + VALID_PHONE_AMY;
@@ -47,18 +57,40 @@ public class CommandTestUtil {
     public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
     public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
     public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String VALID_LESSON_NAME_DESC_1 = " " + PREFIX_NAME + VALID_LESSON_NAME_MATH;
+    public static final String VALID_LESSON_NAME_DESC_2 = " " + PREFIX_NAME + VALID_LESSON_NAME_PHYSICS;
+    public static final String VALID_DATE_DESC = " " + PREFIX_DATE + VALID_DATE;
+    public static final String VALID_TIME_DESC = " " + PREFIX_TIME + VALID_TIME;
+    public static final String VALID_LOCATION_DESC = " " + PREFIX_LOCATION + VALID_LOCATION;
+    public static final String VALID_LESSON_DESC = VALID_LESSON_NAME_DESC_1 + VALID_DATE_DESC + VALID_TIME_DESC
+            + VALID_LOCATION_DESC;
 
     public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
     public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
     public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
     public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
     public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
+    public static final String INVALID_LESSON_NAME_DESC_1 = " " + PREFIX_NAME + "M@th";
+    public static final String INVALID_LESSON_NAME_DESC_2 = " " + PREFIX_NAME + "Phy&ics";
+    public static final String INVALID_DATE_DESC = " " + PREFIX_DATE + "Day";
+    public static final String INVALID_TIME_DESC = " " + PREFIX_TIME + "12pm";
+    public static final String INVALID_LOCATION_DESC = " " + PREFIX_LOCATION + "Room@";
+    public static final String INVALID_LESSON_DESC_1 = INVALID_LESSON_NAME_DESC_1 + VALID_DATE_DESC + VALID_TIME_DESC
+            + VALID_LOCATION_DESC;
+    public static final String INVALID_LESSON_DESC_2 = VALID_LESSON_NAME_DESC_1 + INVALID_DATE_DESC + VALID_TIME_DESC
+            + VALID_LOCATION_DESC;
+    public static final String INVALID_LESSON_DESC_3 = VALID_LESSON_NAME_DESC_1 + VALID_DATE_DESC + INVALID_TIME_DESC
+            + VALID_LOCATION_DESC;
+    public static final String INVALID_LESSON_DESC_4 = VALID_LESSON_NAME_DESC_1 + VALID_DATE_DESC + VALID_TIME_DESC
+            + INVALID_LOCATION_DESC;
 
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";
 
     public static final EditCommand.EditPersonDescriptor DESC_AMY;
     public static final EditCommand.EditPersonDescriptor DESC_BOB;
+    public static final AddLessonCommand.AddLessonDescriptor LESSON_MATH;
+    public static final AddLessonCommand.AddLessonDescriptor LESSON_PHYSICS;
 
     static {
         DESC_AMY = new EditPersonDescriptorBuilder().withName(VALID_NAME_AMY)
@@ -67,6 +99,10 @@ public class CommandTestUtil {
         DESC_BOB = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
                 .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB)
                 .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND).build();
+        LESSON_MATH = new AddLessonDescriptorBuilder().withLesson(VALID_LESSON_NAME_MATH, VALID_DATE, VALID_TIME,
+                VALID_LOCATION).build();
+        LESSON_PHYSICS = new AddLessonDescriptorBuilder().withLesson(VALID_LESSON_NAME_PHYSICS, VALID_DATE, VALID_TIME,
+                VALID_LOCATION).build();
     }
 
     /**
@@ -92,6 +128,16 @@ public class CommandTestUtil {
     public static void assertCommandSuccess(Command command, Model actualModel, String expectedMessage,
             Model expectedModel) {
         CommandResult expectedCommandResult = new CommandResult(expectedMessage);
+        assertCommandSuccess(command, actualModel, expectedCommandResult, expectedModel);
+    }
+
+    /**
+     * Convenience wrapper to {@link #assertCommandSuccess(Command, Model, CommandResult, Model)}
+     * that takes a string {@code expectedMessage}.
+     */
+    public static void assertCommandSuccess(Command command, Model actualModel, String expectedMessage,
+                                            Model expectedModel, boolean showHelp, boolean exit, boolean showPopup) {
+        CommandResult expectedCommandResult = new CommandResult(expectedMessage, showHelp, exit, showPopup);
         assertCommandSuccess(command, actualModel, expectedCommandResult, expectedModel);
     }
 

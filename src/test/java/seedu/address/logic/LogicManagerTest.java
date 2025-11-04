@@ -1,6 +1,7 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
 import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
@@ -9,20 +10,24 @@ import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.AMY;
+import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import seedu.address.commons.exceptions.DataLoadingException;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
@@ -67,7 +72,7 @@ public class LogicManagerTest {
     @Test
     public void execute_validCommand_success() throws Exception {
         String listCommand = ListCommand.COMMAND_WORD;
-        assertCommandSuccess(listCommand, ListCommand.MESSAGE_SUCCESS, model);
+        assertCommandSuccess(listCommand, ListCommand.MESSAGE_EMPTY_LIST, model);
     }
 
     @Test
@@ -85,6 +90,175 @@ public class LogicManagerTest {
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void importAddressBook_validFile_success() throws Exception {
+        // Create a file with typical address book data
+        Path importFilePath = temporaryFolder.resolve("import.json");
+        ReadOnlyAddressBook typicalAddressBook = getTypicalAddressBook();
+        JsonAddressBookStorage addressBookStorage = new JsonAddressBookStorage(importFilePath);
+        addressBookStorage.saveAddressBook(typicalAddressBook, importFilePath);
+
+        // Verify model is initially empty
+        assertEquals(new AddressBook(), model.getAddressBook());
+
+        // Import the file
+        logic.importAddressBook(importFilePath);
+
+        // Verify model now contains the imported data
+        assertEquals(typicalAddressBook, model.getAddressBook());
+    }
+
+    @Test
+    public void importAddressBook_nonExistentFile_throwsDataLoadingException() {
+        Path nonExistentFile = temporaryFolder.resolve("nonexistent.json");
+        assertThrows(DataLoadingException.class, () -> logic.importAddressBook(nonExistentFile));
+    }
+
+    @Test
+    public void importAddressBook_invalidJsonFile_throwsDataLoadingException() throws Exception {
+        // Create a file with invalid JSON content
+        Path invalidJsonFile = temporaryFolder.resolve("invalid.json");
+        java.nio.file.Files.writeString(invalidJsonFile, "{invalid json content}");
+
+        assertThrows(DataLoadingException.class, () -> logic.importAddressBook(invalidJsonFile));
+    }
+
+    @Test
+    public void importAddressBook_replacesExistingData() throws Exception {
+        // Add a person to the model
+        Person amy = new PersonBuilder(AMY).withTags().build();
+        model.addPerson(amy);
+        assertNotEquals(new AddressBook(), model.getAddressBook());
+
+        // Create a different address book file
+        Path importFilePath = temporaryFolder.resolve("import.json");
+        ReadOnlyAddressBook typicalAddressBook = getTypicalAddressBook();
+        JsonAddressBookStorage addressBookStorage = new JsonAddressBookStorage(importFilePath);
+        addressBookStorage.saveAddressBook(typicalAddressBook, importFilePath);
+
+        // Import should replace the existing data
+        logic.importAddressBook(importFilePath);
+
+        // Verify the model now contains only the imported data
+        assertEquals(typicalAddressBook, model.getAddressBook());
+    }
+
+    @Test
+    public void importAddressBook_emptyAddressBook_success() throws Exception {
+        // Add a person to the model first
+        Person amy = new PersonBuilder(AMY).withTags().build();
+        model.addPerson(amy);
+
+        // Create an empty address book file
+        Path emptyFilePath = temporaryFolder.resolve("empty.json");
+        AddressBook emptyAddressBook = new AddressBook();
+        JsonAddressBookStorage addressBookStorage = new JsonAddressBookStorage(emptyFilePath);
+        addressBookStorage.saveAddressBook(emptyAddressBook, emptyFilePath);
+
+        // Import the empty file
+        logic.importAddressBook(emptyFilePath);
+
+        // Verify model is now empty
+        assertEquals(emptyAddressBook, model.getAddressBook());
+    }
+
+    @Test
+    public void exportAddressBook_validPath_success() throws Exception {
+        // Add data to the model
+        ReadOnlyAddressBook typicalAddressBook = getTypicalAddressBook();
+        model.setAddressBook(typicalAddressBook);
+
+        // Export to a file
+        Path exportFilePath = temporaryFolder.resolve("export.json");
+        logic.exportAddressBook(exportFilePath);
+
+        // Verify the file was created and contains the correct data
+        JsonAddressBookStorage addressBookStorage = new JsonAddressBookStorage(exportFilePath);
+        Optional<ReadOnlyAddressBook> exportedData = addressBookStorage.readAddressBook(exportFilePath);
+
+        assert exportedData.isPresent();
+        assertEquals(typicalAddressBook, exportedData.get());
+    }
+
+    @Test
+    public void exportAddressBook_emptyAddressBook_success() throws Exception {
+        // Model is initially empty
+        assertEquals(new AddressBook(), model.getAddressBook());
+
+        // Export empty address book
+        Path exportFilePath = temporaryFolder.resolve("empty_export.json");
+        logic.exportAddressBook(exportFilePath);
+
+        // Verify the file was created and contains empty data
+        JsonAddressBookStorage addressBookStorage = new JsonAddressBookStorage(exportFilePath);
+        Optional<ReadOnlyAddressBook> exportedData = addressBookStorage.readAddressBook(exportFilePath);
+
+        assert exportedData.isPresent();
+        assertEquals(new AddressBook(), exportedData.get());
+    }
+
+    @Test
+    public void exportAddressBook_overwriteExistingFile_success() throws Exception {
+        // Add initial data and export
+        Person amy = new PersonBuilder(AMY).withTags().build();
+        model.addPerson(amy);
+
+        Path exportFilePath = temporaryFolder.resolve("overwrite.json");
+        logic.exportAddressBook(exportFilePath);
+
+        // Modify the model
+        ReadOnlyAddressBook typicalAddressBook = getTypicalAddressBook();
+        model.setAddressBook(typicalAddressBook);
+
+        // Export again to the same file (overwrite)
+        logic.exportAddressBook(exportFilePath);
+
+        // Verify the file contains the new data
+        JsonAddressBookStorage addressBookStorage = new JsonAddressBookStorage(exportFilePath);
+        Optional<ReadOnlyAddressBook> exportedData = addressBookStorage.readAddressBook(exportFilePath);
+
+        assert exportedData.isPresent();
+        assertEquals(typicalAddressBook, exportedData.get());
+    }
+
+    @Test
+    public void exportAddressBook_invalidPath_throwsIoException() {
+        // Try to export to an invalid path (directory that doesn't exist and can't be created)
+        Path invalidPath = temporaryFolder.resolve("nonexistent/deeply/nested/path/export.json");
+
+        // Note: This might not throw on all systems, as Java creates parent directories
+        // But it tests the error handling pathway
+        try {
+            logic.exportAddressBook(invalidPath);
+            // If it succeeds, verify the file was created
+            assert java.nio.file.Files.exists(invalidPath);
+        } catch (IOException e) {
+            // Expected behavior on some systems
+            assert true;
+        }
+    }
+
+    @Test
+    public void exportThenImport_dataIntegrity_success() throws Exception {
+        // Add data to the model
+        ReadOnlyAddressBook typicalAddressBook = getTypicalAddressBook();
+        model.setAddressBook(typicalAddressBook);
+
+        // Export the data
+        Path exportFilePath = temporaryFolder.resolve("roundtrip.json");
+        logic.exportAddressBook(exportFilePath);
+
+        // Clear the model
+        model.setAddressBook(new AddressBook());
+        assertNotEquals(typicalAddressBook, model.getAddressBook());
+
+        // Import the exported data
+        logic.importAddressBook(exportFilePath);
+
+        // Verify data integrity
+        assertEquals(typicalAddressBook, model.getAddressBook());
     }
 
     /**

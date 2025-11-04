@@ -14,11 +14,11 @@
     <columnConstraints>
       <ColumnConstraints hgrow="SOMETIMES" minWidth="10" prefWidth="150" />
     </columnConstraints>
-    <VBox alignment="CENTER_LEFT" minHeight="105" GridPane.columnIndex="0">
+    <VBox alignment="TOP_LEFT" minHeight="140" spacing="5" GridPane.columnIndex="0">
       <padding>
-        <Insets top="5" right="5" bottom="5" left="15" />
+        <Insets top="12" right="12" bottom="12" left="18" />
       </padding>
-      <HBox spacing="0.5" alignment="CENTER_LEFT">
+      <HBox spacing="8" alignment="CENTER_LEFT">
         <Label fx:id="id" styleClass="cell_big_label">
           <minWidth>
             <!-- Ensures that the label text is never truncated -->
@@ -27,10 +27,20 @@
         </Label>
         <Label fx:id="name" text="\$first" styleClass="cell_big_label" />
       </HBox>
-      <FlowPane fx:id="tags" />
-      <Label fx:id="phone" styleClass="cell_small_label" text="\$phone" />
-      <Label fx:id="address" styleClass="cell_small_label" text="\$address" />
-      <Label fx:id="email" styleClass="cell_small_label" text="\$email" />
+      <FlowPane fx:id="tags" hgap="6" vgap="4">
+        <VBox.margin>
+          <Insets top="4" bottom="4" />
+        </VBox.margin>
+      </FlowPane>
+      <Label fx:id="phone" styleClass="cell_small_label" text="\$phone">
+        <VBox.margin>
+          <Insets top="2" />
+        </VBox.margin>
+      </Label>
+      <Label fx:id="address" styleClass="cell_small_label" text="\$address" wrapText="true"/>
+      <Label fx:id="email" styleClass="cell_small_label" text="\$email" wrapText="true"/>
+      <Label fx:id="lesson" styleClass="cell_small_label" text="\$lesson" wrapText="true"/>
+      <Label fx:id="finance" styleClass="cell_small_label" text="\$finance" />
     </VBox>
   </GridPane>
 </HBox>

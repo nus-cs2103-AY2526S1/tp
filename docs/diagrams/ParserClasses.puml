@@ -24,15 +24,19 @@ HiddenOutside ..> AddressBookParser
 AddressBookParser .down.> XYZCommandParser: <<create>>
 
 XYZCommandParser ..> XYZCommand : <<create>>
+
 AddressBookParser ..> Command : <<use>>
+
 XYZCommandParser .up.|> Parser
+
 XYZCommandParser ..> ArgumentMultimap
 XYZCommandParser ..> ArgumentTokenizer
-ArgumentTokenizer .left.> ArgumentMultimap
 XYZCommandParser ..> CliSyntax
-CliSyntax ..> Prefix
 XYZCommandParser ..> ParserUtil
-ParserUtil .down.> Prefix
+
+ArgumentTokenizer .left.> ArgumentMultimap
+CliSyntax ..> Prefix
 ArgumentTokenizer .down.> Prefix
+
 XYZCommand -up-|> Command
 @enduml

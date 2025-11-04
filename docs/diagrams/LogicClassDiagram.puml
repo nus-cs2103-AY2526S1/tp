@@ -12,7 +12,6 @@ Class XYZCommand
 Class CommandResult
 Class "{abstract}\nCommand" as Command
 
-
 Class "<<interface>>\nLogic" as Logic
 Class LogicManager
 }
