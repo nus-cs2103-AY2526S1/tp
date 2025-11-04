@@ -1,0 +1,11 @@
+{
+  "persons": [ {
+    "name": "Person with invalid name field: Ha!ns Mu@ster",
+    "phone": "9482424",
+    "email": "hans@example.com",
+    "address": "4th street",
+    "lease": "2025-01-01 2030-01-02",
+    "lease amount": "800.00",
+    "pay date": "2025-02-01"
+  } ]
+}

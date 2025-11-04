@@ -4,9 +4,9 @@ skinparam ArrowFontStyle plain
 
 box Logic LOGIC_COLOR_T1
 participant ":LogicManager" as LogicManager LOGIC_COLOR
-participant ":AddressBookParser" as AddressBookParser LOGIC_COLOR
-participant ":DeleteCommandParser" as DeleteCommandParser LOGIC_COLOR
-participant "d:DeleteCommand" as DeleteCommand LOGIC_COLOR
+participant ":EstateMateParser" as EstateMateParser LOGIC_COLOR
+participant ":DeleteTenantCommandParser" as DeleteTenantCommandParser LOGIC_COLOR
+participant "d:DeleteTenantCommand" as DeleteTenantCommand LOGIC_COLOR
 participant "r:CommandResult" as CommandResult LOGIC_COLOR
 end box
 
@@ -17,53 +17,53 @@ end box
 [-> LogicManager : execute("delete 1")
 activate LogicManager
 
-LogicManager -> AddressBookParser : parseCommand("delete 1")
-activate AddressBookParser
+LogicManager -> EstateMateParser : parseCommand("dtenant 1")
+activate EstateMateParser
 
-create DeleteCommandParser
-AddressBookParser -> DeleteCommandParser
-activate DeleteCommandParser
+create DeleteTenantCommandParser
+EstateMateParser -> DeleteTenantCommandParser
+activate DeleteTenantCommandParser
 
-DeleteCommandParser --> AddressBookParser
-deactivate DeleteCommandParser
+DeleteTenantCommandParser --> EstateMateParser
+deactivate DeleteTenantCommandParser
 
-AddressBookParser -> DeleteCommandParser : parse("1")
-activate DeleteCommandParser
+EstateMateParser -> DeleteTenantCommandParser : parse("1")
+activate DeleteTenantCommandParser
 
-create DeleteCommand
-DeleteCommandParser -> DeleteCommand
-activate DeleteCommand
+create DeleteTenantCommand
+DeleteTenantCommandParser -> DeleteTenantCommand
+activate DeleteTenantCommand
 
-DeleteCommand --> DeleteCommandParser :
-deactivate DeleteCommand
+DeleteTenantCommand --> DeleteTenantCommandParser :
+deactivate DeleteTenantCommand
 
-DeleteCommandParser --> AddressBookParser : d
-deactivate DeleteCommandParser
+DeleteTenantCommandParser --> EstateMateParser : d
+deactivate DeleteTenantCommandParser
 'Hidden arrow to position the destroy marker below the end of the activation bar.
-DeleteCommandParser -[hidden]-> AddressBookParser
-destroy DeleteCommandParser
+DeleteTenantCommandParser -[hidden]-> EstateMateParser
+destroy DeleteTenantCommandParser
 
-AddressBookParser --> LogicManager : d
-deactivate AddressBookParser
+EstateMateParser --> LogicManager : d
+deactivate EstateMateParser
 
-LogicManager -> DeleteCommand : execute(m)
-activate DeleteCommand
+LogicManager -> DeleteTenantCommand : execute(m)
+activate DeleteTenantCommand
 
-DeleteCommand -> Model : deletePerson(1)
+DeleteTenantCommand -> Model : deletePerson(1)
 activate Model
 
-Model --> DeleteCommand
+Model --> DeleteTenantCommand
 deactivate Model
 
 create CommandResult
-DeleteCommand -> CommandResult
+DeleteTenantCommand -> CommandResult
 activate CommandResult
 
-CommandResult --> DeleteCommand
+CommandResult --> DeleteTenantCommand
 deactivate CommandResult
 
-DeleteCommand --> LogicManager : r
-deactivate DeleteCommand
+DeleteTenantCommand --> LogicManager : r
+deactivate DeleteTenantCommand
 
 [<--LogicManager
 deactivate LogicManager
