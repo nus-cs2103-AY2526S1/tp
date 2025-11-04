@@ -1,59 +1,64 @@
 ---
-layout: page
+layout: default.md
 title: About Us
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
 
-<img src="images/johndoe.png" width="200px">
+### Lee Jin Timothy
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/timothyleejin.png" width="200px">
 
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/timothyleejin)]
+[[portfolio](team/timothyleejin.md)]
 
 * Role: Team Lead
 * Responsibilities: UI
 
-### Johnny Doe
+### Isaac Lim
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/isaaclim01.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/isaaclim01)]
+[[portfolio](team/isaaclim.md)]
 
-* Role: Developer
+
+* Role: Documentation
+* Responsibilities: Storage
+
+### Shananth Sivakumar
+
+<img src="images/shockingly134.png" width="200px">
+
+
+[[github](http://github.com/shockingly134)] [[portfolio](team/shockingly134.md)]
+
+* Role: Code Quality & Testing
 * Responsibilities: Data
 
-### Jean Doe
+### Kien
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/kineeeeee.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/kineeeeee)]
+[[portfolio](team/dinhkiennguyen.md)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
 
-<img src="images/johndoe.png" width="200px">
+### Chen Dong Jun
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/strikerprv.png" width="200px">
+
+[[github](http://github.com/strikerprv)]
+[[portfolio](team/strikerprv.md)]
+
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Model

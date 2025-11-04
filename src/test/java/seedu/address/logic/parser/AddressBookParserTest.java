@@ -6,27 +6,38 @@ import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON_LIST;
 
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.ClearCommand;
+import seedu.address.logic.commands.CopyCommand;
 import seedu.address.logic.commands.DeleteCommand;
+import seedu.address.logic.commands.DeleteSkillCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.commands.ExitCommand;
+import seedu.address.logic.commands.FilterCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.ListFavCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.FilterPredicate;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.PersonFilter;
+import seedu.address.model.person.Skill;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.PersonFilterBuilder;
 import seedu.address.testutil.PersonUtil;
 
 public class AddressBookParserTest {
@@ -50,7 +61,7 @@ public class AddressBookParserTest {
     public void parseCommand_delete() throws Exception {
         DeleteCommand command = (DeleteCommand) parser.parseCommand(
                 DeleteCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
-        assertEquals(new DeleteCommand(INDEX_FIRST_PERSON), command);
+        assertEquals(new DeleteCommand(INDEX_FIRST_PERSON_LIST), command);
     }
 
     @Test
@@ -86,6 +97,36 @@ public class AddressBookParserTest {
     public void parseCommand_list() throws Exception {
         assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD) instanceof ListCommand);
         assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD + " 3") instanceof ListCommand);
+    }
+
+    @Test
+    public void parseCommand_filter() throws Exception {
+        PersonFilter filter = new PersonFilterBuilder().build();
+        FilterCommand command = (FilterCommand) parser.parseCommand(PersonUtil.getFilterCommand(filter));
+        FilterPredicate predicate = new FilterPredicate(filter);
+        assertEquals(new FilterCommand(predicate), command);
+    }
+
+    @Test
+    public void parseCommand_listFav() throws Exception {
+        assertTrue(parser.parseCommand(ListFavCommand.COMMAND_WORD) instanceof ListFavCommand);
+        assertTrue(parser.parseCommand(ListFavCommand.COMMAND_WORD + " 3") instanceof ListFavCommand);
+    }
+
+    @Test
+    public void parseCommand_deleteSkill() throws Exception {
+        Set<Skill> skillsToDelete = new HashSet<>(Set.of(new Skill("Java")));
+        DeleteSkillCommand command = (DeleteSkillCommand) parser.parseCommand(
+                DeleteSkillCommand.COMMAND_WORD + " "
+                        + INDEX_FIRST_PERSON.getOneBased() + " sk/Java");
+        assertEquals(new DeleteSkillCommand(INDEX_FIRST_PERSON, skillsToDelete), command);
+    }
+
+    @Test
+    public void parseCommand_copy() throws Exception {
+        CopyCommand command = (CopyCommand) parser.parseCommand(
+                CopyCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new CopyCommand(INDEX_FIRST_PERSON), command);
     }
 
     @Test

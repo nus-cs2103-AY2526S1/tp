@@ -3,16 +3,18 @@ package seedu.address.model.person;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
 
+import seedu.address.commons.util.StringUtil;
+
 /**
  * Represents a Person's phone number in the address book.
  * Guarantees: immutable; is valid as declared in {@link #isValidPhone(String)}
  */
 public class Phone {
 
-
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Phone numbers must only include digits, pluses, dashes, commas, round brackets, "
+                    + "may start with 0, and must contain between 3 and 18 digits.";
+    public static final String VALIDATION_REGEX = "^(?:0)?[\\d\\s,+()-]*\\d[\\d\\s,+()-]*$";
     public final String value;
 
     /**
@@ -22,15 +24,24 @@ public class Phone {
      */
     public Phone(String phone) {
         requireNonNull(phone);
-        checkArgument(isValidPhone(phone), MESSAGE_CONSTRAINTS);
-        value = phone;
+        String normalized = StringUtil.normalizeWhitespace(phone);
+        checkArgument(isValidPhone(normalized), MESSAGE_CONSTRAINTS);
+        value = normalized;
     }
 
     /**
      * Returns true if a given string is a valid phone number.
      */
     public static boolean isValidPhone(String test) {
-        return test.matches(VALIDATION_REGEX);
+        if (!test.matches(VALIDATION_REGEX)) {
+            return false;
+        }
+        String digits = test.replaceAll("\\D", "");
+        return digits.length() >= 3 && digits.length() <= 18;
+    }
+
+    private static String normalize(String phone) {
+        return phone.replaceAll("[\\-,()\\s]", "");
     }
 
     @Override
@@ -50,7 +61,7 @@ public class Phone {
         }
 
         Phone otherPhone = (Phone) other;
-        return value.equals(otherPhone.value);
+        return normalize(value).equals(normalize(otherPhone.value));
     }
 
     @Override

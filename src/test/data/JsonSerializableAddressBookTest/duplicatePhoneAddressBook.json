@@ -1,0 +1,23 @@
+{
+  "persons": [ {
+    "name": "Wallace Poline",
+    "phone": "94351253",
+    "email": "alice@example.com",
+    "telegram": "abc123",
+    "eventsAndRoles" : [ {
+      "event" : "WIBEZ",
+      "role" : "Organiser"
+    } ],
+    "skills": [ "Java" ]
+  }, {
+    "name": "Alice Pauline",
+    "phone": "94351253",
+    "email": "pauline111@example.com",
+    "telegram": "AlicePauline",
+    "eventsAndRoles" : [ {
+      "event" : "WIBEZ",
+      "role" : "Organiser"
+    } ],
+    "skills": [ "Java" ]
+  } ]
+}

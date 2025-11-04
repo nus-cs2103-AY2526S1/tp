@@ -18,6 +18,8 @@ public class Messages {
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
+    public static final String MESSAGE_EVENT_ROLE_MISMATCH =
+            "The number of events must match the number of roles.";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -39,13 +41,17 @@ public class Messages {
         builder.append(person.getName())
                 .append("; Phone: ")
                 .append(person.getPhone())
+                .append("; Telegram: @")
+                .append(person.getTelegram())
                 .append("; Email: ")
                 .append(person.getEmail())
-                .append("; Address: ")
-                .append(person.getAddress())
-                .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+                .append("; Events: ")
+                .append(person.getEvents())
+                .append("; Roles: ")
+                .append(person.getRoles())
+                .append("; Skills: ");
+
+        person.getSkills().forEach(builder::append);
         return builder.toString();
     }
-
 }
