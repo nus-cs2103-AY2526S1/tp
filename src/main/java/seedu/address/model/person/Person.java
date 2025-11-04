@@ -2,39 +2,60 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
+import java.util.Optional;
 
-import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.session.SessionSlot;
+
 
 /**
  * Represents a Person in the address book.
  * Guarantees: details are present and not null, field values are validated, immutable.
  */
-public class Person {
+public abstract class Person {
 
     // Identity fields
-    private final Name name;
-    private final Phone phone;
-    private final Email email;
+    protected final Name name;
+    protected final Phone phone;
 
     // Data fields
-    private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    protected final Address address;
+    protected final Remark remark;
+    protected final Role role;
+    // Role might seem useless but is used for display purposes and storage
+
+    private final Optional<SessionSlot> sessionSlot;
 
     /**
+     * Used during create new Person object during add command
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Address address, Role role, Remark remark,
+                  Optional<SessionSlot> sessionSlot) {
+        requireAllNonNull(name, phone, address);
         this.name = name;
         this.phone = phone;
-        this.email = email;
         this.address = address;
-        this.tags.addAll(tags);
+        this.role = role;
+        this.remark = remark;
+        this.sessionSlot = sessionSlot == null ? Optional.empty() : sessionSlot;
+    }
+
+    // OVERLOADED CONSTRUCTOR to maintain old call sites:
+    public Person(Name name, Phone phone, Address address, Role role, Remark remark) {
+        this(name, phone, address, role, remark, Optional.empty());
+    }
+
+    /**
+     * Used during create new Person object for filtering in the address book
+     */
+    protected Person(Name name, Role role) {
+        this.name = name;
+        this.phone = null;
+        this.address = null;
+        this.role = role;
+        this.remark = null;
+        this.sessionSlot = Optional.empty();
     }
 
     public Name getName() {
@@ -45,20 +66,20 @@ public class Person {
         return phone;
     }
 
-    public Email getEmail() {
-        return email;
-    }
-
     public Address getAddress() {
         return address;
     }
 
-    /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
-     * if modification is attempted.
-     */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    public Role getRole() {
+        return role;
+    }
+
+    public Remark getRemark() {
+        return remark;
+    }
+
+    public Optional<SessionSlot> getSessionSlot() {
+        return sessionSlot;
     }
 
     /**
@@ -71,47 +92,32 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
-    }
-
-    /**
-     * Returns true if both persons have the same identity and data fields.
-     * This defines a stronger notion of equality between two persons.
-     */
-    @Override
-    public boolean equals(Object other) {
-        if (other == this) {
-            return true;
-        }
-
-        // instanceof handles nulls
-        if (!(other instanceof Person)) {
-            return false;
-        }
-
-        Person otherPerson = (Person) other;
-        return name.equals(otherPerson.name)
-                && phone.equals(otherPerson.phone)
-                && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && otherPerson.getName().equals(getName())
+                && otherPerson.getRole().equals(getRole());
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, address, role, remark);
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .add("name", name)
-                .add("phone", phone)
-                .add("email", email)
-                .add("address", address)
-                .add("tags", tags)
-                .toString();
+        // Keep prior contract to satisfy PersonTest expectations.
+        // Format: fully-qualified class name + field map in insertion order.
+        StringBuilder sb = new StringBuilder();
+        sb.append(getClass().getName()).append("{")
+                .append("name=").append(name).append(", ")
+                .append("phone=").append(phone).append(", ")
+                .append("address=").append(address).append(", ")
+                .append("role=").append(role).append(", ")
+                .append("remark=").append(remark);
+        if (sessionSlot != null && sessionSlot.isPresent()) {
+            sb.append(", session=").append(sessionSlot.get());
+        }
+        sb.append("}");
+        return sb.toString();
     }
 
 }

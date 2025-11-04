@@ -12,10 +12,18 @@ UniqueTagList -[hidden]down- UniquePersonList
 UniqueTagList -right-> "*" Tag
 UniquePersonList -right-> Person
 
-Person -up-> "*" Tag
+Person <|--right-- Parent
+Person <|-up- Student
 
 Person *--> Name
 Person *--> Phone
-Person *--> Email
 Person *--> Address
+Person *--> Role
+Person *--> "*" Remark
+
+Student *-right-> "*" Session
+Student *-left-> Tag
+
+Session *--> Time
+Session *--> Day
 @enduml

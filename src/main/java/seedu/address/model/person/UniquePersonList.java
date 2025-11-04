@@ -5,6 +5,7 @@ import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -66,6 +67,97 @@ public class UniquePersonList implements Iterable<Person> {
         }
 
         internalList.set(index, editedPerson);
+
+        // Since person is directly replaced, we need to
+        // destroy the old links of the old object
+        // and recreate it with the new object
+        if (target instanceof Student student) {
+            Student editedStudent = (Student) editedPerson;
+            destroyParentLink(student);
+            resolveParentLink(editedStudent);
+        } else if (target instanceof Parent parent) {
+            Parent editedParent = (Parent) editedPerson;
+            Set<Student> children = parent.getChildren();
+            for (Student child : children) {
+                // Just directly overwrite the old parent name and link to the new one
+                child.setParentName(editedParent.getName());
+                resolveParentLink(child);
+            }
+        }
+    }
+
+    /**
+     * Links a given Student to its specified Parent in the list.
+     *
+     * @param student
+     */
+    public void resolveParentLink(Student student) {
+        requireNonNull(student);
+        if (!student.hasParent()) {
+            return;
+        }
+        Name parentName = student.getParentName();
+        internalList.stream()
+                .filter(p -> p instanceof Parent)
+                .filter(p -> p.getName().equals(parentName))
+                .findFirst()
+                .ifPresent(p -> {
+                    Parent parent = (Parent) p;
+                    student.setParent(parent);
+                    student.setParentName(parent.getName());
+                    parent.addChild(student);
+                });
+        if (student.getParent() == null) {
+            throw new PersonNotFoundException(); // If parent was not set, means it doesn't exist
+        }
+    }
+
+    /**
+     * Destroys a link between a given Student and its specified Parent in the list.
+     *
+     * @param student
+     */
+    public void destroyParentLink(Student student) {
+        requireNonNull(student);
+        if (!student.hasParent()) {
+            return;
+        }
+        Name parentName = student.getParentName();
+        internalList.stream()
+                .filter(p -> p instanceof Parent)
+                .filter(p -> p.getName().equals(parentName))
+                .findFirst()
+                .ifPresent(p -> {
+                    Parent parent = (Parent) p;
+                    student.setParent(null);
+                    student.setParentName(null);
+                    parent.removeChild(student);
+                });
+    }
+
+    /**
+     * Links all Parents and Students in the list together.
+     * Used when loading data from the JSON file.
+     */
+    public void resolveAllParentLinks() {
+        internalList.stream()
+                .filter(p -> p instanceof Student)
+                .map(p -> (Student) p)
+                .filter(Student::hasParent)
+                .forEach(this::resolveParentLink);
+    }
+    /**
+     * Destroys a link between a given Student and its specified Parent in the list.
+     *
+     * @param parent
+     */
+    public void destroyStudentLinks(Parent parent) {
+        requireNonNull(parent);
+        if (!parent.hasChildren()) {
+            return;
+        }
+        Set<Student> children = parent.getChildren();
+        children.stream().forEach(this::destroyParentLink);
     }
 
     /**

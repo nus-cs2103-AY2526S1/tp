@@ -1,46 +1,69 @@
 package seedu.address.model;
 
 import static java.util.Objects.requireNonNull;
-import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.model.person.Parent;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Student;
 
 /**
- * Represents the in-memory model of the address book data.
+ * Default implementation for Model.
  */
 public class ModelManager implements Model {
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
 
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
+
+    // Backing list from book
     private final FilteredList<Person> filteredPersons;
+    // Sorted view layered on top of filtered view
+    private final SortedList<Person> sortedPersons;
 
     /**
-     * Initializes a ModelManager with the given addressBook and userPrefs.
+     * Construct from read-only views. Wrap into mutable copies for in-memory work.
+     * @param addressBook source; not null
+     * @param userPrefs prefs view; not null
      */
     public ModelManager(ReadOnlyAddressBook addressBook, ReadOnlyUserPrefs userPrefs) {
-        requireAllNonNull(addressBook, userPrefs);
+        requireNonNull(addressBook);
+        requireNonNull(userPrefs);
 
         logger.fine("Initializing with address book: " + addressBook + " and user prefs " + userPrefs);
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
-        filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+
+        this.filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        this.sortedPersons = new SortedList<>(filteredPersons);
     }
 
+    /**
+     * Convenience ctor.
+     */
+    public ModelManager(AddressBook addressBook, UserPrefs userPrefs) {
+        this((ReadOnlyAddressBook) addressBook, (ReadOnlyUserPrefs) userPrefs);
+    }
+
+    /**
+     * No-arg constructor for default state.
+     */
     public ModelManager() {
         this(new AddressBook(), new UserPrefs());
     }
 
-    //=========== UserPrefs ==================================================================================
+    // ---------- UserPrefs ----------
 
     @Override
     public void setUserPrefs(ReadOnlyUserPrefs userPrefs) {
@@ -75,10 +98,11 @@ public class ModelManager implements Model {
         userPrefs.setAddressBookFilePath(addressBookFilePath);
     }
 
-    //=========== AddressBook ================================================================================
+    // ---------- AddressBook data ----------
 
     @Override
     public void setAddressBook(ReadOnlyAddressBook addressBook) {
+        requireNonNull(addressBook);
         this.addressBook.resetData(addressBook);
     }
 
@@ -95,32 +119,41 @@ public class ModelManager implements Model {
 
     @Override
     public void deletePerson(Person target) {
+        requireNonNull(target);
         addressBook.removePerson(target);
     }
 
     @Override
     public void addPerson(Person person) {
+        requireNonNull(person);
         addressBook.addPerson(person);
-        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
     }
 
     @Override
     public void setPerson(Person target, Person editedPerson) {
-        requireAllNonNull(target, editedPerson);
-
+        requireNonNull(target);
+        requireNonNull(editedPerson);
         addressBook.setPerson(target, editedPerson);
     }
 
-    //=========== Filtered Person List Accessors =============================================================
-
-    /**
-     * Returns an unmodifiable view of the list of {@code Person} backed by the internal list of
-     * {@code versionedAddressBook}
-     */
     @Override
-    public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+    public void linkParent(Student student) {
+        requireNonNull(student);
+        // Delegate to addressBook if available; keep safe no-op otherwise.
+        addressBook.linkParent(student);
     }
+    @Override
+    public void destroyParentLink(Student student) {
+        requireNonNull(student);
+        addressBook.destroyParentLink(student);
+    }
+    @Override
+    public void destroyStudentLinks(Parent parent) {
+        requireNonNull(parent);
+        addressBook.destroyStudentLinks(parent);
+    }
+
+    // ---------- Filter / sort / expose ----------
 
     @Override
     public void updateFilteredPersonList(Predicate<Person> predicate) {
@@ -129,20 +162,27 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public void sortFilteredPersonList(Comparator<Person> comparator) {
+        requireNonNull(comparator);
+        // Sort by setting comparator on SortedList wrapper; no in-place mutation on FilteredList.
+        sortedPersons.setComparator(comparator);
+    }
+
+    @Override
+    public ObservableList<Person> getFilteredPersonList() {
+        // Expose sorted view; unmodifiable wrapper preserves UI contract.
+        return FXCollections.unmodifiableObservableList(sortedPersons);
+    }
+
+    @Override
     public boolean equals(Object other) {
         if (other == this) {
             return true;
         }
-
-        // instanceof handles nulls
         if (!(other instanceof ModelManager)) {
             return false;
         }
-
-        ModelManager otherModelManager = (ModelManager) other;
-        return addressBook.equals(otherModelManager.addressBook)
-                && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+        ModelManager o = (ModelManager) other;
+        return addressBook.equals(o.addressBook) && userPrefs.equals(o.userPrefs);
     }
-
 }

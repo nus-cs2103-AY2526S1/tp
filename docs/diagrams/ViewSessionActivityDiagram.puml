@@ -1,0 +1,20 @@
+@startuml
+title ViewSession (day-only) - Activity Diagram
+
+start
+:User enters command (e.g., "viewsession d/Tuesday");
+:Logic.execute(userInput);
+
+if () then ([is valid BASIC_COMMAND_FORMAT])
+  :Parse day token;
+  :Construct ViewSessionCommand(day);
+  :Execute command;
+  :Collect sessions on given day;
+  :Sort sessions by start time;
+  :Render list;
+else ([else])
+  :Show "Invalid command format!" with usage hint;
+endif
+
+stop
+@enduml

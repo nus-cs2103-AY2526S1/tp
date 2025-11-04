@@ -1,13 +1,17 @@
 package seedu.address.ui;
 
 import java.util.Comparator;
+import java.util.List;
 
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Session;
+import seedu.address.model.person.Student;
 
 /**
  * An UI component that displays information of a {@code Person}.
@@ -37,9 +41,13 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label address;
     @FXML
-    private Label email;
+    private Label remark;
     @FXML
     private FlowPane tags;
+    @FXML
+    private Label role;
+    @FXML
+    private FlowPane sessions;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -51,9 +59,31 @@ public class PersonCard extends UiPart<Region> {
         name.setText(person.getName().fullName);
         phone.setText(person.getPhone().value);
         address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
-        person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+        remark.setText(person.getRemark().value);
+        if (person instanceof Student student) {
+            student.getTags().stream()
+                    .sorted(Comparator.comparing(tag -> tag.tagName))
+                    .forEach(tag -> {
+                        Label tagLabel = new Label(tag.tagName);
+                        String styleClass = tag.tagName.toLowerCase();
+                        tagLabel.getStyleClass().add(styleClass);
+                        tags.getChildren().add(tagLabel);
+                    });
+            student.getSessions().stream().sorted(Comparator
+                            .comparingInt((Session s) -> List.of("Mon", "Tue", "Wed", "Thur", "Fri", "Sat", "Sun")
+                                    .indexOf(s.getDay().getValue()))
+                            .thenComparingInt(s -> s.getTime().getStartMinutes()))
+                    .forEach(s -> {
+                        Label sessionLabel = new Label(s.toString().toLowerCase());
+                        sessionLabel.getStyleClass().add("session-box");
+                        // Optional: add specific style based on day
+                        sessionLabel.getStyleClass().add(s.getDay().getValue().toLowerCase());
+                        // Add right margin (or any side)
+                        FlowPane.setMargin(sessionLabel, new Insets(0, 6, 0, 0)); // top, right, bottom, left
+                        sessions.getChildren().add(sessionLabel);
+                    });
+        }
+        role.setText(person.getRole().toString());
+        role.getStyleClass().add(person.getRole().toString().toLowerCase());
     }
 }

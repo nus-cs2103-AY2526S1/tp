@@ -1,13 +1,18 @@
 package seedu.address.model.person;
 
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_SUBJECT;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BOB;
+import static seedu.address.testutil.TypicalPersons.CHARLES;
+import static seedu.address.testutil.TypicalPersons.IVAN;
+import static seedu.address.testutil.TypicalPersons.KELLY;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -17,7 +22,7 @@ import org.junit.jupiter.api.Test;
 
 import seedu.address.model.person.exceptions.DuplicatePersonException;
 import seedu.address.model.person.exceptions.PersonNotFoundException;
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.StudentBuilder;
 
 public class UniquePersonListTest {
 
@@ -42,7 +47,7 @@ public class UniquePersonListTest {
     @Test
     public void contains_personWithSameIdentityFieldsInList_returnsTrue() {
         uniquePersonList.add(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
+        Person editedAlice = new StudentBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_SUBJECT)
                 .build();
         assertTrue(uniquePersonList.contains(editedAlice));
     }
@@ -85,7 +90,7 @@ public class UniquePersonListTest {
     @Test
     public void setPerson_editedPersonHasSameIdentity_success() {
         uniquePersonList.add(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
+        Person editedAlice = new StudentBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_SUBJECT)
                 .build();
         uniquePersonList.setPerson(ALICE, editedAlice);
         UniquePersonList expectedUniquePersonList = new UniquePersonList();
@@ -107,6 +112,118 @@ public class UniquePersonListTest {
         uniquePersonList.add(ALICE);
         uniquePersonList.add(BOB);
         assertThrows(DuplicatePersonException.class, () -> uniquePersonList.setPerson(ALICE, BOB));
+    }
+
+    @Test
+    public void resolveParentLink_studentAndExistingParent_parentChildrenUpdated() {
+        Student testStudent = new StudentBuilder(IVAN).build();
+        uniquePersonList.add(CHARLES);
+        uniquePersonList.add(testStudent);
+        uniquePersonList.resolveParentLink(testStudent);
+        assertTrue(CHARLES.hasChild(testStudent));
+        assertTrue(CHARLES.hasChildName(testStudent.getName()));
+    }
+
+    @Test
+    public void resolveParentLink_nullPerson_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePersonList.resolveParentLink(null));
+    }
+
+    @Test
+    public void resolveParentLink_studentAndWithNoParent_nothingHappens() {
+        uniquePersonList.add(CHARLES);
+        uniquePersonList.resolveParentLink(ALICE);
+        assertFalse(CHARLES.hasChild(ALICE));
+        assertFalse(CHARLES.hasChildName(ALICE.getName()));
+    }
+
+    @Test
+    public void destroyParentLink_existingStudentAndExistingParent_parentChildrenRemoved() {
+        Student testStudent = new StudentBuilder(IVAN).build();
+        uniquePersonList.add(CHARLES);
+        uniquePersonList.add(testStudent);
+        uniquePersonList.resolveParentLink(testStudent);
+        assertTrue(CHARLES.hasChild(testStudent));
+        assertTrue(CHARLES.hasChildName(testStudent.getName()));
+
+        uniquePersonList.destroyParentLink(testStudent);
+        assertFalse(CHARLES.hasChild(testStudent));
+        assertFalse(CHARLES.hasChildName(testStudent.getName()));
+        assertNull(testStudent.getParentName());
+        assertNull(testStudent.getParent());
+    }
+
+    @Test
+    public void destroyParentLink_studentAndWithNoParent_nothingHappens() {
+        Student testStudent = new StudentBuilder(IVAN).build();
+        uniquePersonList.add(CHARLES);
+        uniquePersonList.resolveParentLink(testStudent);
+        assertTrue(CHARLES.hasChild(testStudent));
+        assertTrue(CHARLES.hasChildName(testStudent.getName()));
+
+        uniquePersonList.destroyParentLink(ALICE);
+        assertTrue(CHARLES.hasChild(testStudent));
+        assertTrue(CHARLES.hasChildName(testStudent.getName()));
+        assertNull(ALICE.getParentName());
+        assertNull(ALICE.getParent());
+
+        uniquePersonList.destroyParentLink(testStudent);
+        assertFalse(CHARLES.hasChild(testStudent));
+        assertFalse(CHARLES.hasChildName(testStudent.getName()));
+        assertNull(testStudent.getParentName());
+        assertNull(testStudent.getParent());
+    }
+
+    @Test
+    public void destroyParentLink_nullPerson_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePersonList.destroyParentLink(null));
+    }
+
+    @Test
+    public void resolveAllParentLinks_existingStudentAndExistingParent_allStudentsAndParentsUpdated() {
+        Student testStudent = new StudentBuilder(IVAN).build();
+        Student testStudent2 = new StudentBuilder(KELLY).build();
+        uniquePersonList.add(CHARLES);
+        uniquePersonList.add(testStudent);
+        uniquePersonList.add(testStudent2);
+        uniquePersonList.resolveAllParentLinks();
+        assertTrue(CHARLES.hasChild(testStudent));
+        assertTrue(CHARLES.hasChildName(testStudent.getName()));
+        assertTrue(CHARLES.hasChild(testStudent2));
+        assertTrue(CHARLES.hasChildName(testStudent2.getName()));
+    }
+
+    @Test
+    public void destroyStudentLinks_existingStudentAndExistingParent_allStudentsAndParentsUnlinked() {
+        Student testStudent = new StudentBuilder(IVAN).build();
+        Student testStudent2 = new StudentBuilder(KELLY).build();
+        uniquePersonList.add(CHARLES);
+        uniquePersonList.add(testStudent);
+        uniquePersonList.add(testStudent2);
+        uniquePersonList.resolveAllParentLinks();
+        assertTrue(CHARLES.hasChild(testStudent));
+        assertTrue(CHARLES.hasChildName(testStudent.getName()));
+        assertTrue(CHARLES.hasChild(testStudent2));
+        assertTrue(CHARLES.hasChildName(testStudent2.getName()));
+
+        uniquePersonList.destroyStudentLinks(CHARLES);
+        assertFalse(CHARLES.hasChildren());
+        assertTrue(CHARLES.getChildren().isEmpty());
+        assertTrue(CHARLES.getChildrenNames().isEmpty());
+    }
+
+    @Test
+    public void destroyStudentLinks_existingParentWithNoChildren_doNothing() {
+        uniquePersonList.add(CHARLES);
+        uniquePersonList.destroyStudentLinks(CHARLES);
+        assertFalse(CHARLES.hasChildren());
+        assertTrue(CHARLES.getChildren().isEmpty());
+        assertTrue(CHARLES.getChildrenNames().isEmpty());
+    }
+
+    @Test
+    public void destroyStudentLinks_nullPerson_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePersonList.destroyStudentLinks(null));
     }
 
     @Test

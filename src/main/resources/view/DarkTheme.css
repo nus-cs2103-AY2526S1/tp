@@ -132,6 +132,43 @@
     -fx-text-fill: #010504;
 }
 
+.session-box {
+    -fx-padding: 2 8 2 8;           /* top/right/bottom/left */
+    -fx-background-radius: 6;       /* rounded corners */
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+}
+
+/* Optional: different colors by day */
+.mon {
+    -fx-background-color: #4CAF50;  /* green */
+}
+
+.tue {
+    -fx-background-color: #2196F3;  /* blue */
+}
+
+.wed {
+    -fx-background-color: #FFC107;  /* amber */
+}
+
+.thur {
+    -fx-background-color: #FF5722;  /* orange */
+}
+
+.fri {
+    -fx-background-color: #9C27B0;  /* purple */
+}
+
+.sat {
+    -fx-background-color: #E91E63;  /* pink */
+}
+
+.sun {
+    -fx-background-color: #795548;  /* brown */
+}
+
 .stack-pane {
      -fx-background-color: derive(#1d1d1d, 20%);
 }
@@ -140,6 +177,12 @@
      -fx-background-color: derive(#1d1d1d, 20%);
      -fx-border-color: derive(#1d1d1d, 10%);
      -fx-border-top-width: 1px;
+}
+
+.count-pane-with-border {
+    -fx-background-color: derive(#ad9393, 20%);
+    -fx-border-color: derive(#1d1d1d, 10%);
+    -fx-border-top-width: 1px;
 }
 
 .status-bar {
@@ -349,4 +392,54 @@
     -fx-border-radius: 2;
     -fx-background-radius: 2;
     -fx-font-size: 11;
+}
+
+#tags .math {
+    -fx-background-color: #76a4db;
+}
+
+#tags .physics {
+    -fx-background-color: #316c31;
+}
+
+#tags .chemistry {
+    -fx-background-color: #f5a623;
+}
+
+#tags .biology {
+    -fx-background-color: #7ed321;
+}
+
+#tags .history {
+    -fx-background-color: #9b59b6;
+}
+
+#tags .geography {
+    -fx-background-color: #b09e5b;
+}
+
+#tags .literature {
+    -fx-background-color: #b95555;
+}
+
+#tags .english {
+    -fx-background-color: #1853a4;
+}
+
+.student {
+    -fx-text-fill: white;
+    -fx-background-color: #1e323a;
+    -fx-padding: 1 3 1 3;
+    -fx-border-radius: 5;
+    -fx-background-radius: 2;
+    -fx-font-size: 13;
+}
+
+.parent {
+    -fx-text-fill: white;
+    -fx-background-color: #ff8698;
+    -fx-padding: 1 3 1 3;
+    -fx-border-radius: 5;
+    -fx-background-radius: 2;
+    -fx-font-size: 13;
 }
