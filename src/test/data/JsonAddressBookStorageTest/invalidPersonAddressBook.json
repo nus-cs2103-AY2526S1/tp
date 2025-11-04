@@ -2,7 +2,10 @@
   "persons": [ {
     "name": "Person with invalid name field: Ha!ns Mu@ster",
     "phone": "9482424",
-    "email": "hans@example.com",
-    "address": "4th street"
+    "subjectLevel": "P4-Math",
+    "dayTime": "Monday 1200",
+    "hourlyRate": "$50",
+    "address": "4th street",
+    "lessonProgress" : "2025-10-16|Covered chapter 1"
   } ]
 }

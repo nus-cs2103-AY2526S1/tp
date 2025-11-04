@@ -2,12 +2,18 @@
   "persons": [ {
     "name": "Valid Person",
     "phone": "9482424",
-    "email": "hans@example.com",
-    "address": "4th street"
+    "subjectLevel": "P4-Math",
+    "dayTime": "Monday 1200",
+    "hourlyRate": "$50",
+    "address": "4th street",
+    "lessonProgress" : "2025-10-16|Covered chapter 1"
   }, {
     "name": "Person With Invalid Phone Field",
     "phone": "948asdf2424",
-    "email": "hans@example.com",
-    "address": "4th street"
+    "subjectLevel": "P5-Math",
+    "dayTime": "Tuesday 1300",
+    "hourlyRate": "$60",
+    "address": "4th street",
+    "lessonProgress" : "2025-10-16|Covered chapter 1"
   } ]
 }
