@@ -8,7 +8,7 @@
 'T1 through T4 are shades of the original color from lightest to darkest
 
 !define UI_COLOR #1D8900
-!define UI_COLOR_T1 #83E769
+!define UI_COLOR_T1 #49BF2C
 !define UI_COLOR_T2 #3FC71B
 !define UI_COLOR_T3 #166800
 !define UI_COLOR_T4 #0E4100
@@ -26,6 +26,7 @@
 !define MODEL_COLOR_T4 #51000A
 
 !define STORAGE_COLOR #A38300
+!define NEW_STORAGE_COLOR #BBAA10
 !define STORAGE_COLOR_T1 #FFE374
 !define STORAGE_COLOR_T2 #EDC520
 !define STORAGE_COLOR_T3 #806600

@@ -5,9 +5,11 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
 import java.util.logging.Logger;
 
+import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.exceptions.DataLoadingException;
 import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
@@ -15,7 +17,11 @@ import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.StatusViewState;
+import seedu.address.model.TagsViewState;
+import seedu.address.model.TemplateViewState;
 import seedu.address.model.person.Person;
+import seedu.address.storage.JsonAddressBookUtil;
 import seedu.address.storage.Storage;
 
 /**
@@ -34,12 +40,13 @@ public class LogicManager implements Logic {
     private final AddressBookParser addressBookParser;
 
     /**
-     * Constructs a {@code LogicManager} with the given {@code Model} and {@code Storage}.
+     * Constructs a {@code LogicManager} with the given {@code Model} and
+     * {@code Storage}.
      */
     public LogicManager(Model model, Storage storage) {
         this.model = model;
         this.storage = storage;
-        addressBookParser = new AddressBookParser();
+        addressBookParser = new AddressBookParser(storage);
     }
 
     @Override
@@ -77,6 +84,45 @@ public class LogicManager implements Logic {
     }
 
     @Override
+    public void importJsonString(String jsonString) throws IOException {
+        ReadOnlyAddressBook addressBook = readAddressBookFromJsonString(jsonString);
+        updateModelAddressBook(addressBook);
+        saveAddressBook(addressBook);
+        logger.info("Successfully imported address book from JSON string");
+    }
+
+    /**
+     * Converts a JSON string into a ReadOnlyAddressBook.
+     *
+     * @param jsonString JSON string representing the address book
+     */
+    private ReadOnlyAddressBook readAddressBookFromJsonString(String jsonString) throws IOException {
+        try {
+            return JsonAddressBookUtil.readAddressBookFromJsonString(jsonString);
+        } catch (DataLoadingException e) {
+            throw new IOException("Failed to read address book data: ", e);
+        }
+    }
+
+    /**
+     * Updates the model's address book.
+     *
+     * @param addressBook The new address book to set in the model.
+     */
+    private void updateModelAddressBook(ReadOnlyAddressBook addressBook) {
+        model.setAddressBook(addressBook);
+    }
+
+    /**
+     * Saves the given address book to storage.
+     *
+     * @param addressBook The address book to save.
+     */
+    private void saveAddressBook(ReadOnlyAddressBook addressBook) throws IOException {
+        storage.saveAddressBook(addressBook);
+    }
+
+    @Override
     public GuiSettings getGuiSettings() {
         return model.getGuiSettings();
     }
@@ -84,5 +130,35 @@ public class LogicManager implements Logic {
     @Override
     public void setGuiSettings(GuiSettings guiSettings) {
         model.setGuiSettings(guiSettings);
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<StatusViewState> getStatusViewStateProperty() {
+        return model.getStatusViewStateProperty();
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<TagsViewState> getTagsViewStateProperty() {
+        return model.getTagsViewStateProperty();
+    }
+
+    @Override
+    public ReadOnlyObjectProperty<TemplateViewState> getTemplateViewStateProperty() {
+        return model.getTemplateViewStateProperty();
+    }
+
+    @Override
+    public TemplateViewState getTemplateViewState() {
+        return model.getTemplateViewState();
+    }
+
+    @Override
+    public void setTemplateViewState(TemplateViewState state) {
+        model.setTemplateViewState(state);
+    }
+
+    @Override
+    public Model getModel() {
+        return model;
     }
 }

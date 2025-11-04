@@ -16,6 +16,7 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.TemplateViewState;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -32,14 +33,23 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private TemplateViewPanel templateViewPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private ImportWindow importWindow;
+    private SidebarPanel sidebarPanel;
 
     @FXML
     private StackPane commandBoxPlaceholder;
 
     @FXML
     private MenuItem helpMenuItem;
+
+    @FXML
+    private MenuItem importMenuItem;
+
+    @FXML
+    private MenuItem exportMenuItem;
 
     @FXML
     private StackPane personListPanelPlaceholder;
@@ -49,6 +59,9 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane statusbarPlaceholder;
+
+    @FXML
+    private StackPane sidebarPanelPlaceholder;
 
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
@@ -66,6 +79,7 @@ public class MainWindow extends UiPart<Stage> {
         setAccelerators();
 
         helpWindow = new HelpWindow();
+        importWindow = new ImportWindow(logic);
     }
 
     public Stage getPrimaryStage() {
@@ -74,10 +88,13 @@ public class MainWindow extends UiPart<Stage> {
 
     private void setAccelerators() {
         setAccelerator(helpMenuItem, KeyCombination.valueOf("F1"));
+        setAccelerator(importMenuItem, KeyCombination.valueOf("F7"));
+        setAccelerator(exportMenuItem, KeyCombination.valueOf("F8"));
     }
 
     /**
      * Sets the accelerator of a MenuItem.
+     *
      * @param keyCombination the KeyCombination value of the accelerator
      */
     private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
@@ -113,6 +130,8 @@ public class MainWindow extends UiPart<Stage> {
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
+        templateViewPanel = new TemplateViewPanel(logic.getTemplateViewStateProperty());
+
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
@@ -121,6 +140,18 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        sidebarPanel = new SidebarPanel(logic.getStatusViewStateProperty(), logic.getTagsViewStateProperty());
+        sidebarPanelPlaceholder.getChildren().add(sidebarPanel.getRoot());
+
+        // Listen for template view state changes
+        logic.getTemplateViewStateProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                showTemplateView();
+            } else {
+                showPersonListView();
+            }
+        });
     }
 
     /**
@@ -163,6 +194,30 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
+    /**
+     * Handles importing from file.
+     */
+    public void handleImport() {
+        if (!importWindow.isShowing()) {
+            importWindow.show();
+        } else {
+            importWindow.focus();
+        }
+    }
+
+    /**
+     * Handles exporting the address book JSON to clipboard.
+     */
+    @FXML
+    public void handleExport() {
+        try {
+            CommandResult result = logic.execute("export");
+            resultDisplay.setFeedbackToUser(result.getFeedbackToUser());
+        } catch (CommandException | ParseException e) {
+            resultDisplay.setFeedbackToUser(e.getMessage());
+        }
+    }
+
     public PersonListPanel getPersonListPanel() {
         return personListPanel;
     }
@@ -174,12 +229,20 @@ public class MainWindow extends UiPart<Stage> {
      */
     private CommandResult executeCommand(String commandText) throws CommandException, ParseException {
         try {
+            // Before executing command, update template content if in template view
+            updateTemplateContentInModel();
+
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
+            }
+
+            if (!commandResult.isShowTemplate()) {
+                // Any non-template command exits template view
+                logic.setTemplateViewState(null);
             }
 
             if (commandResult.isExit()) {
@@ -191,6 +254,51 @@ public class MainWindow extends UiPart<Stage> {
             logger.info("An error occurred while executing command: " + commandText);
             resultDisplay.setFeedbackToUser(e.getMessage());
             throw e;
+        }
+    }
+
+    /**
+     * Shows the template view and hides the person list.
+     */
+    private void showTemplateView() {
+        personListPanelPlaceholder.getChildren().clear();
+        personListPanelPlaceholder.getChildren().add(templateViewPanel.getRoot());
+        this.hideSidebar();
+    }
+
+    /**
+     * Shows the person list view and hides the template view.
+     */
+    private void showPersonListView() {
+        personListPanelPlaceholder.getChildren().clear();
+        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        this.showSidebar();
+    }
+
+    /**
+     * Hides the sidebar.
+     */
+    private void hideSidebar() {
+        sidebarPanelPlaceholder.setVisible(false);
+    }
+
+    /**
+     * Shows the sidebar.
+     */
+    private void showSidebar() {
+        sidebarPanelPlaceholder.setVisible(true);
+    }
+
+    /**
+     * Updates the template content in the model from the text area.
+     */
+    private void updateTemplateContentInModel() {
+        TemplateViewState currentState = logic.getTemplateViewState();
+        if (currentState != null) {
+            String currentContent = templateViewPanel.getTemplateContent();
+            TemplateViewState updatedState =
+                new TemplateViewState(currentState.getStatus(), currentContent);
+            logic.setTemplateViewState(updatedState);
         }
     }
 }

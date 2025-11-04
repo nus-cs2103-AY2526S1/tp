@@ -27,6 +27,8 @@ import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.Storage;
 import seedu.address.storage.StorageManager;
+import seedu.address.storage.TemplateStorage;
+import seedu.address.storage.TemplateStorageManager;
 import seedu.address.storage.UserPrefsStorage;
 import seedu.address.ui.Ui;
 import seedu.address.ui.UiManager;
@@ -36,7 +38,7 @@ import seedu.address.ui.UiManager;
  */
 public class MainApp extends Application {
 
-    public static final Version VERSION = new Version(0, 2, 2, true);
+    public static final Version VERSION = new Version(1, 5, 0, false);
 
     private static final Logger logger = LogsCenter.getLogger(MainApp.class);
 
@@ -58,8 +60,10 @@ public class MainApp extends Application {
         UserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(config.getUserPrefsFilePath());
         UserPrefs userPrefs = initPrefs(userPrefsStorage);
         AddressBookStorage addressBookStorage = new JsonAddressBookStorage(userPrefs.getAddressBookFilePath());
-        storage = new StorageManager(addressBookStorage, userPrefsStorage);
-
+        // Initialize template storage in the data directory (same as addressbook.json)
+        Path templateDirPath = userPrefs.getAddressBookFilePath().getParent();
+        TemplateStorage templateStorage = new TemplateStorageManager(templateDirPath);
+        storage = new StorageManager(addressBookStorage, userPrefsStorage, templateStorage);
         model = initModelManager(storage, userPrefs);
 
         logic = new LogicManager(model, storage);
@@ -84,9 +88,14 @@ public class MainApp extends Application {
                         + " populated with a sample AddressBook.");
             }
             initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
+            // To deal with the edge case where the file is missing, we save the sample data to the file.
+            storage.saveAddressBook(initialData);
         } catch (DataLoadingException e) {
             logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
                     + " Will be starting with an empty AddressBook.");
+            initialData = new AddressBook();
+        } catch (IOException e) {
+            logger.warning("Problem while writing AddressBook to file. Will be starting with an empty AddressBook.");
             initialData = new AddressBook();
         }
 

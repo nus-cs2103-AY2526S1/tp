@@ -7,6 +7,9 @@ import java.nio.file.Path;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
@@ -22,6 +25,9 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final ObjectProperty<StatusViewState> statusViewState;
+    private final ObjectProperty<TagsViewState> tagsViewState;
+    private final ObjectProperty<TemplateViewState> templateViewState;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,6 +40,9 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        statusViewState = new SimpleObjectProperty<>(StatusViewState.ALL_STATUSES);
+        tagsViewState = new SimpleObjectProperty<>(TagsViewState.ALL_TAGS);
+        templateViewState = new SimpleObjectProperty<>(null); // null means not in template view mode
     }
 
     public ModelManager() {
@@ -126,6 +135,50 @@ public class ModelManager implements Model {
     public void updateFilteredPersonList(Predicate<Person> predicate) {
         requireNonNull(predicate);
         filteredPersons.setPredicate(predicate);
+    }
+
+    //=========== Status View State ==========================================================================
+
+    @Override
+    public ReadOnlyObjectProperty<StatusViewState> getStatusViewStateProperty() {
+        return statusViewState;
+    }
+
+    @Override
+    public void setStatusViewState(StatusViewState state) {
+        requireNonNull(state);
+        statusViewState.set(state);
+    }
+
+    //=========== Tags View State ============================================================================
+
+    @Override
+    public ReadOnlyObjectProperty<TagsViewState> getTagsViewStateProperty() {
+        return tagsViewState;
+    }
+
+    @Override
+    public void setTagsViewState(TagsViewState state) {
+        requireNonNull(state);
+        tagsViewState.set(state);
+    }
+
+    //=========== Template View State ========================================================================
+
+    @Override
+    public ReadOnlyObjectProperty<TemplateViewState> getTemplateViewStateProperty() {
+        return templateViewState;
+    }
+
+    @Override
+    public TemplateViewState getTemplateViewState() {
+        return templateViewState.getValue();
+    }
+
+    @Override
+    public void setTemplateViewState(TemplateViewState state) {
+        // state can be null to exit template view mode
+        templateViewState.set(state);
     }
 
     @Override
