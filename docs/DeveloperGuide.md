@@ -1,15 +1,19 @@
 ---
-layout: page
-title: Developer Guide
+  layout: default.md
+  title: "Developer Guide"
+  pageNav: 3
 ---
-* Table of Contents
-{:toc}
+
+# EduDex Developer Guide
+
+<!-- * Table of Contents -->
+<page-nav-print />
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+Our project EduDex is based on [AddressBook-Level3 (AB3)](https://github.com/se-edu/addressbook-level3). 
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -17,18 +21,15 @@ title: Developer Guide
 
 Refer to the guide [_Setting up and getting started_](SettingUp.md).
 
+Any reference to "Person" is interchangeable with "Student" for the rest of this Developer Guide.
+
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Design**
 
-<div markdown="span" class="alert alert-primary">
-
-:bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
-</div>
-
 ### Architecture
 
-<img src="images/ArchitectureDiagram.png" width="280" />
+<puml src="diagrams/ArchitectureDiagram.puml" width="280" />
 
 The ***Architecture Diagram*** given above explains the high-level design of the App.
 
@@ -36,7 +37,7 @@ Given below is a quick overview of main components and how they interact with ea
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
+**`Main`** (consisting of classes [`Main`](https://github.com/AY2526S1-CS2103T-T12-1/tp/tree/master/src/main/java/seedu/edudex/Main.java) and [`MainApp`](https://github.com/AY2526S1-CS2103T-T12-1/tp/tree/master/src/main/java/seedu/edudex/MainApp.java)) is in charge of the app launch and shut down.
 * At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
 * At shut down, it shuts down the other components and invokes cleanup methods where necessary.
 
@@ -53,7 +54,7 @@ The bulk of the app's work is done by the following four components:
 
 The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `delete 1`.
 
-<img src="images/ArchitectureSequenceDiagram.png" width="574" />
+<puml src="diagrams/ArchitectureSequenceDiagram.puml" width="574" />
 
 Each of the four main components (also shown in the diagram above),
 
@@ -62,19 +63,19 @@ Each of the four main components (also shown in the diagram above),
 
 For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the implementation of a component), as illustrated in the (partial) class diagram below.
 
-<img src="images/ComponentManagers.png" width="300" />
+<puml src="diagrams/ComponentManagers.puml" width="300" />
 
 The sections below give more details of each component.
 
 ### UI component
 
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
+The **API** of this component is specified in [`Ui.java`](https://github.com/AY2526S1-CS2103T-T12-1/tp/tree/master/src/main/java/seedu/edudex/ui/Ui.java)
 
-![Structure of the UI Component](images/UiClassDiagram.png)
+<puml src="diagrams/UiClassDiagram.puml" alt="Structure of the UI Component"/>
 
 The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
 
-The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
+The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/AY2526S1-CS2103T-T12-1/tp/tree/master/src/main/java/seedu/edudex/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/AY2526S1-CS2103T-T12-1/tp/tree/master/src/main/resources/view/MainWindow.fxml)
 
 The `UI` component,
 
@@ -85,22 +86,24 @@ The `UI` component,
 
 ### Logic component
 
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
+**API** : [`Logic.java`](https://github.com/AY2526S1-CS2103T-T12-1/tp/tree/master/src/main/java/seedu/edudex/logic/Logic.java)
 
 Here's a (partial) class diagram of the `Logic` component:
 
-<img src="images/LogicClassDiagram.png" width="550"/>
+<puml src="diagrams/LogicClassDiagram.puml" width="550"/>
 
 The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete 1")` API call as an example.
 
-![Interactions Inside the Logic Component for the `delete 1` Command](images/DeleteSequenceDiagram.png)
+<puml src="diagrams/DeleteSequenceDiagram.puml" alt="Interactions Inside the Logic Component for the `delete 1` Command" />
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
-</div>
+<box type="info" seamless>
+
+**Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
+</box>
 
 How the `Logic` component works:
 
-1. When `Logic` is called upon to execute a command, it is passed to an `AddressBookParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
+1. When `Logic` is called upon to execute a command, it is passed to an `EduDexParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
 1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g., `DeleteCommand`) which is executed by the `LogicManager`.
 1. The command can communicate with the `Model` when it is executed (e.g. to delete a person).<br>
    Note that although this is shown as a single step in the diagram above (for simplicity), in the code it can take several interactions (between the command object and the `Model`) to achieve.
@@ -108,46 +111,48 @@ How the `Logic` component works:
 
 Here are the other classes in `Logic` (omitted from the class diagram above) that are used for parsing a user command:
 
-<img src="images/ParserClasses.png" width="600"/>
+<puml src="diagrams/ParserClasses.puml" width="600"/>
 
 How the parsing works:
-* When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
+* When called upon to parse a user command, the `EduDexParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `EduDexParser` returns back as a `Command` object.
 * All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
 
 ### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
+**API** : [`Model.java`](https://github.com/AY2526S1-CS2103T-T12-1/tp/tree/master/src/main/java/seedu/edudex/model/Model.java)
 
-<img src="images/ModelClassDiagram.png" width="450" />
+<puml src="diagrams/ModelClassDiagram.puml" width="450" />
 
 
 The `Model` component,
 
-* stores the address book data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
+* stores EduDex data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
 * stores the currently 'selected' `Person` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
 * stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
 * does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
+<box type="info" seamless>
 
-<img src="images/BetterModelClassDiagram.png" width="450" />
+**Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `EduDex`, which `Person` references. This allows `EduDex` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
 
-</div>
+<puml src="diagrams/BetterModelClassDiagram.puml" width="450" />
+
+</box>
 
 
 ### Storage component
 
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
+**API** : [`Storage.java`](https://github.com/AY2526S1-CS2103T-T12-1/tp/tree/master/src/main/java/seedu/edudex/storage/Storage.java)
 
-<img src="images/StorageClassDiagram.png" width="550" />
+<puml src="diagrams/StorageClassDiagram.puml" width="550" />
 
 The `Storage` component,
-* can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
-* inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
+* can save both EduDex data and user preference data in JSON format, and read them back into corresponding objects.
+* inherits from both `EduDexStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
 * depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects that belong to the `Model`)
 
 ### Common classes
 
-Classes used by multiple components are in the `seedu.address.commons` package.
+Classes used by multiple components are in the `seedu.edudex.commons` package.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -155,95 +160,132 @@ Classes used by multiple components are in the `seedu.address.commons` package.
 
 This section describes some noteworthy details on how certain features are implemented.
 
-### \[Proposed\] Undo/redo feature
+### Find feature (Enhanced)
 
-#### Proposed Implementation
+#### Implementation
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+The `FindCommand` has been enhanced to support two additional types of search:
+* **Find by Day** – searches for students who have lessons on a specified day.
+* **Find by Subject** – searches for students who have lessons for a specified subject.
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+This is in addition to the existing **Find by Name** functionality.
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
+The command is structured as follows:
+* `FindCommand` – Executes the filtering logic.
+* `FindCommandParser` – Parses user input and constructs the correct predicate.
+* `NameContainsKeywordsPredicate`, `DayMatchesPredicate`, and `SubjectMatchesPredicate` – Determine whether a `Person` matches the given search criteria.
 
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
+---
 
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
+#### Design considerations
 
-![UndoRedoState0](images/UndoRedoState0.png)
+| Aspect             | Alternatives                                          | Current choice                                   | Reason                                             |
+|--------------------|-------------------------------------------------------|--------------------------------------------------|----------------------------------------------------|
+| Predicate handling | Create separate commands for day and subject searches | Unified `FindCommand` with multiple constructors | Reduces command duplication and simplifies parsing |
+| Case sensitivity   | Exact match                                           | Case-insensitive match                           | Provides better user experience                    |
+| Error handling     | Reject invalid days/subjects silently                 | Validate against allowed days and empty subjects | Ensures robust input validation                    |
 
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
+---
 
-![UndoRedoState1](images/UndoRedoState1.png)
+#### Example usages
 
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
+| Command            | Description                                         |
+|--------------------|-----------------------------------------------------|
+| `find alice bob`   | Finds students whose names contain “alice” or “bob” |
+| `find d/Tuesday`   | Finds students with lessons on Tuesday              |
+| `find sub/Science` | Finds students taking Science lessons               |
 
-![UndoRedoState2](images/UndoRedoState2.png)
+---
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
+#### Example UI output
 
-</div>
+| Input           | Output                                             |
+|-----------------|----------------------------------------------------|
+| `find d/Friday` | Displays list of students with Friday lessons      |
+| `find sub/Math` | Displays students taking Math, with lesson details |
 
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
+---
 
-![UndoRedoState3](images/UndoRedoState3.png)
+### DeleteLesson feature
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
+#### Implementation
 
-</div>
+The `DeleteLessonCommand` allows users to delete a specific lesson from a student using two indices:
+1. **Student index** – The index of the student in the displayed student list.
+2. **Lesson index** – The index of the lesson in that student’s list of lessons.
 
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
+The command word is `dellesson`.
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
+**Example usage:**
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
+Deletes the 2nd lesson of the 1st student in the current displayed list.
 
-</div>
+The command structure is as follows:
+* `DeleteLessonCommand` – Executes lesson deletion logic.
+* `DeleteLessonCommandParser` – Parses and validates user input.
+* `ModelManager` – Handles the modification of the `Person` object.
 
-Similarly, how an undo operation goes through the `Model` component is shown below:
+**Step-by-step execution:**
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
+1. User executes `dellesson 1 2`.
+2. `DeleteLessonCommandParser` parses both indices and creates a `DeleteLessonCommand`.
+3. `LogicManager` executes the command.
+4. The command retrieves the student at index 1 from `model.getFilteredPersonList()`.
+5. The lesson at index 2 is removed from the student’s lesson list.
+6. The model updates the modified student using `model.setPerson()`.
+7. A success message is displayed:
 
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
+---
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
+#### Design considerations
 
-</div>
+| Aspect         | Alternatives                | Current choice                                      | Reason                               |
+|----------------|-----------------------------|-----------------------------------------------------|--------------------------------------|
+| Command format | `delete lesson 1 2`         | `dellesson 1 2`                                     | Shorter and easier to parse          |
+| Validation     | Ignore invalid indices      | Throw `CommandException` with proper messages       | Prevents accidental deletions        |
+| Data mutation  | Modify lesson list directly | Create a new `Person` instance with updated lessons | Preserves immutability of model data |
 
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
+---
 
-![UndoRedoState4](images/UndoRedoState4.png)
+#### Example usages
 
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
+| Command         | Description                                      |
+|-----------------|--------------------------------------------------|
+| `dellesson 1 1` | Deletes the first lesson from the first student  |
+| `dellesson 3 2` | Deletes the second lesson from the third student |
+| `dellesson 2 5` | Deletes the fifth lesson from the second student |
 
-![UndoRedoState5](images/UndoRedoState5.png)
+---
 
-The following activity diagram summarizes what happens when a user executes a new command:
+#### Example error cases
 
-<img src="images/CommitActivityDiagram.png" width="250" />
+| Input            | Result                       |
+|------------------|------------------------------|
+| `dellesson 0 1`  | Invalid command format error |
+| `dellesson 1 0`  | Invalid command format error |
+| `dellesson 1 99` | Invalid lesson index error   |
+| `dellesson 1 a`  | Invalid command format error |
 
-#### Design considerations:
+---
 
-**Aspect: How undo & redo executes:**
+#### Interaction with Model
 
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
+The `DeleteLessonCommand` interacts with the `ModelManager` as follows:
+1. Retrieves the displayed list of students via `getFilteredPersonList()`.
+2. Extracts the target `Person` using the given student index.
+3. Creates a modified copy of the `Person` with the target lesson removed.
+4. Replaces the old person with the new one using `model.setPerson()`.
+---
 
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
+### Example test cases
 
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
-
+| Scenario              | Command            | Expected Result                        |
+|-----------------------|--------------------|----------------------------------------|
+| Find by day           | `find d/Monday`    | Lists all students with Monday lessons |
+| Find by subject       | `find sub/Science` | Lists all students taking Science      |
+| Delete valid lesson   | `dellesson 1 2`    | Deletes 2nd lesson of 1st student      |
+| Invalid student index | `dellesson 0 1`    | Invalid command format error           |
+| Invalid lesson index  | `dellesson 1 5`    | Invalid lesson index error             |
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Documentation, logging, testing, configuration, dev-ops**
@@ -262,82 +304,517 @@ _{Explain here how the data archiving feature will be implemented}_
 
 **Target user profile**:
 
-* has a need to manage a significant number of contacts
+* technically able freelance tutor
+* has a need to manage a significant number of students
+* teaches multiple subjects at different times
 * prefer desktop apps over other types
 * can type fast
 * prefers typing to mouse interactions
 * is reasonably comfortable using CLI apps
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**: Provides fast access to student details such as subjects taught, lessons taken, school name
+and optimised to those who prefer a CLI
 
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
-
-*{More to be added}*
+| Priority | As a …​                                 | I want to …​                              | So that I can…​                                           |
+|----------|-----------------------------------------|-------------------------------------------|-----------------------------------------------------------|
+| `* * *`  | tutor                                   | add a student entry into the dataset      | start keeping track of that student's contact information |
+| `* * *`  | tutor                                   | view my students' contacts                | see my students' contact information all at once          |
+| `* * *`  | tutor                                   | exit the program                          | close the program when I’m done                           |
+| `* * *`  | tutor who has a student who is quitting | delete the student's contact              | ensure PDPA compliance and clean up my EduDex             |
+| `* *`    | new user                                | view a help page for the usage of the app | understand how to navigate EduDex                         |
+| `* *`    | new user                                | set my profile with subjects I teach      | customise the app to subjects I teach                     |
+| `* *`    | tutor                                   | get help for specific commands I enter    | see what fields I have entered incorrectly                |
+| `* *`    | tutor                                   | search for my students' names             | quickly find their contact information                    |
+| `* *`    | tutor                                   | add a subject I teach                     | subsequently schedule a lesson with the subject I teach   |
+| `* *`    | tutor                                   | add a lesson to my student                | better plan my tuition schedule                           |
+| `* *`    | tutor                                   | search for my lessons for the day         | better plan my personal time and schedule                 |
+| `* *`    | tutor                                   | search for my lessons for each subject    | better allocate my time for each subject                  |
+| `* *`    | tutor who wants to view her workload    | search by subject	                        | see which subjects are most popular                       |
+| `*`      | tutor who has changed tuition fees      | check how much I earn per week            | track money earned from tuition lessons                   |
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+(For all use cases below, the **System** is the `EduDex` and the **Actor** is the `user`, unless specified otherwise)
 
-**Use case: Delete a person**
+#### Use Case 1: Add a New Student
 
-**MSS**
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+- User has the student's information ready
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+**Main Success Scenario:**
+1. User requests to add a student contact with all required parameters
+2. EduDex validates the parameters
+3. EduDex adds the student to the contact list
+4. EduDex shows a success message with the added student's details  
+Use case ends.
 
-    Use case ends.
+**Extensions:**
+- **2a. Invalid phone number format**
+    - 2a1. EduDex shows an error message  
+      Use case ends. 
+
+- **2b. Invalid time format**
+    - 2b1. EduDex shows an error message  
+      Use case ends. 
+
+- **2c. Invalid day of week**
+    - 2c1. EduDex shows an error message  
+      Use case ends. 
+
+- **2d. Missing required parameters**
+    - 2d1. EduDex shows an error message  
+      Use case ends.
+
+
+#### Use Case 2: List All Students
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+
+**Main Success Scenario:**
+1. User requests to list students 
+2. EduDex retrieves all student contacts
+3. EduDex displays all students in a formatted list  
+Use case ends.
+
+
+#### Use Case 3: Delete a Student
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+- At least one student exists in the list
+
+**Main Success Scenario:**
+1. User requests to <u>list students</u> (Use Case 2)
+2. User requests to delete a specific student in the list using index in the list
+3. EduDex removes the student at the specified index
+4. EduDex shows a confirmation message  
+Use case ends.
+
+**Extensions:**
+- **2a. Invalid index format (non-number)**
+    - 2a1. EduDex shows an error message   
+      Use case ends.
+
+- **2b. Index out of bounds**
+    - 2b1. EduDex shows an error message  
+      Use case ends.
+
+- **2c. Missing required parameters**
+    - 2c1. EduDex shows an error message  
+      Use case ends.
+
+
+#### Use Case 4: Find by Name
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+- At least one student exists in the list
+
+**Main Success Scenario:**
+1. User request to find a student by name.
+2. EduDex performs a case-insensitive search over names.
+3. EduDex filters the list to students to match with the provided name
+4. EduDex displays the filtered list and a result summary  
+   Use case ends.
 
 **Extensions**
+- **1a. Missing required parameters**
+    - 1a1. EduDex shows an error message  
+      Use case ends.
 
-* 2a. The list is empty.
+- **4a. No student found**
+    - 4a1. EduDex return an empty list  
+      Use case ends.
 
-  Use case ends.
+**Post conditions:**
+- Current list view shows only matched students.
 
-* 3a. The given index is invalid.
+#### Use Case 5: Find by Day
 
-    * 3a1. AddressBook shows an error message.
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+- At least one student exists in the list
+- At least one student has at least one lesson scheduled.
 
-      Use case resumes at step 2.
+**Main Success Scenario:**
+1. User requests to find students by their lesson day 
+2. EduDex validates the day value.
+3. EduDex filters the list to match with provided day.
+4. EduDex displays the filtered list and a result summary.  
+   Use case ends.
 
-*{More to be added}*
+**Extensions:**
+- **1a. Missing day parameter**
+    - 1a1. EduDex shows an error message  
+      Use case ends.
+  
+- **2a. Invalid day value**
+    - 2a1. EduDex shows an error message  
+      Use case ends.
+
+- **4a. No student found with the specified day**
+    - 4a1. EduDex return an empty list  
+      Use case ends.
+
+#### Use Case 6: Find Students by Subject
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+- At least one student exists in the list
+- At least one student has at least one lesson scheduled
+
+**Main Success Scenario:**
+1. User requests to find students by their lesson subject
+2. EduDex performs a search over lesson subjects
+3. EduDex filters the list to students with lessons matching the provided subject
+4. EduDex displays the filtered list and a result summary  
+   Use case ends.
+
+**Extensions:**
+- **1a. Missing subject parameter**
+    - 1a1. EduDex shows an error message  
+      Use case ends.
+
+- **5a. No students found with the specified subject**
+    - 5a1. EduDex returns an empty list  
+      Use case ends.
+
+#### Use Case 7: Edit a Student's Information
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+- At least one student exists in the list
+
+**Main Success Scenario:**
+1. User requests to <u>list students</u> (Use Case 2)
+2. User requests to edit a specific student's information using the index
+3. EduDex validates the provided parameters
+4. EduDex updates the student's information
+5. EduDex shows a success message with the updated details  
+   Use case ends.
+
+**Extensions:**
+- **1a. Missing student index**
+    - 1a1. EduDex shows an error message  
+      Use case ends.
+
+- **2a. Invalid index format (non-number)**
+    - 2a1. EduDex shows an error message  
+      Use case ends.
+
+- **2b. Index out of bounds**
+    - 2b1. EduDex shows an error message  
+      Use case ends.
+
+- **3a. No fields provided to edit**
+    - 3a1. EduDex shows an error message  
+      Use case ends.
+
+- **3b. Invalid phone number format**
+    - 3b1. EduDex shows an error message  
+      Use case ends.
+
+
+**Post conditions:**
+- Student's information is updated in the system
+
+#### Use Case 8: Add a Subject
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+
+**Main Success Scenario:**
+1. User requests to add a subject with the subject name
+2. EduDex validates the subject name
+3. EduDex checks for duplicate subjects 
+4. EduDex adds the subject to the subject list
+5. EduDex shows a success message with the added subject  
+   Use case ends.
+
+**Extensions:**
+- **1a. Missing subject name**
+    - 1a1. EduDex shows an error message  
+      Use case ends.
+
+- **1b. Invalid subject name (non-alphanumeric)**
+    - 1b1. EduDex shows an error message  
+      Use case ends.
+
+- **3a. Subject already exists**
+    - 3a1. EduDex shows an error message  
+      Use case ends.
+
+
+#### Use Case 9: Delete a Subject
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+- At least one subject exists in the subject list
+
+**Main Success Scenario:**
+1. User views the subject list
+2. User requests to delete a specific subject using its index
+3. EduDex validates the index
+4. EduDex removes the subject from the subject list
+5. EduDex shows a confirmation message  
+   Use case ends.
+
+**Extensions:**
+- **1a. Missing subject index**
+    - 1a1. EduDex shows an error message  
+      Use case ends.
+
+- **2a. Invalid index format (non-number)**
+    - 2a1. EduDex shows an error message  
+      Use case ends.
+
+- **2b. Index out of bounds**
+    - 2b1. EduDex shows an error message  
+      Use case ends.
+
+**Post conditions:**
+- Subject is removed from the system
+- Any lessons using this subject remain unchanged (students may have lessons with deleted subjects)
+
+
+#### Use Case 10: Add a Lesson to a Student
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+- At least one student exists in the list
+- At least one subject exists in the subject list
+
+**Main Success Scenario:**
+1. User requests to <u>list students</u> (Use Case 2)
+2. User requests to add a lesson to a specific student with required parameters
+3. EduDex validates all parameters
+4. EduDex checks for lesson conflicts with other students
+5. EduDex adds the lesson to the student
+6. EduDex shows a success message with the lesson details  
+   Use case ends.
+
+**Extensions:**
+- **1a. Missing required field**
+    - 1a1. EduDex shows an error message  
+      Use case ends.
+
+- **2a. Invalid student index**
+    - 2a1. EduDex shows an error message  
+      Use case ends.
+
+- **3a. Subject does not exist in subject list**
+    - 3a1. EduDex shows an error message  
+      Use case ends.
+
+- **3b. Invalid day of week**
+    - 3b1. EduDex shows an error message  
+      Use case ends.
+
+- **3c. Invalid time format**
+    - 3c1. EduDex shows an error message  
+      Use case ends.
+
+- **3d. End time is before or equal to start time**
+    - 3d1. EduDex shows an error message  
+      Use case ends.
+
+- **4a. Lesson conflicts with another student's lesson**
+    - 4a1. EduDex shows an error message with conflicting student details  
+      Use case ends.
+
+
+#### Use Case 11: Delete a Lesson from a Student
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+- At least one student exists in the list
+- The student has at least one lesson
+
+**Main Success Scenario:**
+1. User requests to <u>list students</u> (Use Case 2)
+2. User views the student's lessons in the list
+3. User requests to delete a specific lesson using student index and lesson index
+4. EduDex validates both indices
+5. EduDex removes the lesson from the student
+6. EduDex shows a confirmation message  
+   Use case ends.
+
+**Extensions:**
+- **1a. Missing student index or lesson index**
+    - 1a1. EduDex shows an error message  
+      Use case ends.
+
+- **3a. Invalid student index format (non-number)**
+    - 3a1. EduDex shows an error message  
+      Use case ends.
+
+- **3b. Student index out of bounds**
+    - 3b1. EduDex shows an error message  
+      Use case ends.
+
+- **3c. Invalid lesson index format (non-number)**
+    - 3c1. EduDex shows an error message  
+      Use case ends.
+
+- **3d. Lesson index out of bounds**
+    - 3d1. EduDex shows an error message  
+      Use case ends.
+
+
+#### Use Case 12: Edit a Student's Lesson
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+- At least one student exists in the list
+- The student has at least one lesson
+- At least one subject exists in the subject list
+
+**Main Success Scenario:**
+1. User requests to <u>list students</u> (Use Case 2)
+2. User views the student's lessons in the list
+3. User requests to edit a specific lesson using student index and lesson index
+4. EduDex validates both indices and the provided lesson fields
+5. EduDex checks for lesson conflicts with other students
+6. EduDex updates the lesson with the new information
+7. EduDex shows a success message with the updated lesson details  
+   Use case ends.
+
+**Extensions:**
+- **1a. Missing student index or lesson index**
+    - 1a1. EduDex shows an error message  
+      Use case ends.
+
+- **3a. Invalid student index**
+    - 3a1. EduDex shows an error message  
+      Use case ends.
+
+- **3b. Invalid lesson index**
+    - 3b1. EduDex shows an error message  
+      Use case ends.
+
+- **4a. No fields provided to edit**
+    - 4a1. EduDex shows an error message  
+      Use case ends.
+
+- **4b. User attempts to edit both person and lesson fields**
+    - 4b1. EduDex shows an error message  
+      Use case ends.
+
+- **4c. Subject does not exist in subject list**
+    - 4c1. EduDex shows an error message   
+      Use case ends.
+
+- **4d. Invalid day of week**
+    - 4d1. EduDex shows an error message  
+      Use case ends.
+
+- **4e. Invalid time format**
+    - 4e1. EduDex shows an error message  
+      Use case ends.
+
+- **4f. End time is before or equal to start time**
+    - 4f1. EduDex shows an error message  
+      Use case ends.
+
+- **5a. Edited lesson conflicts with another student's lesson**
+    - 5a1. EduDex shows an error message   
+      Use case ends.
+
+#### Use Case 13 : Exit the Application
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+
+**Main Success Scenario:**
+1. User requests to exit the application
+2. EduDex closes the application  
+Use case ends.
+
+#### Use Case 14: Handle Invalid Command
+
+**Preconditions:**
+- User has launched the EduDex application
+- User is at the command prompt
+
+**Main Success Scenario:**
+1. User enters an unrecognized command
+2. EduDex shows an error message  
+   Use case ends.
+
+**Extensions:**
+- **2a. Command is partially correct**
+    - 2a1. EduDex provides specific error about the incorrect parameter   
+      Use case ends.
+---
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
-
-*{More to be added}*
+1. Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
+2. Should respond to any command within 2 seconds when managing up to 1000 student records.
+3. A user with above average typing speed of >= 50 words per minute for regular English text should be able to accomplish most tasks faster using commands than using the mouse.
+4. A user should be able to successfully add, view, and delete a student record within 30 minutes of first use.
+5. Should not crash during normal usage (e.g., invalid user input should be handled gracefully and should display appropriate error messages to allow continued operation).
+6. Application should start up within 3 seconds on a typical computer with 8GB RAM and SSD storage.
+7. All student data should be automatically saved locally in a human editable text file and persist between application sessions
+8. Application should be able to operate without an internet connection. 
+9. All similar operations should follow the same command patterns and provide similar output formats
+10. Product developed in a breadth-first incremental manner, with each increment being a usable product that satisfies all the requirements identified up to that point.
 
 ### Glossary
 
+* **CLI**: Command Line Interface. A text-based interface where users interact with a program by typing commands.
+* **GUI**: Graphical User Interface. A visual-based interface where users interact with a program by interacting with windows, icons and menus.
+* **Java**: The programming language used to implement this application.
 * **Mainstream OS**: Windows, Linux, Unix, MacOS
+* **OOP**: Object Oriented Programming. A programming paradigm where the real world is represented as objects, with state and behaviour.
+* **Parameters**: Inputs provided to a command. A command may have zero or more parameters depending on its functionality.
+* **PDPA**: Personal Data Protection Act. A Singapore law that governs the collection, use, and disclosure of individuals’ personal data.
 * **Private contact detail**: A contact detail that is not meant to be shared with others
+* **RAM**: Random Access Memory. Main memory of the computer, used for temporary storage of data and instructions.
+* **SSD**: Solid State Drive. A high speed storage device that stores data permanently.
+* **Student**: Refers to a learner or individual being taught by the user of this application. Interchangeable with "Person".
+* **JSON**: JavaScript Object Notation. A lightweight text-based format used by EduDex to store and retrieve data such as students, subjects and lessons
 
 --------------------------------------------------------------------------------------------------------------------
 
+## **Appendix: Future Improvements**
+
+1. **Allow deleting of subjects by name**: EduDex currently only supports deleting subjects by their <u>index</u> in the displayed list. Adding the ability to delete a subject directly by its <u>name</u> (e.g. `delsub sub/Math`) would make the command more intuitive and user-friendly, especially when tutors manage many subjects. This enhancement will be considered for future versions.
+2. **Lessons are sorted in chronological order after adding lesson**: EduDex currently does not sort the lesson timings after adding a lesson. Adding the ability to sort it automatically after adding a lesson would add more user convenience
+3. **Allow finding on an already filtered list**: After the first `find` command, EduDex currently uses the original unfiltered list to perform the subsequent find leading to inconvenience. Adding the ability to find within the filtered list would make it more useful 
+4. **Auto resizing of window size between subject panel and student list panel**: EduDex currently does not adjust the window size automatically after relaunch. Adding the ability to do so will add user convenience
+
+--------------------------------------------------------------------------------------------------------------------
 ## **Appendix: Instructions for manual testing**
 
 Given below are instructions to test the app manually.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** These instructions only provide a starting point for testers to work on;
+<box type="info" seamless>
+
+**Note:** These instructions only provide a starting point for testers to work on;
 testers are expected to do more *exploratory* testing.
 
-</div>
+</box>
 
 ### Launch and shutdown
 
@@ -354,8 +831,6 @@ testers are expected to do more *exploratory* testing.
    1. Re-launch the app by double-clicking the jar file.<br>
        Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
-
 ### Deleting a person
 
 1. Deleting a person while all persons are being shown
@@ -371,12 +846,52 @@ testers are expected to do more *exploratory* testing.
    1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
       Expected: Similar to previous.
 
-1. _{ more test cases …​ }_
+### Finding Persons by Name
+
+1. Finding a person by a single keyword
+
+    1. Prerequisites: Ensure the EduDex application is launched with at least one student in the list.
+
+    1. Test case: `find alice`  
+       Expected: All students whose names contain "alice" (case-insensitive) are listed. Example: "Alice Tan", "Alicia Wong". Status message shows the number of students listed.
+
+    1. Test case: `find ALICE`  
+       Expected: Same results as above (case-insensitive behavior).
+
+    1. Test case: `find bob` (when no “bob” exists)  
+       Expected: list panel becomes empty.
+
+### Finding Persons by Day
+
+1. Finding students with lessons on a specific day
+
+    1. Prerequisites: At least one student has a lesson on Monday.
+
+    1. Test case: `find d/Monday`  
+       Expected: Only students with lessons scheduled on Monday are listed.
+
+    1. Test case: `find d/monDAY`  
+       Expected: Same results as above (case-insensitive).
+
+    1. Test case: `find d/Funday`  
+       Expected: Error message displayed — “Days should only be one of the following: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday” No change to list.
+
+    1. Test case: `find d/Sunday` (no students with Sunday lessons)  
+       Expected: list panel becomes empty.
 
 ### Saving data
 
 1. Dealing with missing/corrupted data files
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+   1. Close EduDex (if running). 
+   2. Navigate to [JAR file location]/data/. 
+   3. Move edudex.json outside the data folder, or delete it. 
+   4. Launch EduDex by double-clicking the JAR.  
+Expected: EduDex detects that the data file is missing and starts with an empty data file.
+   5. A new edudex.json is created under [JAR file location]/data/.
 
-1. _{ more test cases …​ }_
+<box type="info" seamless>
+
+**Note:** This aligns with the guide’s warning that if the data file is not valid for use, EduDex will start with an empty data file on the next run.
+
+</box>
