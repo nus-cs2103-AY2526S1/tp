@@ -1,0 +1,20 @@
+{
+  "tutorials": [
+    {
+      "tutorialId": "C101",
+      "moduleCode": "CS2103T",
+      "date": "2025-01-10",
+      "students": [
+        {
+          "studentId": "A1231231Y",
+          "isPresent": false
+        }
+      ]
+    },
+    {
+      "tutorialId": "C101",
+      "moduleCode": "CS2103T",
+      "date": "2025-01-15"
+    }
+  ]
+}

@@ -9,50 +9,50 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Shane Arkar Kyaw
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/shaneak03.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
+[[github](https://github.com/shaneak03)]
 [[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Dev Ops
 
-### Jean Doe
+### Dylan Low
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/dlywlotus.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/dlywlotus)]
+[[portfolio](team/johndoe.md)]
+
+* Role: Developer
+* Responsibilities: Software development
+
+### Hou Jin
+
+<img src="images/203zk.png" width="200px">
+
+[[github](http://github.com/203ZK/tp)] [[portfolio](team/houjin.md)]
+
+* Role: Team Member
+* Responsibilities: Attendance Marking
+
+### Noah Seethor
+
+<img src="images/noahseethorcodes.png" width="200px">
+
+[[github](http://github.com/noahseethorcodes)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Wong Jing Sin
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/wjingsin.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/wjingsin)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer

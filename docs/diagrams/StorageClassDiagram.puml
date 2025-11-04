@@ -14,12 +14,12 @@ Class JsonUserPrefsStorage
 Class "<<interface>>\nStorage" as Storage
 Class StorageManager
 
-package "AddressBook Storage" #F4F6F6{
-Class "<<interface>>\nAddressBookStorage" as AddressBookStorage
-Class JsonAddressBookStorage
-Class JsonSerializableAddressBook
-Class JsonAdaptedPerson
-Class JsonAdaptedTag
+package "TAbs Storage" #F4F6F6{
+Class "<<interface>>\nTAbsStorage" as TAbsStorage
+Class JsonTAbsStorage
+Class JsonSerializableTAbs
+Class JsonAdaptedTutorial
+Class JsonAdaptedStudent
 }
 
 }
@@ -29,15 +29,15 @@ HiddenOutside ..> Storage
 
 StorageManager .up.|> Storage
 StorageManager -up-> "1" UserPrefsStorage
-StorageManager -up-> "1" AddressBookStorage
+StorageManager -up-> "1" TAbsStorage
 
 Storage -left-|> UserPrefsStorage
-Storage -right-|> AddressBookStorage
+Storage -right-|> TAbsStorage
 
 JsonUserPrefsStorage .up.|> UserPrefsStorage
-JsonAddressBookStorage .up.|> AddressBookStorage
-JsonAddressBookStorage ..> JsonSerializableAddressBook
-JsonSerializableAddressBook --> "*" JsonAdaptedPerson
-JsonAdaptedPerson --> "*" JsonAdaptedTag
+JsonTAbsStorage .up.|> TAbsStorage
+JsonTAbsStorage ..> JsonSerializableTAbs
+JsonSerializableTAbs --> "*" JsonAdaptedTutorial
+JsonAdaptedTutorial --> "*" JsonAdaptedStudent
 
 @enduml

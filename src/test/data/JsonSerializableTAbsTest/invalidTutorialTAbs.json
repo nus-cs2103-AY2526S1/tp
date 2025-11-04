@@ -1,0 +1,9 @@
+{
+  "tutorials": [
+    {
+      "tutorialId": "Invalid123",
+      "moduleCode": "InvalidModule",
+      "date": "invalid@date!3e"
+    }
+  ]
+}

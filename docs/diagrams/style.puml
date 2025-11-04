@@ -7,11 +7,12 @@
 
 'T1 through T4 are shades of the original color from lightest to darkest
 
-!define UI_COLOR #1D8900
-!define UI_COLOR_T1 #83E769
-!define UI_COLOR_T2 #3FC71B
-!define UI_COLOR_T3 #166800
-!define UI_COLOR_T4 #0E4100
+!define UI_COLOR #1E8A01
+!define UI_COLOR_T1 #84E86A
+!define UI_COLOR_T2 #40C81C
+!define UI_COLOR_T3 #176901
+!define UI_COLOR_T4 #0F4201
+
 
 !define LOGIC_COLOR #3333C4
 !define LOGIC_COLOR_T1 #C8C8FA
@@ -31,7 +32,7 @@
 !define STORAGE_COLOR_T3 #806600
 !define STORAGE_COLOR_T2 #544400
 
-!define USER_COLOR #000000
+!define USER_COLOR #000033
 
 skinparam Package {
     BackgroundColor #FFFFFF
