@@ -1,10 +1,7 @@
 package seedu.address.ui;
 
-import java.util.Comparator;
-
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
@@ -33,13 +30,17 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label id;
     @FXML
-    private Label phone;
+    private Label genderLabel;
     @FXML
-    private Label address;
+    private Label genderValue;
     @FXML
-    private Label email;
+    private Label studentIdLabel;
     @FXML
-    private FlowPane tags;
+    private Label studentIdValue;
+    @FXML
+    private Label phoneLabel;
+    @FXML
+    private Label phoneValue;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -49,11 +50,31 @@ public class PersonCard extends UiPart<Region> {
         this.person = person;
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
-        person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+
+        studentIdLabel.setText("Student ID:");
+        studentIdValue.setText(person.getStudentId().getValue());
+
+        phoneLabel.setText("Phone:");
+        phoneValue.setText(person.getPhone().value);
+
+        genderLabel.setText("Gender:");
+        genderValue.setText(person.getGender().value);
+
+        String genderValueLower = person.getGender().value.toLowerCase();
+
+        switch (genderValueLower) {
+        case "female":
+            genderValue.setStyle("-fx-text-fill: #D9457E;");
+            break;
+        case "male":
+            genderValue.setStyle("-fx-text-fill: #0052CC;");
+            break;
+        case "other":
+            genderValue.setStyle("-fx-text-fill: #657786;");
+            break;
+        default:
+            genderValue.setStyle("-fx-text-fill: #000000;");
+        }
+
     }
 }

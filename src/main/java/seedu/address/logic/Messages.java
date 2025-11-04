@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import seedu.address.logic.parser.Prefix;
+import seedu.address.model.course.Course;
 import seedu.address.model.person.Person;
 
 /**
@@ -14,10 +15,12 @@ public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
-    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The student index provided is invalid.";
+    public static final String MESSAGE_INVALID_COURSE_DISPLAYED_INDEX = "The course index provided is invalid.";
+    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d student(s) listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
-                "Multiple values specified for the following single-valued field(s): ";
+            "Multiple values specified for the following single-valued field(s): ";
+    public static final String MESSAGE_COURSES_LISTED_OVERVIEW = "%1$d course(s) listed!";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -37,15 +40,20 @@ public class Messages {
     public static String format(Person person) {
         final StringBuilder builder = new StringBuilder();
         builder.append(person.getName())
-                .append("; Phone: ")
-                .append(person.getPhone())
-                .append("; Email: ")
-                .append(person.getEmail())
-                .append("; Address: ")
-                .append(person.getAddress())
-                .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+                .append("; Phone: ").append(person.getPhone())
+                .append("; Gender: ").append(person.getGender())
+                .append("; Student ID: ").append(person.getStudentId());
         return builder.toString();
     }
 
+    /**
+     * Formats the {@code Course} for display to the user.
+     */
+    public static String format(Course course) {
+        final StringBuilder builder = new StringBuilder();
+        builder.append(course.getName())
+                .append("; Course Id: ")
+                .append(course.getCourseId());
+        return builder.toString();
+    }
 }

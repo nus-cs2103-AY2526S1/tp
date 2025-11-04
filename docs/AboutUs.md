@@ -1,59 +1,51 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
+
+You can reach us at the email `e1398507@u.nus.edu` and include `[EduBase]` in the email header.
 
 ## Project team
 
-### John Doe
+### Goh Jin Yu
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/beastarz.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/Beastarz)]
+[[portfolio](team/beastarz.md)]
 
-* Role: Project Advisor
 
-### Jane Doe
+### Tan Yu Hang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/gnahuy123.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/gnahuy123)]
+[[portfolio](team/gnahuy123)]
 
-* Role: Team Lead
-* Responsibilities: UI
 
-### Johnny Doe
+### Desmond Wong Hui Sheng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/desmondwong1215.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/desmondwong1215)] [[portfolio](team/desmondwong1215.md)]
 
-* Role: Developer
-* Responsibilities: Data
 
-### Jean Doe
+### Reine Ong Eng Qin
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/reineoeq.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/reineoeq)]
+[[portfolio](team/reine.md)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Yeo Wen Han, Marcus
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/siuuuuuuuuuuuuuuuuuu.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/siuuuuuuuuuuuuuuuuuu)]
+[[portfolio](team/marcus.md)]
 
-* Role: Developer
-* Responsibilities: UI

@@ -7,6 +7,7 @@ import java.util.List;
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.StudentId;
 import seedu.address.model.person.UniquePersonList;
 
 /**
@@ -16,26 +17,52 @@ import seedu.address.model.person.UniquePersonList;
 public class AddressBook implements ReadOnlyAddressBook {
 
     private final UniquePersonList persons;
+    private final UserPrefs userPrefs;
 
-    /*
-     * The 'unusual' code block below is a non-static initialization block, sometimes used to avoid duplication
-     * between constructors. See https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
-     *
-     * Note that non-static init blocks are not recommended to use. There are other ways to avoid duplication
-     *   among constructors.
+    /**
+     * Creates an AddressBook with default values.
      */
-    {
+    public AddressBook() {
+        this.userPrefs = new UserPrefs();
         persons = new UniquePersonList();
     }
 
-    public AddressBook() {}
+    /**
+     * Creates an AddressBook using the given UserPrefs.
+     */
+    public AddressBook(UserPrefs userPrefs) {
+        this.userPrefs = userPrefs;
+        persons = new UniquePersonList();
+    }
 
     /**
-     * Creates an AddressBook using the Persons in the {@code toBeCopied}
+     * Creates an AddressBook using the Persons in the {@code toBeCopied} and given UserPrefs.
      */
-    public AddressBook(ReadOnlyAddressBook toBeCopied) {
-        this();
+    public AddressBook(ReadOnlyAddressBook toBeCopied, UserPrefs userPrefs) {
+        this(userPrefs);
         resetData(toBeCopied);
+    }
+
+    /**
+     * Generates a unique student ID in the format SXXXXX where XXXXX is a 5-digit number.
+     * The ID sequence uses the higher of max existing ID + 1.
+     *
+     * @return a new unique StudentId object
+     */
+    public StudentId getLatestStudentId() {
+        int maxExistingId = getPersonList().stream()
+                .map(Person::getStudentId)
+                .mapToInt(sid -> Integer.parseInt(sid.getValue().substring(1)))
+                .max()
+                .orElse(0);
+
+        int nextId = maxExistingId + 1;
+        if (nextId > 99999) {
+            return null;
+        }
+
+        String idString = String.format("S%05d", nextId);
+        return new StudentId(idString);
     }
 
     //// list overwrite operations
@@ -53,7 +80,6 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     public void resetData(ReadOnlyAddressBook newData) {
         requireNonNull(newData);
-
         setPersons(newData.getPersonList());
     }
 
@@ -82,7 +108,6 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     public void setPerson(Person target, Person editedPerson) {
         requireNonNull(editedPerson);
-
         persons.setPerson(target, editedPerson);
     }
 
@@ -95,6 +120,11 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     //// util methods
+
+    @Override
+    public boolean isEmpty() {
+        return persons.isEmpty();
+    }
 
     @Override
     public String toString() {
