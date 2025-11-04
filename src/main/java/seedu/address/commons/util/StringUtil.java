@@ -65,4 +65,58 @@ public class StringUtil {
             return false;
         }
     }
+
+    /**
+     * Returns true if {@code s} represents an invalid index integer
+     * e.g. "-1", "0", "-100", etc. <br>
+     * Will return false for any other non-null string input
+     * e.g. empty string, "1", "+1", and " 2 " (untrimmed), "3 0" (contains whitespace), "1 a" (contains letters)
+     * @throws NullPointerException if {@code s} is null.
+     */
+    public static boolean isInvalidIndexInteger(String s) {
+        requireNonNull(s);
+
+        try {
+            int value = Integer.parseInt(s);
+            return (value < 0 && !s.startsWith("+")) || value == 0;
+        } catch (NumberFormatException nfe) {
+            return false;
+        }
+    }
+
+    /**
+     * Returns true if {@code s} represents a valid role
+     * e.g. "tutors"/ "students"  <br>
+     * Will return false for any other invalid string input
+     * e.g. empty string, "tutor", "student", and " tutor " (untrimmed), "stu dent" (contains whitespace)
+     * @throws NullPointerException if {@code s} is null.
+     */
+    public static boolean isValidRole(String s) {
+        requireNonNull(s);
+        return s.equals("tutors") || s.equals("students");
+    }
+
+    /**
+     * Returns true if {@code s} represents a valid individual role
+     * e.g. "tutor"/ "student"  <br>
+     * Will return false for any other invalid string input
+     * e.g. empty string, "tutors", "students", and " tutor " (untrimmed), "stu dent" (contains whitespace)
+     * @throws NullPointerException if {@code s} is null.
+     */
+    public static boolean isValidIndivRole(String s) {
+        requireNonNull(s);
+        return s.equals("tutor") || s.equals("student");
+    }
+
+    /**
+     * Returns the input word with the first letter capitalized and the rest in lowercase.
+     * e.g. "mathematics" becomes "Mathematics"
+     */
+    public static String capitalizeFirstLetter(String word) {
+        if (word == null || word.isEmpty()) {
+            return word;
+        }
+        return word.substring(0, 1).toUpperCase() + word.substring(1).toLowerCase();
+    }
+
 }

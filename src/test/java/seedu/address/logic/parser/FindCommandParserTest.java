@@ -1,34 +1,79 @@
 package seedu.address.logic.parser;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.parser.CommandParserTestUtil.assertParseFailure;
-import static seedu.address.logic.parser.CommandParserTestUtil.assertParseSuccess;
-
-import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.commands.FindCommand;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
 
 public class FindCommandParserTest {
 
-    private FindCommandParser parser = new FindCommandParser();
+    private final FindCommandParser parser = new FindCommandParser();
 
     @Test
-    public void parse_emptyArg_throwsParseException() {
-        assertParseFailure(parser, "     ", String.format(MESSAGE_INVALID_COMMAND_FORMAT, FindCommand.MESSAGE_USAGE));
+    public void parse_validNameArgsWithRole_success() {
+        assertDoesNotThrow(() -> {
+            var command = parser.parse("tutors n/Alice Bob");
+            assertTrue(command instanceof FindCommand);
+        });
     }
 
     @Test
-    public void parse_validArgs_returnsFindCommand() {
-        // no leading and trailing whitespaces
-        FindCommand expectedFindCommand =
-                new FindCommand(new NameContainsKeywordsPredicate(Arrays.asList("Alice", "Bob")));
-        assertParseSuccess(parser, "Alice Bob", expectedFindCommand);
-
-        // multiple whitespaces between keywords
-        assertParseSuccess(parser, " \n Alice \n \t Bob  \t", expectedFindCommand);
+    public void parse_validSubjectArgsWithRole_success() {
+        assertDoesNotThrow(() -> {
+            var command = parser.parse("students sbj/Mathematics Science");
+            assertTrue(command instanceof FindCommand);
+        });
     }
 
+    @Test
+    public void parse_validLevelArgsWithRole_success() {
+        assertDoesNotThrow(() -> {
+            var command = parser.parse("tutors l/1-4");
+            assertTrue(command instanceof FindCommand);
+        });
+    }
+
+    @Test
+    public void parse_validPriceArgsWithRole_success() {
+        assertDoesNotThrow(() -> {
+            var command = parser.parse("students p/10-50");
+            assertTrue(command instanceof FindCommand);
+        });
+    }
+
+    @Test
+    public void parse_emptyArgs_failure() {
+        assertParseFailure(parser, "",
+                String.format(MESSAGE_INVALID_COMMAND_FORMAT, FindCommand.MESSAGE_USAGE));
+        assertParseFailure(parser, "   ",
+                String.format(MESSAGE_INVALID_COMMAND_FORMAT, FindCommand.MESSAGE_USAGE));
+    }
+
+    @Test
+    public void parse_emptyNamePrefix_failure() {
+        assertParseFailure(parser, "tutors n/",
+                "Name value after n/ cannot be empty.");
+    }
+
+    @Test
+    public void parse_emptySubjectPrefix_failure() {
+        assertParseFailure(parser, "students sbj/",
+                "Subject value after sbj/ cannot be empty.");
+    }
+
+    @Test
+    public void parse_emptyLevelPrefix_failure() {
+        assertParseFailure(parser, "tutors l/",
+                "Level value after l/ cannot be empty.");
+    }
+
+    @Test
+    public void parse_emptyPricePrefix_failure() {
+        assertParseFailure(parser, "students p/",
+                "Price value after p/ cannot be empty.");
+    }
 }

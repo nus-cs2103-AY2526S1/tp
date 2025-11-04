@@ -1,6 +1,7 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
@@ -13,6 +14,12 @@ import seedu.address.model.person.Person;
 public interface Model {
     /** {@code Predicate} that always evaluate to true */
     Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
+
+    /** {@code Predicate} that evaluates to true if Person is a tutor */
+    Predicate<Person> PREDICATE_SHOW_ALL_TUTORS = Person::isTutor;
+
+    /** {@code Predicate} that evaluates to true if Person is a student */
+    Predicate<Person> PREDICATE_SHOW_ALL_STUDENTS = Person::isStudent;
 
     /**
      * Replaces user prefs data with the data in {@code userPrefs}.
@@ -58,6 +65,22 @@ public interface Model {
     boolean hasPerson(Person person);
 
     /**
+     * Returns the list of persons in address book.
+     */
+    List<Person> getAllPersonList();
+
+    /**
+     * Returns the repeated entry if a person with the same identity as {@code person} exists in the address book.
+     */
+    String getRepeatedEntry(Person person);
+
+    /**
+     * Returns the repeated person if a person with the same identity as
+     * {@code person} exists in the address book.
+     */
+    Person getRepeatedPerson(Person person);
+
+    /**
      * Deletes the given person.
      * The person must exist in the address book.
      */
@@ -84,4 +107,17 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Sorts the persons in the address book by the specified fields in order.
+     *
+     * @param sortFields list of fields to sort by (e.g., "p/" for price, "l/" for level)
+     */
+    void sortPersons(List<String> sortFields);
+
+    /**
+     * Returns the current predicate being used to filter the person list.
+     * @return
+     */
+    Predicate<Person> getFilterPredicate();
 }

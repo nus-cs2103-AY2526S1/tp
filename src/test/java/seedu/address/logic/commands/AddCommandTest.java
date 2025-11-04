@@ -10,6 +10,7 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -49,8 +50,10 @@ public class AddCommandTest {
         Person validPerson = new PersonBuilder().build();
         AddCommand addCommand = new AddCommand(validPerson);
         ModelStub modelStub = new ModelStubWithPerson(validPerson);
+        String expectedMessage = String.format(AddCommand.MESSAGE_DUPLICATE_PERSON,
+                validPerson.getName(), validPerson.getSubject());
 
-        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+        assertThrows(CommandException.class, expectedMessage, () -> addCommand.execute(modelStub));
     }
 
     @Test
@@ -139,6 +142,21 @@ public class AddCommandTest {
         }
 
         @Override
+        public List<Person> getAllPersonList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Person getRepeatedPerson(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public String getRepeatedEntry(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void deletePerson(Person target) {
             throw new AssertionError("This method should not be called.");
         }
@@ -155,6 +173,16 @@ public class AddCommandTest {
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void sortPersons(List<String> sortFields) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Predicate<Person> getFilterPredicate() {
             throw new AssertionError("This method should not be called.");
         }
     }
@@ -175,6 +203,18 @@ public class AddCommandTest {
             requireNonNull(person);
             return this.person.isSamePerson(person);
         }
+
+        @Override
+        public String getRepeatedEntry(Person person) {
+            requireNonNull(person);
+            return this.person.getName().toString();
+        }
+
+        @Override
+        public Person getRepeatedPerson(Person person) {
+            requireNonNull(person);
+            return this.person;
+        }
     }
 
     /**
@@ -187,6 +227,17 @@ public class AddCommandTest {
         public boolean hasPerson(Person person) {
             requireNonNull(person);
             return personsAdded.stream().anyMatch(person::isSamePerson);
+        }
+
+        @Override
+        public String getRepeatedEntry(Person person) {
+            requireNonNull(person);
+            for (Person p : personsAdded) {
+                if (p.isSamePerson(person)) {
+                    return p.getName().toString();
+                }
+            }
+            return "";
         }
 
         @Override
