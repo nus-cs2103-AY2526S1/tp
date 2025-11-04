@@ -4,6 +4,8 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -12,6 +14,8 @@ import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
+import seedu.address.model.team.Team;
+import seedu.address.model.team.session.Session;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -22,6 +26,7 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final FilteredList<Team> filteredTeams;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,6 +39,7 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        filteredTeams = new FilteredList<>(this.addressBook.getTeamList());
     }
 
     public ModelManager() {
@@ -94,6 +100,12 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public boolean hasIdenticalPerson(Person person) {
+        requireNonNull(person);
+        return addressBook.hasIdenticalPerson(person);
+    }
+
+    @Override
     public void deletePerson(Person target) {
         addressBook.removePerson(target);
     }
@@ -109,6 +121,39 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+    }
+
+    @Override
+    public boolean hasTeam(Team team) {
+        requireNonNull(team);
+        return addressBook.hasTeam(team);
+    }
+
+    @Override
+    public void deleteTeam(Team target) {
+        addressBook.removeTeam(target);
+    }
+
+    @Override
+    public void addTeam(Team team) {
+        addressBook.addTeam(team);
+    }
+
+    @Override
+    public void setTeam(Team target, Team editedTeam) {
+        requireAllNonNull(target, editedTeam);
+
+        addressBook.setTeam(target, editedTeam);
+    }
+
+    @Override
+    public boolean isPersonListEmpty() {
+        return addressBook.getPersonList().isEmpty();
+    }
+
+    @Override
+    public boolean isTeamListEmpty() {
+        return addressBook.getTeamList().isEmpty();
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -145,4 +190,51 @@ public class ModelManager implements Model {
                 && filteredPersons.equals(otherModelManager.filteredPersons);
     }
 
+    //=========== Filtered Team List Accessors =============================================================
+    @Override
+    public ObservableList<Team> getFilteredTeamList() {
+        return filteredTeams;
+    }
+
+    @Override
+    public Team getTeamOfPerson(Person person) {
+        return addressBook.getTeamList().stream()
+                .filter(team -> team.hasMember(person))
+                .findFirst()
+                .orElse(null);
+    }
+
+    @Override
+    public void updateFilteredTeamList(Predicate<Team> predicate) {
+        requireNonNull(predicate);
+        filteredTeams.setPredicate(predicate);
+    }
+
+    @Override
+    public void addSessionToTeam(Team target, Session session) {
+        requireAllNonNull(target, session);
+
+        // create a new Team instance with the extra session to avoid surprising side-effects
+        Set<Session> updatedSessions = new HashSet<>(target.getSessions());
+        updatedSessions.add(session);
+
+        Team updatedTeam = new Team(target.getName(), target.getMembers(), updatedSessions);
+
+        // delegate to AddressBook to replace the old team with the updated one
+        addressBook.setTeam(target, updatedTeam);
+    }
+
+    @Override
+    public void deleteSession(Team target, Session toDelete) {
+        requireAllNonNull(target, toDelete);
+        Set<Session> updatedSessions = new HashSet<>(target.getSessions());
+
+        boolean removed = updatedSessions.remove(toDelete);
+        if (!removed) {
+            throw new IllegalArgumentException("Session not found in the target team.");
+        }
+
+        Team updatedTeam = new Team(target.getName(), target.getMembers(), updatedSessions);
+        addressBook.setTeam(target, updatedTeam);
+    }
 }

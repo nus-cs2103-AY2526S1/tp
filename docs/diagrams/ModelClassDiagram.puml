@@ -13,12 +13,35 @@ Class ModelManager
 Class UserPrefs
 
 Class UniquePersonList
+Class UniqueTeamList
 Class Person
+Class Team
+Class TeamName
 Class Address
 Class Email
 Class Name
 Class Phone
 Class Tag
+Class Dob
+Class School
+Class Role
+Class Height
+Class Weight
+Class Session {
+  +startDate : LocalDateTime
+  +endDate : LocalDateTime
+  +formatter : DateTimeFormatter
+  +location : Location
+  +MESSAGE_CONSTRAINTS : String
+  +SESSION_ORDER : Comparator<Session>
+  +getLocation() : Location
+  +getStartDate() : LocalDateTime
+  +getEndDate() : LocalDateTime
+  +equals(Object) : boolean
+  +hashCode() : int
+  +toString() : String
+}
+Class Location
 
 Class I #FFFFFF
 }
@@ -35,13 +58,29 @@ ModelManager -left-> "1" AddressBook
 ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
+' Existing relations for Person
 AddressBook *--> "1" UniquePersonList
 UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+Person *---> Name
+Person *---> Phone
+Person *---> Email
+Person *---> Address
+Person *---> Dob
+Person *--> School
+Person *--> Role
+Person *--> Height
+Person *--> Weight
 Person *--> "*" Tag
+
+' New relations for Team
+AddressBook *--> "1" UniqueTeamList
+UniqueTeamList --> "~* all" Team
+Team *--> "4" Person
+Team *--> "*" Session
+Team *--> "1" TeamName
+
+' Session-related associations
+Session *--> "1" Location
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I
@@ -49,6 +88,17 @@ UniquePersonList -[hidden]right-> I
 Name -[hidden]right-> Phone
 Phone -[hidden]right-> Address
 Address -[hidden]right-> Email
+Email -[hidden]right-> Dob
+Dob -[hidden]right-> School
+School -[hidden]right-> Role
+Role -[hidden]right-> Height
+Height -[hidden]right-> Weight
+Weight -[hidden]right-> Tag
 
+Team -[hidden]down-> _Spacer
+Session -[hidden]down-> _Spacer
+
+class _Spacer #FFFFFF
+ModelManager -[hidden]-> _Spacer
 ModelManager --> "~* filtered" Person
 @enduml

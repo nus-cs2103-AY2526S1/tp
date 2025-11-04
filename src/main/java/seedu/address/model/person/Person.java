@@ -20,21 +20,32 @@ public class Person {
     private final Name name;
     private final Phone phone;
     private final Email email;
+    private final Dob dob;
 
     // Data fields
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final Role role;
+    private final Height height;
+    private final Weight weight;
+    private final School school;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Dob dob, Phone phone, Email email, Address address, School school,
+                  Role role, Height height, Weight weight, Set<Tag> tags) {
+        requireAllNonNull(name, dob, phone, email, address, tags, role, school, height, weight);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.dob = dob;
         this.tags.addAll(tags);
+        this.role = role;
+        this.school = school;
+        this.height = height;
+        this.weight = weight;
     }
 
     public Name getName() {
@@ -53,12 +64,32 @@ public class Person {
         return address;
     }
 
+    public Dob getDob() {
+        return dob;
+    }
+
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
      */
     public Set<Tag> getTags() {
         return Collections.unmodifiableSet(tags);
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public Height getHeight() {
+        return height;
+    }
+
+    public Weight getWeight() {
+        return weight;
+    }
+
+    public School getSchool() {
+        return school;
     }
 
     /**
@@ -71,7 +102,8 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getName().equals(getName())
+                && otherPerson.getDob().equals(getDob());
     }
 
     /**
@@ -94,22 +126,32 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && school.equals(otherPerson.school)
+                && role.equals(otherPerson.role)
+                && height.equals(otherPerson.height)
+                && weight.equals(otherPerson.weight)
+                && tags.equals(otherPerson.tags)
+                && dob.equals(otherPerson.dob);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, dob, phone, email, address, tags);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
                 .add("name", name)
+                .add("dob", dob)
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
+                .add("school", school)
+                .add("role", role)
+                .add("height", height)
+                .add("weight", weight)
                 .add("tags", tags)
                 .toString();
     }
