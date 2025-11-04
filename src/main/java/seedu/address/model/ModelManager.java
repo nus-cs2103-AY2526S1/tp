@@ -11,6 +11,7 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.model.person.Meeting;
 import seedu.address.model.person.Person;
 
 /**
@@ -109,6 +110,19 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+    }
+
+    @Override
+    public void addMeeting(Person target, Meeting meeting) {
+        requireAllNonNull(target, meeting);
+        addressBook.setPerson(target, target.withAddedMeeting(meeting));
+        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    }
+
+    @Override
+    public void deleteMeeting(Person target, Meeting meeting) {
+        requireAllNonNull(target, meeting);
+        addressBook.setPerson(target, target.withDeletedMeeting(meeting));
     }
 
     //=========== Filtered Person List Accessors =============================================================

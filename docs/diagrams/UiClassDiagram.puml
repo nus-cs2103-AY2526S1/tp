@@ -15,6 +15,7 @@ Class PersonListPanel
 Class PersonCard
 Class StatusBarFooter
 Class CommandBox
+Class TimeFormatter
 }
 
 package Model <<Rectangle>> {
@@ -34,7 +35,7 @@ MainWindow *-down->  "1" CommandBox
 MainWindow *-down-> "1" ResultDisplay
 MainWindow *-down-> "1" PersonListPanel
 MainWindow *-down-> "1" StatusBarFooter
-MainWindow --> "0..1" HelpWindow
+MainWindow --> "1" HelpWindow
 
 PersonListPanel -down-> "*" PersonCard
 
@@ -47,10 +48,16 @@ PersonCard --|> UiPart
 StatusBarFooter --|> UiPart
 HelpWindow --|> UiPart
 
+PersonCard ..> TimeFormatter
 PersonCard ..> Model
 UiManager -right-> Logic
 MainWindow -left-> Logic
 
+note right of TimeFormatter
+  Utility class for PersonCard
+end note
+
+Model -[hidden]up-> TimeFormatter
 PersonListPanel -[hidden]left- HelpWindow
 HelpWindow -[hidden]left- CommandBox
 CommandBox -[hidden]left- ResultDisplay

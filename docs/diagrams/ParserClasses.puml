@@ -16,6 +16,7 @@ Class ParserUtil
 Class ArgumentMultimap
 Class ArgumentTokenizer
 Class Prefix
+Class MultiFieldContainsKeywordsPredicate
 }
 
 Class HiddenOutside #FFFFFF
@@ -35,4 +36,9 @@ XYZCommandParser ..> ParserUtil
 ParserUtil .down.> Prefix
 ArgumentTokenizer .down.> Prefix
 XYZCommand -up-|> Command
+XYZCommandParser ..> MultiFieldContainsKeywordsPredicate
+MultiFieldContainsKeywordsPredicate ..> ArgumentMultimap
+XYZCommand ..> "0..1" MultiFieldContainsKeywordsPredicate : <<use>>
+
+
 @enduml

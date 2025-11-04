@@ -2,8 +2,10 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -22,19 +24,28 @@ public class Person {
     private final Email email;
 
     // Data fields
-    private final Address address;
+    private final HomeCountry country;
+    private final Company company;
     private final Set<Tag> tags = new HashSet<>();
+    private final boolean isFlagged;
+    private final List<Meeting> meetings;
+    private final Link link;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, HomeCountry country, Company company, Set<Tag> tags,
+                  boolean isFlagged, List<Meeting> meetings, Link link) {
+        requireAllNonNull(name, phone, email, country, company, tags, meetings);
         this.name = name;
         this.phone = phone;
         this.email = email;
-        this.address = address;
+        this.country = country;
+        this.company = company;
         this.tags.addAll(tags);
+        this.isFlagged = isFlagged;
+        this.meetings = new ArrayList<>(meetings);
+        this.link = link;
     }
 
     public Name getName() {
@@ -49,10 +60,13 @@ public class Person {
         return email;
     }
 
-    public Address getAddress() {
-        return address;
+    public HomeCountry getCountry() {
+        return country;
     }
 
+    public Company getCompany() {
+        return company;
+    }
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
@@ -61,8 +75,72 @@ public class Person {
         return Collections.unmodifiableSet(tags);
     }
 
+    public boolean isFlagged() {
+        return isFlagged;
+    }
+
+    public List<Meeting> getMeetings() {
+        return Collections.unmodifiableList(meetings);
+    }
+
+    public Link getLink() {
+        return link;
+    }
+
     /**
-     * Returns true if both persons have the same name.
+     * Returns a new Person with an updated set of meetings including the new meeting.
+     */
+    public Person withAddedMeeting(Meeting newMeeting) {
+        List<Meeting> updatedMeetings = new ArrayList<>(meetings);
+        updatedMeetings.add(newMeeting);
+        return new Person(name, phone, email, country, company, tags, isFlagged, updatedMeetings, link);
+    }
+
+    /**
+     * Returns a new Person with the specified meeting removed from the set of meetings.
+     */
+    public Person withDeletedMeeting(Meeting meetingToDelete) {
+        List<Meeting> updatedMeetings = new ArrayList<>(meetings);
+        updatedMeetings.remove(meetingToDelete);
+        return new Person(name, phone, email, country, company, tags, isFlagged, updatedMeetings, link);
+    }
+
+    /**
+     * Returns a new flagged Person.
+     */
+    public Person withFlag() {
+        return new Person(
+                this.getName(),
+                this.getPhone(),
+                this.getEmail(),
+                this.getCountry(),
+                this.getCompany(),
+                this.getTags(),
+                true,
+                this.getMeetings(),
+                this.getLink()
+        );
+    }
+
+    /**
+     * Returns a new unflagged Person.
+     */
+    public Person withUnflag() {
+        return new Person(
+                this.getName(),
+                this.getPhone(),
+                this.getEmail(),
+                this.getCountry(),
+                this.getCompany(),
+                this.getTags(),
+                false,
+                this.getMeetings(),
+                this.getLink()
+        );
+    }
+
+    /**
+     * Returns true if both persons have the same phone or email.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +149,7 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && (otherPerson.getEmail().equals(getEmail()) || otherPerson.getPhone().equals(getPhone()));
     }
 
     /**
@@ -85,33 +163,43 @@ public class Person {
         }
 
         // instanceof handles nulls
-        if (!(other instanceof Person)) {
+        if (!(other instanceof Person otherPerson)) {
             return false;
         }
 
-        Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && country.equals(otherPerson.country)
+                && company.equals(otherPerson.company)
+                && tags.equals(otherPerson.tags)
+                && isFlagged == otherPerson.isFlagged
+                && meetings.equals(otherPerson.meetings)
+                && Objects.equals(link, otherPerson.link);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, country, company, tags, isFlagged, meetings, link);
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
+        ToStringBuilder tsb = new ToStringBuilder(this)
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
-                .add("address", address)
+                .add("country", country)
+                .add("company", company)
                 .add("tags", tags)
-                .toString();
-    }
+                .add("isFlagged", isFlagged)
+                .add("meetings", meetings);
 
+        if (link != null) {
+            tsb.add("link", link);
+        }
+
+        return tsb.toString();
+    }
 }

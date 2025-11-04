@@ -27,10 +27,12 @@ public class NameTest {
         // invalid name
         assertFalse(Name.isValidName("")); // empty string
         assertFalse(Name.isValidName(" ")); // spaces only
-        assertFalse(Name.isValidName("^")); // only non-alphanumeric characters
-        assertFalse(Name.isValidName("peter*")); // contains non-alphanumeric characters
+        assertFalse(Name.isValidName("Name that is longer than 70 characters including spaces "
+                + "Name that is longer than 70 characters including spaces")); // too long String
 
         // valid name
+        assertTrue(Name.isValidName("peter*")); // contains non-alphanumeric characters
+        assertTrue(Name.isValidName("^")); // only non-alphanumeric characters
         assertTrue(Name.isValidName("peter jack")); // alphabets only
         assertTrue(Name.isValidName("12345")); // numbers only
         assertTrue(Name.isValidName("peter the 2nd")); // alphanumeric characters
