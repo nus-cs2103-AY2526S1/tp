@@ -9,51 +9,50 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Kaung Khant Minn
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/Updatedkhantminn290.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
+[[github](https://github.com/Khantminn290)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Project Advisor
+* Role: Team member/Developer
 
-### Jane Doe
+### Saajid Ahamed
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/saajid-ahamed.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](https://github.com/saajid-ahamed)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Team Lead
+* Role: Team Member
 * Responsibilities: UI
 
-### Johnny Doe
+### Samuel Christy George
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/samuelcg20.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/samuelcg20)] [[portfolio](team/johndoe.md)]
 
-* Role: Developer
+* Role: Team Member/Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Stalin Muthukumar Bill Sujith Kumaar
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/sbillsujithkumaar.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/sbillsujithkumaar)] [[portfolio](team/johndoe.md)]
+
+* Role: Team Member, Deliverables and deadlines, Code quality
+* Responsibilities: Ensure project deliverables are done on time and in the right format, Looks after code quality
+
+
+### Mani Kumar Prateek
+
+<img src="images/prateek2030s.png" width="200px">
+
+[[github](http://github.com/Prateek2030s)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: UI
+* Role: Team Member/ Developer
+* Responsibilities: Logic

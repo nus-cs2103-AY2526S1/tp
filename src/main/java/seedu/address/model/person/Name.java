@@ -10,13 +10,14 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Member name must not be blank and only have letters, spaces, hyphens (-), apostrophes (’), slashes (/), "
+                    + "and periods (.). Input must be 1-35 characters long after trimming.";
 
     /*
      * The first character of the address must not be a whitespace,
      * otherwise " " (a blank string) becomes a valid input.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "^(?=.*[A-Za-zÀ-ÖØ-öø-ÿ])[A-Za-zÀ-ÖØ-öø-ÿ'’\\-./\\s]+$";
 
     public final String fullName;
 
@@ -35,9 +36,18 @@ public class Name {
      * Returns true if a given string is a valid name.
      */
     public static boolean isValidName(String test) {
-        return test.matches(VALIDATION_REGEX);
+        return test.matches(VALIDATION_REGEX) && test.length() <= 35;
     }
 
+    /**
+     * Returns the input with leading/trailing spaces removed and multiple internal
+     * spaces collapsed to a single space. Preserves original letter casing.
+     */
+    public static String normalizeWhitespace(String input) {
+        requireNonNull(input);
+        String trimmed = input.trim();
+        return trimmed.replaceAll(" +", " ");
+    }
 
     @Override
     public String toString() {
@@ -56,12 +66,11 @@ public class Name {
         }
 
         Name otherName = (Name) other;
-        return fullName.equals(otherName.fullName);
+        return fullName.equalsIgnoreCase(otherName.fullName);
     }
 
     @Override
     public int hashCode() {
-        return fullName.hashCode();
+        return fullName.toLowerCase().hashCode();
     }
-
 }

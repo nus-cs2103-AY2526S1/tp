@@ -2,13 +2,9 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.tag.Tag;
 
 /**
  * Represents a Person in the address book.
@@ -22,19 +18,28 @@ public class Person {
     private final Email email;
 
     // Data fields
-    private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    private final Year year;
+    private final Role role;
+    private final int attendanceCount;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Year year, Role role) {
+        this(name, phone, email, year, role, 0);
+    }
+
+    /**
+     * Every field must be present and not null.
+     */
+    public Person(Name name, Phone phone, Email email, Year year, Role role, int attendanceCount) {
+        requireAllNonNull(name, phone, email, year, role);
         this.name = name;
         this.phone = phone;
         this.email = email;
-        this.address = address;
-        this.tags.addAll(tags);
+        this.year = year;
+        this.role = role;
+        this.attendanceCount = attendanceCount;
     }
 
     public Name getName() {
@@ -49,29 +54,52 @@ public class Person {
         return email;
     }
 
-    public Address getAddress() {
-        return address;
+    public Year getYear() {
+        return year;
+    }
+
+    public int getAttendanceCount() {
+        return attendanceCount;
+    }
+
+    /**
+     * Returns the canonical value used in event attendance lists to uniquely identify this person.
+     */
+    public String getAttendanceKey() {
+        return String.format("%s [%s]", name.fullName, phone.value);
     }
 
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
      */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    public Role getRole() {
+        return this.role;
     }
 
     /**
-     * Returns true if both persons have the same name.
-     * This defines a weaker notion of equality between two persons.
+     * Returns a new Person with updated attendance count.
+     */
+    public Person withAttendanceCount(int newAttendanceCount) {
+        return new Person(name, phone, email, year, role, newAttendanceCount);
+    }
+
+    /**
+     * Returns true if both persons share the same phone number or email address.
+     * Email comparison is case-insensitive. Sharing the same name alone does not qualify.
      */
     public boolean isSamePerson(Person otherPerson) {
         if (otherPerson == this) {
             return true;
         }
 
-        return otherPerson != null
-                && otherPerson.getName().equals(getName());
+        if (otherPerson == null) {
+            return false;
+        }
+
+        boolean hasSamePhone = otherPerson.getPhone().equals(getPhone());
+        boolean hasSameEmail = otherPerson.getEmail().value.equalsIgnoreCase(getEmail().value);
+        return hasSamePhone || hasSameEmail;
     }
 
     /**
@@ -93,14 +121,15 @@ public class Person {
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && year.equals(otherPerson.year)
+                && role.equals(otherPerson.role)
+                && attendanceCount == otherPerson.attendanceCount;
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, year, role, attendanceCount);
     }
 
     @Override
@@ -109,8 +138,9 @@ public class Person {
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
-                .add("address", address)
-                .add("tags", tags)
+                .add("year", year)
+                .add("tags", role)
+                .add("attendanceCount", attendanceCount)
                 .toString();
     }
 

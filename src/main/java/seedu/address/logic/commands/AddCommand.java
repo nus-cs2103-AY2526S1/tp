@@ -1,84 +1,36 @@
 package seedu.address.logic.commands;
 
-import static java.util.Objects.requireNonNull;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-
-import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.logic.Messages;
-import seedu.address.logic.commands.exceptions.CommandException;
-import seedu.address.model.Model;
-import seedu.address.model.person.Person;
-
 /**
- * Adds a person to the address book.
+ * Represents a base command for adding entities (such as members or events) to the address book.
+ * <p>
+ * This abstract class provides the shared command word and usage information for all
+ * add-type commands, including {@code AddMemberCommand} and {@code AddEventCommand}.
+ * </p>
+ *
+ * <p>Usage examples:</p>
+ * <ul>
+ *   <li><b>Members:</b> {@code add member n/John Doe p/98765432 e/johndoe@u.nus.edu y/1 r/President}</li>
+ *   <li><b>Events:</b> {@code add event n/CS Workshop d/2025-12-30T13:00 v/NUS COM1-03}</li>
+ * </ul>
+ *
+ * <p>
+ * Each subclass of {@code AddCommand} defines how the corresponding entity is created
+ * and added to the model.
+ * </p>
  */
-public class AddCommand extends Command {
+public abstract class AddCommand extends Command {
 
     public static final String COMMAND_WORD = "add";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a person to the address book. "
-            + "Parameters: "
-            + PREFIX_NAME + "NAME "
-            + PREFIX_PHONE + "PHONE "
-            + PREFIX_EMAIL + "EMAIL "
-            + PREFIX_ADDRESS + "ADDRESS "
-            + "[" + PREFIX_TAG + "TAG]...\n"
-            + "Example: " + COMMAND_WORD + " "
-            + PREFIX_NAME + "John Doe "
-            + PREFIX_PHONE + "98765432 "
-            + PREFIX_EMAIL + "johnd@example.com "
-            + PREFIX_ADDRESS + "311, Clementi Ave 2, #02-25 "
-            + PREFIX_TAG + "friends "
-            + PREFIX_TAG + "owesMoney";
+    public static final String MESSAGE_USAGE_MEMBER =
+            "Parameters for member: add member n/[member name] p/[phone] e/[nus email] y/[year(1-4)] r/[roles]\n"
+                    + "Example: add member n/John Doe p/98765432 e/johndoe@u.nus.edu y/1 r/President\n";
 
-    public static final String MESSAGE_SUCCESS = "New person added: %1$s";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book";
+    public static final String MESSAGE_USAGE_EVENT =
+            "Parameters for event: add event n/[event name] d/[date(YYYY-MM-DD)Ttime(HH:MM)] v/[location]\n"
+                    + "Example: add event n/CS Workshop d/2025-12-30T13:00 v/NUS COM1-03\n";
 
-    private final Person toAdd;
-
-    /**
-     * Creates an AddCommand to add the specified {@code Person}
-     */
-    public AddCommand(Person person) {
-        requireNonNull(person);
-        toAdd = person;
-    }
-
-    @Override
-    public CommandResult execute(Model model) throws CommandException {
-        requireNonNull(model);
-
-        if (model.hasPerson(toAdd)) {
-            throw new CommandException(MESSAGE_DUPLICATE_PERSON);
-        }
-
-        model.addPerson(toAdd);
-        return new CommandResult(String.format(MESSAGE_SUCCESS, Messages.format(toAdd)));
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (other == this) {
-            return true;
-        }
-
-        // instanceof handles nulls
-        if (!(other instanceof AddCommand)) {
-            return false;
-        }
-
-        AddCommand otherAddCommand = (AddCommand) other;
-        return toAdd.equals(otherAddCommand.toAdd);
-    }
-
-    @Override
-    public String toString() {
-        return new ToStringBuilder(this)
-                .add("toAdd", toAdd)
-                .toString();
-    }
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a member or event to the address book.\n"
+            + MESSAGE_USAGE_MEMBER
+            + MESSAGE_USAGE_EVENT;
 }
