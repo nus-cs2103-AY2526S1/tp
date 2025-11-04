@@ -4,6 +4,7 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -12,6 +13,7 @@ import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.examscore.Exam;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -109,6 +111,32 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+    }
+
+    @Override
+    public void sortPersonsByName() {
+        addressBook.sortPersonsByName();
+    }
+
+    @Override
+    public void sortPersonsByExam(Exam exam) {
+        requireNonNull(exam);
+        String examName = exam.toString();
+        switch (examName) {
+        case "midterm":
+            addressBook.sortPersonsByMidterm();
+            break;
+        case "final":
+            addressBook.sortPersonsByFinal();
+            break;
+        default:
+            break;
+        }
+    }
+
+    @Override
+    public Optional<Integer> isNewMaxScoreValid(Exam exam, int newMaxScore) {
+        return addressBook.isNewMaxScoreValid(exam, newMaxScore);
     }
 
     //=========== Filtered Person List Accessors =============================================================

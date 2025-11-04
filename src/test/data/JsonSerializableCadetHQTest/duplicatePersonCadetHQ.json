@@ -1,0 +1,38 @@
+{
+  "persons": [ {
+    "name": "Alice Pauline",
+    "phone": "94351253",
+    "email": "alice@u.nus.edu",
+    "studentId": "A0000000A",
+    "telegramHandle": "@Alice",
+    "address": "123, Jurong West Ave 6, #08-111",
+    "attendance": "false false false false false false false false false false true",
+    "examScores": {
+      "scores": [ {
+        "examName": "midterm",
+        "score": "unrecorded"
+      }, {
+        "examName": "final",
+        "score": "unrecorded"
+      } ]
+    },
+    "tags": [ "friends" ]
+  }, {
+    "name": "Alice Pauline",
+    "phone": "94351253",
+    "email": "pauline@u.nus.edu",
+    "studentId": "A0000000A",
+    "telegramHandle": "@Alice",
+    "address": "4th street",
+    "attendance": "false false false true false false false false false false true",
+    "examScores": {
+      "scores": [ {
+        "examName": "midterm",
+        "score": "unrecorded"
+      }, {
+        "examName": "final",
+        "score": "unrecorded"
+      } ]
+    }
+  } ]
+}

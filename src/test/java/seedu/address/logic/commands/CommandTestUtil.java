@@ -2,11 +2,13 @@ package seedu.address.logic.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EXAM;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_SCORE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TELEGRAM_HANDLE;
 import static seedu.address.testutil.Assert.assertThrows;
 
 import java.util.ArrayList;
@@ -17,8 +19,18 @@ import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
+import seedu.address.model.person.Address;
+import seedu.address.model.person.Attendance;
+import seedu.address.model.person.Email;
+import seedu.address.model.person.Name;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Phone;
+import seedu.address.model.person.StudentId;
+import seedu.address.model.person.TelegramHandle;
+import seedu.address.model.person.examscore.ExamList;
+import seedu.address.model.person.examscore.ExamScores;
+import seedu.address.model.person.examscore.Score;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 
 /**
@@ -26,33 +38,76 @@ import seedu.address.testutil.EditPersonDescriptorBuilder;
  */
 public class CommandTestUtil {
 
-    public static final String VALID_NAME_AMY = "Amy Bee";
-    public static final String VALID_NAME_BOB = "Bob Choo";
-    public static final String VALID_PHONE_AMY = "11111111";
-    public static final String VALID_PHONE_BOB = "22222222";
-    public static final String VALID_EMAIL_AMY = "amy@example.com";
-    public static final String VALID_EMAIL_BOB = "bob@example.com";
-    public static final String VALID_ADDRESS_AMY = "Block 312, Amy Street 1";
-    public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
+    public static final String VALID_NAME_AMY_STR = "Amy Bee";
+    public static final String VALID_NAME_BOB_STR = "Bob Choo";
+    public static final String VALID_STUDENT_ID_AMY_STR = "A0000000B";
+    public static final String VALID_STUDENT_ID_BOB_STR = "A0000001B";
+    public static final String VALID_PHONE_AMY_STR = "61111111";
+    public static final String VALID_PHONE_BOB_STR = "61111112";
+    public static final String VALID_EMAIL_AMY_STR = "amy@u.nus.edu";
+    public static final String VALID_EMAIL_ALICE_STR = "alice@u.nus.edu";
+    public static final String VALID_EMAIL_BOB_STR = "bob@u.nus.edu";
+    public static final String VALID_ADDRESS_AMY_STR = "Block 312, Amy Street 1";
+    public static final String VALID_ADDRESS_BOB_STR = "Block 123, Bobby Street 3";
+    public static final String VALID_ATTENDANCE_AMY_STR =
+            "true false false false false false false false false false false";
+    public static final String VALID_ATTENDANCE_BOB_STR =
+            "true true true true false true false false false false false";
+    public static final String VALID_TELEGRAM_HANDLE_AMY_STR = "@Amy";
+    public static final String VALID_TELEGRAM_HANDLE_BOB_STR = "@Bob";
+
+    public static final Name VALID_NAME_AMY = new Name(VALID_NAME_AMY_STR);
+    public static final Name VALID_NAME_BOB = new Name(VALID_NAME_BOB_STR);
+    public static final Phone VALID_PHONE_AMY = new Phone(VALID_PHONE_AMY_STR);
+    public static final Phone VALID_PHONE_BOB = new Phone(VALID_PHONE_BOB_STR);
+    public static final Email VALID_EMAIL_AMY = new Email(VALID_EMAIL_AMY_STR);
+    public static final Email VALID_EMAIL_BOB = new Email(VALID_EMAIL_BOB_STR);
+    public static final StudentId VALID_STUDENT_ID_AMY = new StudentId(VALID_STUDENT_ID_AMY_STR);
+    public static final StudentId VALID_STUDENT_ID_BOB = new StudentId(VALID_STUDENT_ID_BOB_STR);
+    public static final Address VALID_ADDRESS_AMY = new Address(VALID_ADDRESS_AMY_STR);
+    public static final Address VALID_ADDRESS_BOB = new Address(VALID_ADDRESS_BOB_STR);
+    public static final Attendance VALID_ATTENDANCE_AMY = new Attendance(VALID_ATTENDANCE_AMY_STR);
+    public static final Attendance VALID_ATTENDANCE_BOB = new Attendance(VALID_ATTENDANCE_BOB_STR);
+    public static final Score VALID_SCORE_MIDTERM = Score.getRecordedScore(ExamList.MIDTERM, "50");
+    public static final Score VALID_SCORE_FINAL = Score.getRecordedScore(ExamList.FINAL, "80");
+    public static final ExamScores VALID_EXAM_SCORES_AMY = ExamScores.getEmptyExamScores()
+            .updateScore(VALID_SCORE_MIDTERM);
+    public static final ExamScores VALID_EXAM_SCORES_BOB = ExamScores.getEmptyExamScores()
+            .updateScore(VALID_SCORE_FINAL);
+    public static final TelegramHandle VALID_TELEGRAM_HANDLE_AMY = new TelegramHandle(VALID_TELEGRAM_HANDLE_AMY_STR);
+    public static final TelegramHandle VALID_TELEGRAM_HANDLE_BOB = new TelegramHandle(VALID_TELEGRAM_HANDLE_BOB_STR);
+
     public static final String VALID_TAG_HUSBAND = "husband";
     public static final String VALID_TAG_FRIEND = "friend";
+    public static final String VALID_EXAM = "midterm";
+    public static final String VALID_EXAM2 = "final";
+    public static final String VALID_SCORE = "0";
+    public static final String UNRECORDED_SCORE = "unrecorded";
 
-    public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
-    public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
-    public static final String PHONE_DESC_AMY = " " + PREFIX_PHONE + VALID_PHONE_AMY;
-    public static final String PHONE_DESC_BOB = " " + PREFIX_PHONE + VALID_PHONE_BOB;
-    public static final String EMAIL_DESC_AMY = " " + PREFIX_EMAIL + VALID_EMAIL_AMY;
-    public static final String EMAIL_DESC_BOB = " " + PREFIX_EMAIL + VALID_EMAIL_BOB;
-    public static final String ADDRESS_DESC_AMY = " " + PREFIX_ADDRESS + VALID_ADDRESS_AMY;
-    public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
+    public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY_STR;
+    public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB_STR;
+    public static final String STUDENT_ID_DESC_AMY = " " + VALID_STUDENT_ID_AMY_STR;
+    public static final String STUDENT_ID_DESC_BOB = " " + VALID_STUDENT_ID_BOB_STR;
+    public static final String PHONE_DESC_AMY = " " + PREFIX_PHONE + VALID_PHONE_AMY_STR;
+    public static final String PHONE_DESC_BOB = " " + PREFIX_PHONE + VALID_PHONE_BOB_STR;
+    public static final String EMAIL_DESC_AMY = " " + PREFIX_EMAIL + VALID_EMAIL_AMY_STR;
+    public static final String EMAIL_DESC_BOB = " " + PREFIX_EMAIL + VALID_EMAIL_BOB_STR;
     public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
     public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String EXAM_DESC = " " + PREFIX_EXAM + VALID_EXAM;
+    public static final String SCORE_DESC = " " + PREFIX_SCORE + VALID_SCORE;
+    public static final String UNRECORDED_SCORE_DESC = " " + PREFIX_SCORE + UNRECORDED_SCORE;
+    public static final String TELEGRAM_HANDLE_DESC_AMY = " " + PREFIX_TELEGRAM_HANDLE + VALID_TELEGRAM_HANDLE_AMY_STR;
+    public static final String TELEGRAM_HANDLE_DESC_BOB = " " + PREFIX_TELEGRAM_HANDLE + VALID_TELEGRAM_HANDLE_BOB_STR;
 
     public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
     public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
-    public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
-    public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
+    public static final String INVALID_STUDENT_ID_DESC = "A12345A"; // studentID should be 9 characters
+    public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob@yahoo"; // missing '@' symbol
     public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
+    public static final String INVALID_EXAM_DESC = " " + PREFIX_EXAM + "olevel";
+    public static final String INVALID_SCORE_DESC = " " + PREFIX_SCORE + "-1";
+    public static final String INVALID_TELEGRAM_DESC = " " + PREFIX_TELEGRAM_HANDLE + "%^&";
 
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";
@@ -61,12 +116,14 @@ public class CommandTestUtil {
     public static final EditCommand.EditPersonDescriptor DESC_BOB;
 
     static {
-        DESC_AMY = new EditPersonDescriptorBuilder().withName(VALID_NAME_AMY)
-                .withPhone(VALID_PHONE_AMY).withEmail(VALID_EMAIL_AMY).withAddress(VALID_ADDRESS_AMY)
-                .withTags(VALID_TAG_FRIEND).build();
-        DESC_BOB = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
-                .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB)
-                .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND).build();
+        DESC_AMY = new EditPersonDescriptorBuilder().withName(VALID_NAME_AMY_STR)
+                .withPhone(VALID_PHONE_AMY_STR).withEmail(VALID_EMAIL_AMY_STR)
+                .withStudentId(VALID_STUDENT_ID_AMY_STR).withTags(VALID_TAG_FRIEND)
+                .withTelegramHandle(VALID_TELEGRAM_HANDLE_AMY_STR).build();
+        DESC_BOB = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB_STR)
+                .withPhone(VALID_PHONE_BOB_STR).withEmail(VALID_EMAIL_BOB_STR)
+                .withStudentId(VALID_STUDENT_ID_BOB_STR).withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND)
+                .withTelegramHandle(VALID_TELEGRAM_HANDLE_BOB_STR).build();
     }
 
     /**

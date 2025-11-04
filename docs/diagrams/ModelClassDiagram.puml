@@ -8,17 +8,23 @@ Package Model as ModelPackage <<Rectangle>>{
 Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
 Class "<<interface>>\nReadOnlyUserPrefs" as ReadOnlyUserPrefs
 Class "<<interface>>\nModel" as Model
+Class "<<singleton>>\nExamList" as ExamList
 Class AddressBook
 Class ModelManager
 Class UserPrefs
 
 Class UniquePersonList
 Class Person
-Class Address
+Class Attendance
+Class TelegramHandle
+Class StudentId
+Class ExamScores
 Class Email
 Class Name
 Class Phone
 Class Tag
+Class Score
+Class Exam
 
 Class I #FFFFFF
 }
@@ -37,18 +43,30 @@ UserPrefs .up.|> ReadOnlyUserPrefs
 
 AddressBook *--> "1" UniquePersonList
 UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+Person *--> "1" Name
+Person *--> "1" StudentId
+Person *--> "1" Phone
+Person *--> "1" Email
+Person *--> "1" TelegramHandle
+Person *--> "1" Attendance
 Person *--> "*" Tag
+Person *-right-> "1" ExamScores
+ExamScores *--> "2" Score
+Score o-up-> "1" Exam
+ExamList  -down-> "2" Exam
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I
 
-Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+Name -[hidden]right-> StudentId
+StudentId -[hidden]right-> Phone
+Phone -[hidden]right-> Email
+Email -[hidden]right-> TelegramHandle
+TelegramHandle -[hidden]right-> Attendance
+Attendance -[hidden]right-> Tag
+UserPrefs -[hidden]right-> ExamList
+
+ExamScores -[hidden]down-> Attendance
 
 ModelManager --> "~* filtered" Person
 @enduml

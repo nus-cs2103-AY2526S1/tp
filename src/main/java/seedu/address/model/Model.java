@@ -1,11 +1,13 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.examscore.Exam;
 
 /**
  * The API of the Model component.
@@ -68,6 +70,23 @@ public interface Model {
      * {@code person} must not already exist in the address book.
      */
     void addPerson(Person person);
+
+    /**
+     * Sort address book by name
+     */
+    public void sortPersonsByName();
+
+    /**
+     * Sort address book by exam score
+     * @param exam Exam grades to sort by
+     */
+    public void sortPersonsByExam(Exam exam);
+
+    /**
+     * Returns an {@Code Optional<Integer>}, representing the highest recorded score if the new max score of an
+     * exam is invalid, and is empty otherwise.
+     */
+    public Optional<Integer> isNewMaxScoreValid(Exam exam, int newMaxScore);
 
     /**
      * Replaces the given person {@code target} with {@code editedPerson}.

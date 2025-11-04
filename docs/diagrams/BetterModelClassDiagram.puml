@@ -4,18 +4,30 @@ skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
+Class "<<singleton>>\nExamList" as ExamList
+
 AddressBook *-right-> "1" UniquePersonList
 AddressBook *-right-> "1" UniqueTagList
-UniqueTagList -[hidden]down- UniquePersonList
-UniqueTagList -[hidden]down- UniquePersonList
+
+ExamList -[hidden]down- UniquePersonList
 
 UniqueTagList -right-> "*" Tag
+ExamList  -down-> "2" Exam
+
+Tag -[hidden]right- ExamList
+
+
 UniquePersonList -right-> Person
 
 Person -up-> "*" Tag
+Person *-right-> "1" ExamScores
+ExamScores *--> "2" Score
+Score o-right-> "1" Exam
 
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+Person *--> "1" Name
+Person *--> "1" StudentId
+Person *--> "1" Phone
+Person *--> "1" Email
+Person *--> "1" TelegramHandle
+Person *--> "1" Attendance
 @enduml

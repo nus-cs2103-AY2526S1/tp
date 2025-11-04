@@ -3,11 +3,14 @@ package seedu.address.model.person;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import seedu.address.model.person.examscore.Exam;
 import seedu.address.model.person.exceptions.DuplicatePersonException;
 import seedu.address.model.person.exceptions.PersonNotFoundException;
 
@@ -61,7 +64,7 @@ public class UniquePersonList implements Iterable<Person> {
             throw new PersonNotFoundException();
         }
 
-        if (!target.isSamePerson(editedPerson) && contains(editedPerson)) {
+        if (internalList.stream().filter(person -> !target.equals(person)).anyMatch(editedPerson::isSamePerson)) {
             throw new DuplicatePersonException();
         }
 
@@ -98,10 +101,37 @@ public class UniquePersonList implements Iterable<Person> {
     }
 
     /**
+     * Sorts the list based on the comparator.
+     * @param comparator The comparator to sort the list around.
+     * @see Person.NAME_COMPARATOR
+     * @see Person.GRADE_COMPARATOR
+     */
+    public void sort(Comparator<Person> comparator) {
+        requireNonNull(comparator);
+        internalList.sort(comparator);
+    }
+
+    /**
      * Returns the backing list as an unmodifiable {@code ObservableList}.
      */
     public ObservableList<Person> asUnmodifiableObservableList() {
         return internalUnmodifiableList;
+    }
+
+    /**
+     * Returns {@Code Optional<Integer>}> representing the highest recorded score for an exam, which is empty if the
+     * new max score is valid.
+     * @param exam The exam to be updated
+     * @param newMaxScore The new max score to be checked
+     */
+    public Optional<Integer> isNewMaxScoreValid(Exam exam, int newMaxScore) {
+        requireAllNonNull(exam, newMaxScore);
+        Optional<Integer> highestScore = Optional.empty();
+        return internalList.stream()
+                .map(person -> person.getExamScores().newMaxScoreValid(exam, newMaxScore))
+                .filter(score -> score.isPresent())
+                .map(higherScore -> higherScore.get())
+                .max((score1, score2) -> score1.compareTo(score2));
     }
 
     @Override

@@ -3,11 +3,13 @@ package seedu.address.model;
 import static java.util.Objects.requireNonNull;
 
 import java.util.List;
+import java.util.Optional;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.UniquePersonList;
+import seedu.address.model.person.examscore.Exam;
 
 /**
  * Wraps all data at the address-book level
@@ -39,6 +41,27 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     //// list overwrite operations
+
+    /**
+     * Sorts the UniquePersonList in the AddressBook by name
+     */
+    public void sortPersonsByName() {
+        persons.sort(Person.NAME_COMPARATOR);
+    }
+
+    /**
+     * Sorts the UniquePersonList in the AddressBook by midterm score
+     */
+    public void sortPersonsByMidterm() {
+        persons.sort(Person.MIDTERM_COMPARATOR);
+    }
+
+    /**
+     * Sorts the UniquePersonList in the AddressBook by final score
+     */
+    public void sortPersonsByFinal() {
+        persons.sort(Person.FINAL_COMPARATOR);
+    }
 
     /**
      * Replaces the contents of the person list with {@code persons}.
@@ -92,6 +115,10 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     public void removePerson(Person key) {
         persons.remove(key);
+    }
+
+    public Optional<Integer> isNewMaxScoreValid(Exam exam, int newMaxScore) {
+        return persons.isNewMaxScoreValid(exam, newMaxScore);
     }
 
     //// util methods
