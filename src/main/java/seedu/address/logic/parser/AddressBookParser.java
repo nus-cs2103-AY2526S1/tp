@@ -14,9 +14,17 @@ import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.ExitCommand;
-import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.FindByAddressCommand;
+import seedu.address.logic.commands.FindByCentreCommand;
+import seedu.address.logic.commands.FindByNameCommand;
+import seedu.address.logic.commands.FindByRoleCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.ListUnmatchPersonsCommand;
+import seedu.address.logic.commands.MatchCommand;
+import seedu.address.logic.commands.RemarkCommand;
+import seedu.address.logic.commands.ShowStudentCommand;
+import seedu.address.logic.commands.UnmatchCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -65,8 +73,11 @@ public class AddressBookParser {
         case ClearCommand.COMMAND_WORD:
             return new ClearCommand();
 
-        case FindCommand.COMMAND_WORD:
-            return new FindCommandParser().parse(arguments);
+        case FindByNameCommand.COMMAND_WORD:
+            return new FindByNameCommandParser().parse(arguments);
+
+        case RemarkCommand.COMMAND_WORD:
+            return new RemarkCommandParser().parse(arguments);
 
         case ListCommand.COMMAND_WORD:
             return new ListCommand();
@@ -77,10 +88,30 @@ public class AddressBookParser {
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
 
+        case MatchCommand.COMMAND_WORD:
+            return new MatchCommandParser().parse(arguments);
+
+        case FindByCentreCommand.COMMAND_WORD:
+            return new FindByCentreCommandParser().parse(arguments);
+
+        case FindByRoleCommand.COMMAND_WORD:
+            return new FindByRoleCommandParser().parse(arguments);
+
+        case FindByAddressCommand.COMMAND_WORD:
+            return new FindByAddressCommandParser().parse(arguments);
+
+        case ShowStudentCommand.COMMAND_WORD:
+            return new ShowStudentCommandParser().parse(arguments);
+
+        case ListUnmatchPersonsCommand.COMMAND_WORD:
+            return new ListUnmatchPersonsCommandParser().parse(arguments);
+
+        case UnmatchCommand.COMMAND_WORD:
+            return new UnmatchCommandParser().parse(arguments);
+
         default:
             logger.finer("This user input caused a ParseException: " + userInput);
             throw new ParseException(MESSAGE_UNKNOWN_COMMAND);
         }
     }
-
 }

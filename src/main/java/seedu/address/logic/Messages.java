@@ -5,7 +5,10 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import seedu.address.logic.parser.Prefix;
+import seedu.address.model.person.Mentor;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Student;
+
 
 /**
  * Container for user visible messages.
@@ -18,7 +21,17 @@ public class Messages {
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
-
+    public static final String MESSAGE_INVALID_ROLES_MATCHED =
+            "Matches between people of these roles are not allowed!";
+    public static final String MESSAGE_INVALID_ROLES_UNMATCHED =
+            "Unmatching between people of these roles is not allowed!";
+    public static final String MESSAGE_UNMATCH_BETWEEN_UNMATCHED_PERSONS =
+            "Unable to unmatch, these two people are not matched to begin with!";
+    public static final String MESSAGE_MATCH_BETWEEN_DIFFERENT_CENTRES =
+            "Matches between a mentor and student in different centres are not allowed!";
+    public static final String MESSAGE_PERSONS_ALREADY_MATCHED = "The mentor and student are already matched!";
+    public static final String MESSAGE_MATCHED_PERSONS_CENTRES_UNASSIGNED = "The mentor and student have not "
+            + "been assigned to centres!";
     /**
      * Returns an error message indicating the duplicate prefixes.
      */
@@ -45,6 +58,13 @@ public class Messages {
                 .append(person.getAddress())
                 .append("; Tags: ");
         person.getTags().forEach(builder::append);
+        if (person instanceof Student s) {
+            builder.append("; Role: Student")
+                    .append("; Centre: ").append(s.getCentre().value);
+        } else if (person instanceof Mentor m) {
+            builder.append("; Role: Mentor")
+                    .append("; Centre: ").append(m.getCentre().value);
+        }
         return builder.toString();
     }
 

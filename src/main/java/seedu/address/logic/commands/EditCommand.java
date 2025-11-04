@@ -2,6 +2,7 @@ package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CENTRE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
@@ -22,10 +23,14 @@ import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Centre;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.Mentor;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
+import seedu.address.model.person.Student;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -43,6 +48,7 @@ public class EditCommand extends Command {
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
+            + "[" + PREFIX_CENTRE + "CENTRE] "
             + "[" + PREFIX_TAG + "TAG]...\n"
             + "Example: " + COMMAND_WORD + " 1 "
             + PREFIX_PHONE + "91234567 "
@@ -66,7 +72,6 @@ public class EditCommand extends Command {
         this.index = index;
         this.editPersonDescriptor = new EditPersonDescriptor(editPersonDescriptor);
     }
-
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
@@ -83,9 +88,30 @@ public class EditCommand extends Command {
             throw new CommandException(MESSAGE_DUPLICATE_PERSON);
         }
 
+        if (editedPerson instanceof Mentor editedMentor) {
+            Centre centre = editedMentor.getCentre();
+            editStudentIfMentorEdited(lastShownList, personToEdit, editedPerson, centre, model);
+        }
         model.setPerson(personToEdit, editedPerson);
         model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
         return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+    }
+
+    private void editStudentIfMentorEdited(List<Person> lastShownList, Person personToEdit,
+                                             Person editedPerson, Centre centre, Model model) {
+        for (Person person : lastShownList) {
+            if (person instanceof Student student && student.getMentor() != null) {
+                boolean isMatched = student.getMentor().equals(personToEdit);
+                boolean isCentreChanged = !student.getCentre().equals(centre);
+                if (isMatched && isCentreChanged) {
+                    student.removeMentor();
+                    model.setPerson(person, student);
+                } else if (isMatched) {
+                    student.setMentor((Mentor) editedPerson);
+                    model.setPerson(person, student);
+                }
+            }
+        }
     }
 
     /**
@@ -99,9 +125,37 @@ public class EditCommand extends Command {
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
+        Remark updatedRemark = personToEdit.getRemark();
         Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Centre updatedCentre = editPersonDescriptor.getCentre()
+                .orElseGet(() -> {
+                    if (personToEdit instanceof Student) {
+                        return ((Student) personToEdit).getCentre();
+                    } else if (personToEdit instanceof Mentor) {
+                        return ((Mentor) personToEdit).getCentre();
+                    } else {
+                        return Centre.DEFAULT_CENTRE;
+                    }
+                });
+        Person person;
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        if (personToEdit instanceof Mentor mentor) {
+            person = new Mentor(updatedName, updatedPhone, updatedEmail, updatedAddress,
+                    updatedRemark, updatedTags, updatedCentre);
+        } else if (personToEdit instanceof Student student) {
+            Student newStudent = new Student(updatedName, updatedPhone, updatedEmail, updatedAddress,
+                    updatedRemark, updatedTags, updatedCentre);
+            Mentor mentor = student.getMentor();
+            if (mentor != null && mentor.getCentre().equals(updatedCentre)) {
+                newStudent.setMentor(mentor);
+            }
+            person = newStudent;
+        } else {
+            person = new Person(updatedName, updatedPhone, updatedEmail, updatedAddress,
+                    updatedRemark, updatedTags);
+        }
+
+        return person;
     }
 
     @Override
@@ -137,6 +191,7 @@ public class EditCommand extends Command {
         private Phone phone;
         private Email email;
         private Address address;
+        private Centre centre;
         private Set<Tag> tags;
 
         public EditPersonDescriptor() {}
@@ -150,6 +205,7 @@ public class EditCommand extends Command {
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
+            setCentre(toCopy.centre);
             setTags(toCopy.tags);
         }
 
@@ -157,7 +213,7 @@ public class EditCommand extends Command {
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags, centre);
         }
 
         public void setName(Name name) {
@@ -190,6 +246,14 @@ public class EditCommand extends Command {
 
         public Optional<Address> getAddress() {
             return Optional.ofNullable(address);
+        }
+
+        public void setCentre(Centre centre) {
+            this.centre = centre;
+        }
+
+        public Optional<Centre> getCentre() {
+            return Optional.ofNullable(centre);
         }
 
         /**
@@ -225,6 +289,7 @@ public class EditCommand extends Command {
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
+                    && Objects.equals(centre, otherEditPersonDescriptor.centre)
                     && Objects.equals(tags, otherEditPersonDescriptor.tags);
         }
 
@@ -235,6 +300,7 @@ public class EditCommand extends Command {
                     .add("phone", phone)
                     .add("email", email)
                     .add("address", address)
+                    .add("centre", centre)
                     .add("tags", tags)
                     .toString();
         }

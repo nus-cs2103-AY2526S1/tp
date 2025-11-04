@@ -9,7 +9,7 @@ title: Developer Guide
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+* This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org).
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -36,7 +36,7 @@ Given below is a quick overview of main components and how they interact with ea
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
+**`Main`** (consisting of classes [`Main`](https://github.com/AY2526S1-CS2103-F09-1/tp/blob/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/AY2526S1-CS2103-F09-1/tp/blob/master/src/main/java/seedu/address/Main.java)) is in charge of the app launch and shut down.
 * At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
 * At shut down, it shuts down the other components and invokes cleanup methods where necessary.
 
@@ -68,7 +68,7 @@ The sections below give more details of each component.
 
 ### UI component
 
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
+The **API** of this component is specified in [`Ui.java`](https://github.com/AY2526S1-CS2103-F09-1/tp/blob/master/src/main/java/seedu/address/ui/Ui.java)
 
 ![Structure of the UI Component](images/UiClassDiagram.png)
 
@@ -85,7 +85,7 @@ The `UI` component,
 
 ### Logic component
 
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
+**API** : [`Logic.java`](https://github.com/AY2526S1-CS2103-F09-1/tp/blob/master/src/main/java/seedu/address/logic/Logic.java)
 
 Here's a (partial) class diagram of the `Logic` component:
 
@@ -115,7 +115,7 @@ How the parsing works:
 * All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
 
 ### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
+**API** : [`Model.java`](https://github.com/AY2526S1-CS2103-F09-1/tp/blob/master/src/main/java/seedu/address/model/Model.java)
 
 <img src="images/ModelClassDiagram.png" width="450" />
 
@@ -136,7 +136,7 @@ The `Model` component,
 
 ### Storage component
 
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
+**API** : [`Storage.java`](https://github.com/AY2526S1-CS2103-F09-1/tp/blob/master/src/main/java/seedu/address/storage/Storage.java)
 
 <img src="images/StorageClassDiagram.png" width="550" />
 
@@ -152,97 +152,42 @@ Classes used by multiple components are in the `seedu.address.commons` package.
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Implementation**
+### Match feature
 
-This section describes some noteworthy details on how certain features are implemented.
+#### Implementation
 
-### \[Proposed\] Undo/redo feature
+<img src="diagrams/MatchCommandDiagram.png" width="550" />
 
-#### Proposed Implementation
+The match feature allows administrators to match mentors with students. It extends `Mentorface` with a functionality that connects a mentor and a student in a one-to-many relationship.
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+The match mechanism is facilitated by the `MatchCommand` class. It accepts two indices from the displayed person list and implements the following operation:
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+* `MatchCommand#execute()` — Matches a `Mentor` and a `Student` by setting the `mentor` attribute of the `Student` instance as the `Mentor` instance.
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
+`MatchCommand` is used by the `MatchCommandParser` class, which helps to verify that the command is given in the correct format, i.e. with the correct arguments `m/` and `s/`.
 
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
+Given below is an example usage scenario and how the matching mechanism behaves at each step.
 
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
+Step 1. The user inputs the command `match m/2 s/1` to match the second person in the address book, a mentor, with the first person, a student. The `MatchCommandParser` class verifies that the command is given in the correct format, i.e. with the correct arguments `m/` and `s/`.
 
-![UndoRedoState0](images/UndoRedoState0.png)
+Step 2. `Index` objects are created for the mentor and student in `MatchCommandParser` with values `2` and `1` respectively. A `MatchCommand` object is created with the two `Index` objects as arguments.
 
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
+Step 3. The `mentor` and `student` attributes of `MatchCommand` are initialised with the two `Index` objects passed into the constructor in the previous step.
 
-![UndoRedoState1](images/UndoRedoState1.png)
+Step 4. `MatchCommand` calls `Model#getFilteredPersonList()`, which obtains the list of persons last shown in the address book.
 
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
+Step 5. The two indices `mentor` and `student` are checked to see if they are valid. If they are not, a `CommandException` is thrown.
 
-![UndoRedoState2](images/UndoRedoState2.png)
+Step 6. If the two indices are valid, we obtain two `Person` objects, `mentorToMatch` and `studentToMatch`, based on the indices specified. We then check if `mentorToMatch` and `studentToMatch` are instances of `Mentor` and `Student` respectively. If they are not, an exception is thrown.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
+Step 7. The current mentor of `studentToMatch` is obtained using `Student#getMentor()`. If it is equal to `mentorToMatch`, an exception is thrown specifying that the two are already matched.
 
-</div>
+Step 8. We then obtain the centres of both `studentToMatch` and `mentorToMatch`. If these are not the same, an exception is thrown specifying that the two must be the same. If the two are the same but this is because both have their centres unassigned, we also throw an exception.
 
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
+Step 9. We match the mentor and student by using `student#setMentor()`. We then update the `model` using `model#setPerson()` and `model.updateFilteredPersonList()`.
 
-![UndoRedoState3](images/UndoRedoState3.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
-
-</div>
-
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
-
-</div>
-
-Similarly, how an undo operation goes through the `Model` component is shown below:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
-
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
-
-</div>
-
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
-
-![UndoRedoState4](images/UndoRedoState4.png)
-
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
-
-![UndoRedoState5](images/UndoRedoState5.png)
-
-The following activity diagram summarizes what happens when a user executes a new command:
-
-<img src="images/CommitActivityDiagram.png" width="250" />
-
-#### Design considerations:
-
-**Aspect: How undo & redo executes:**
-
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
-
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
-
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
+#### Design considerations
+Note that the reference between mentor and student is only stored in the `Student` object to prevent circular dependencies. In order to retrieve the students that a mentor is matched with, it is necessary to iterate through the entire list of people and check whether each person is a student of the mentor in question.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -260,6 +205,8 @@ _{Explain here how the data archiving feature will be implemented}_
 
 ### Product scope
 
+**Target user**: Peer tutoring NGOs such as Heartware Network
+
 **Target user profile**:
 
 * has a need to manage a significant number of contacts
@@ -268,65 +215,209 @@ _{Explain here how the data archiving feature will be implemented}_
 * prefers typing to mouse interactions
 * is reasonably comfortable using CLI apps
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**: Students from various institutions are deployed to tuition centres and schools across Singapore. Administrators struggle to track student and tutee information, making it hard to organise volunteers, monitor deployments, and identify understaffed schools. A proper system helps manage student details and ensure adequate support at beneficiary schools.
 
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
+| Priority | As a …​                                   | I want to …​                                                                      | So that I can…​                                                                       |
+|----------|-------------------------------------------|-----------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| `* * *`  | Student volunteer                         | search up my own contact                                                          | know which tuition centre and student I have been assigned to                         |
+| `* * *`  | Beneficiary                               | search for the students that are assigned to my location                          | be prepared and accommodate them to the best of my ability                            |
+| `* * *`  | Administrator                             | sort the contacts by categories                                                   | know what role my contacts play                                                       |
+| `* * *`  | Administrator                             | tag mentees to mentors                                                            | keep track of who the mentors are mentoring                                           |
+| `* * *`  | Administrator                             | create different types of contacts                                                | keep track of the different types of people I am working with                         |
+| `* * *`  | Administrator                             | match a student who has not been assigned a mentor to a mentor                    | better manage Mentor Student assignments                                              |
+| `* * *`  | Experienced user                          | remove contacts easily                                                            | have a smaller list of contacts to utilize                                            |
+| `* * *`  | Beneficiary                               | add student contacts                                                              | easily add to the list of students that require tutoring                              |
+| `* *`    | Administrator                             | sort my contacts by the beneficiaries they are assigned to                        | have an easier time assigning mentors to the correct students                         |
+| `* *`    | Administrator                             | sort by my contacts’ location                                                     | best assign the mentors to the students                                               |
+| `* *`    | Administrator                             | sort by my contacts’ role                                                         | focus on managing contacts from a specific group                                      |
+| `* *`    | Administrator                             | edit my personnel’s contacts                                                      | their entries if their contact details change                                         |
+| `* *`    | Staff member of a partner school          | obtain a list of tutees and their corresponding matched tutors                    | inform my students who their tutor is                                                 |
+| `* *`    | Administrator                             | unmatch students from mentors I have added by mistake                             | undo any matches added by mistake without deleting and adding the same contacts       |
+| `* *`    | Administrator                             | list all the students who have not been assigned a mentor and vice versa          | better distribute the workload across all the mentors                                 |
+| `* *`    | Manpower admin                            | sort the tutors and tutees by the centres they are deployed in                    | ensure each location receives enough students                                         |
+| `* *`    | Parent of the student                     | identify which student is attached to my child                                    | communicate with them the needs of the child and track the progress of their learning |
+| `* *`    | Administrator                             | keep track of which subjects my tutors are able to teach and tutees need help for | match them up appropriately                                                           |
+| `* *`    | Student volunteer                         | track my students’ grades                                                         | Have an estimate of whether my work has helped them improve                           |
+| `*`      | Director of outreach                      | identify patterns within the tutor sign-up rate                                   | better understand the demographic that is receptive to the publicity                  |
+| `*`      | Administrator                             | track the status of my donors’ payments and payments to vendors                   | know who I need to continue completing financial transactions with                    |
+| `*`      | Student volunteer                         | monitor the number of students and tutors at each centre                          | match these against my location preferences                                           |
+| `*`      | First time user                           | transfer my contacts easily to the application                                    | not have to add all of them one by one                                                |
+| `*`      | Teacher from a volunteer student’s school | keep track of the number of hours that they volunteered for                       | easily tally their VIA hours                                                          |
+| `*`      | Fair administrator                        | flag if a mentor has too many mentees                                             | ensure that they are not overbooked                                                   |
 
-*{More to be added}*
+
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+(For all use cases below, the **System** is the `Mentorface` unless specified otherwise)
 
-**Use case: Delete a person**
 
-**MSS**
+### Use case: U01 - Adding person to Mentorface
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+#### Actor: Administrator
+#### MSS:
+1. Administrator enters the information of the person they wish to add
+2. Mentorface notifies the administrator that the person has been added
 
-    Use case ends.
+Use case ends
 
-**Extensions**
+#### Extension:
 
-* 2a. The list is empty.
+#### 1a. Mentorface detects that the Administrator has given the information of the person in the incorrect format
 
-  Use case ends.
+1a1. Mentorface informs the user of the format error and shows the administrator an example of the correct format
 
-* 3a. The given index is invalid.
+1a2. Administrator enters the information of the person they wish to add again
 
-    * 3a1. AddressBook shows an error message.
+Steps 1a1 and 1a2 repeats until Mentorface no longer detects an error with the input
 
-      Use case resumes at step 2.
+1a3. Mentorface notifies the administrator that the person has been added
 
-*{More to be added}*
+Use case ends
+
+### Use case: U02 - Delete person from Mentorface
+
+#### Actor: Administrator
+
+#### MSS:
+1. Administrator provides the input to delete a specified person from Mentorface
+2. Mentorface deletes the person from the list and notifies the Administrator that the person has been deleted
+
+Use case ends
+
+#### Extension:
+
+#### 1a. Mentorface detects that the administrator a person that does not exist in the list
+
+1a1. Mentorface informs the administrator that the person they have specified does not exist, as well as the format the administrator should use when deleting people
+
+1a2. Administrator enters the information of the person they wish to delete again
+
+Steps 1a1 and 1a2 repeats until Mentorface can find the person specified by the administrator.
+
+1a3. Mentorface deletes the person from the list and notifies the Administrator that the person has been deleted
+
+Use case ends
+
+### Use case: U03 - Find a person in Mentorface
+
+#### Actor: Administrator
+
+#### Person: Mentor, Student
+
+#### MSS:
+1. User provides the input to find a specified person from Mentorface
+2. Mentorface finds the person from the list and shows the user the information associated with the person
+
+Use case ends
+
+#### Extension:
+#### 1a. Mentorface detects that the administrator has provided the information for a person that does not exist in the list
+
+1a1. Mentorface informs the administrator that the person they have specified does not exist, as well as the format the administrator should use when finding people
+
+1a2. Administrator enters the information of the person they wish to find again
+
+Steps 1a1 and 1a2 repeats until Mentorface can find the person specified by the administrator.
+
+1a3. Mentorface finds the person from the list and shows the user the information associated with the person
+
+Use case ends
+
+### Use case: U04 - Match a person from Mentorface to another person from Mentorface
+
+#### Actor: Administrator
+
+#### MSS:
+1. Administrator inputs the mentor and student that they want to match into Mentorface
+2. Mentorface adds an attribute to indicate that the mentor and student have been matched and notifies the administrator that the match was successful
+
+Use case ends
+
+#### Extension:
+#### 1a. Mentorface detects that the administrator has provided the information for people that do not exist in the list
+1a1. Mentorface informs the administrator that the people they have specified do not exist, as well as the format the administrator should use when matching people
+
+1a2. Administrator enters the information of the people they wish to match again
+
+Steps 1a1 and 1a2 repeats until Mentorface can find the people specified by the administrator.
+
+1a3. Mentorface adds an attribute to indicate that the mentor and student have been matched and notifies the administrator that the match was successful
+
+Use case ends
+
+### Use case: U05 - Editing the information of a person in Mentorface
+
+#### Actor: Administrator
+
+#### MSS:
+1. Administrator provides the person they wish to change and the information they want changed
+2. Mentorface makes the changes to the person and notifies the administrator that the information has been updated.
+
+Use case ends
+
+#### Extension:
+#### 1a. Mentorface is unable to find the person that the administrator specified
+1a1. Mentorface informs the user that the person they have specified does not exist
+
+1a2. Administrator enters information and person they want edited again
+
+Steps 1a1 and 1a2 repeats until Mentorface can find the person and there is no error with the format of the input
+
+1a3. Mentorface notifies the administrator that the person’s information has been edited
+
+Use case ends
+
+#### 1b. Mentorface detects that the administrator has provided information in the incorrect format
+1b1. Mentorface informs the user that the format they have provided for the person is incorrect and shows them an example of the correct format
+
+1b2. Administrator enters information and person they want edited again
+
+Steps 1b1 and 1b2 repeats until Mentorface can find the person and there is no error with the format of the input
+
+1b3. Mentorface notifies the administrator that the person’s information has been edited
+
+Use case ends
+
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
-
-*{More to be added}*
+1. The system should be based on the current implementation of AB3 without deviating too much.
+2. Only the administrators have the ability to make edits to the system
+3. The system should only store Mentor and Student information
+4. The system should launch in under 2 seconds
+5. The system should add the contact to the address book in a reasonable amount of time, no more than 200ms
+6. The system should filter and return the list is no more than 5 seconds
+7. The system needs to work with older operating systems as NGOs may not have the latest versions. Minimally Windows 7 onwards, macOS 13 onwards, Linux Ubuntu 20 onwards
+8. The system should have identical behaviour across Windows, macOS and Linux
+9. The system needs to be able to store a large amount of contacts (at least 1000 inputs)
+10. The system should account for the possibility that 2 inputs can be exactly the same
+11. The system should be easy to understand for a novice user that prefers a CLI
+12. The system should not support the upload of images for privacy reasons
+13. The system should store the data locally on the user's device
+14. The system only needs to handle input for 1 user at a given time
+15. The system should work on a computer that has a version of java 17
+16. The GUI of the system needs to work for screens with resolution of at least 1280x720 and higher
+17. The system should be PDF friendly
 
 ### Glossary
 
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
+* **Administrator**: The person in charge of the operations and logistics related to the functions of the NGO
+* **Beneficiary**: An organisation (not necessarily a school) that is receiving help from the NGO in the form of tutoring services provided by the NGO
+* **Tutor**: A student volunteer from a participating institution
+* **Tutee**: A student from the beneficiary that is receiving the help from the tutor
+* **Mentor**: Another word often used to refer to a Tutor
+* **Student**: Another word often used to refer to a Tutee
+* **Centre**: The location a student or mentor attends for sessions
+* **Donor**: An organisation or individual that helps fund the NGO
+* **Access Level**: The degree of permission a user has to update the system
+* **NGO**: Abbreviation for non-government organisations
+
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -354,7 +445,43 @@ testers are expected to do more *exploratory* testing.
    1. Re-launch the app by double-clicking the jar file.<br>
        Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
+### Adding a person
+
+1. Adding a person while all persons are being shown
+
+   1. Test case: `add n/John Doe p/98765432 e/johnd@example.com a/311, Clementi Ave 2, #02-25 r/Student`<br>
+      Expected: Student "John Doe" added with centre defaulting to "CENTRE UNASSIGNED"
+
+   1. Test case: `add n/Jane Doe p/91233213 e/jane@example.com a/420 Clementi Street 5 r/Mentor c/Clementi Primary School`<br>
+      Expected: Mentor "Jane Doe" added with centre "CLEMENTI PRIMARY SCHOOL"
+
+   1. Test case: `add n/Sarah Lee p/91234567 e/sarah@example.com a/123 Main St r/MENTOR c/Bedok Centre t/Math t/Monday`<br>
+      Expected: Person is not added as the role is invalid.
+
+### Matching mentors and students
+
+1. Matching a mentor and student
+
+   1. Prerequisites: One mentor and one student both at "BEDOK CENTRE"
+
+   1. Note mentor index and student index
+
+   1. Test case: `match m/MENTOR_INDEX s/STUDENT_INDEX`<br>
+      Expected: Match successful, student's card displays mentor's name.
+
+   1. Other incorrect match commands to try: matching two mentors, two students, mentor and student from different centres
+
+### Editing a person
+
+1. Editing the centre of a natched mentor/student
+
+   1. Prerequisites: Mentor and student matched at same centre
+
+   1. Note the matched mentor index
+
+   1. Test case: `edit <mentor_index> c/Different Centre` <br>
+      Expected: Mentor's centre updated and student's mentor field no longer shows the mentor's name.
+
 
 ### Deleting a person
 
@@ -363,20 +490,50 @@ testers are expected to do more *exploratory* testing.
    1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
 
    1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message.
 
    1. Test case: `delete 0`<br>
-      Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
+      Expected: No person is deleted. Error details shown in the status message.
 
    1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
       Expected: Similar to previous.
 
-1. _{ more test cases …​ }_
+1. Deleting a matched mentor
 
-### Saving data
+   1. Prerequisites: Mentor and student(s) matched at same centre
 
-1. Dealing with missing/corrupted data files
+   1. Note the matched mentor index
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+   1. Test case: `delete MENTOR_INDEX` <br>
+      Expected:  Mentor is deleted. All of the mentor's former students no longer have the mentor's name displayed in their mentor field(s).
 
-1. _{ more test cases …​ }_
+### Showing a mentor's students
+
+1. Show students of a valid mentor
+
+   1. Prerequisites: Mentor with matched students.
+
+   1. Note the mentor's index
+
+   1. Test case: `showstudent MENTOR_INDEX`<br>
+      Expected: All students matched to the mentor displayed.
+
+   1. Other incorrect `showstudent` commands to try: `showstudent MENTOR_INDEX` where the person at`MENTOR_INDEX` is a student, `showstudent` multiple times (need to use `list` between them to regenerate the list of all persons)
+
+
+## **Appendix: Planned Enhancements**
+
+### Adding two different people with the same name
+* **It is currently not possible to add two different people with the same name.** Currently, users would have to append a numerical suffix to differentiate them (e.g. `n/Lim Jun Jie 1` and `n/Lim Jun Jie 2`) and obtain their information later on using`findbyname Lim Jun Jie`. We plan to allow the user to add people with the same name by removing the duplicate name check and prompting them with a button should this situation occur, which they can click to agree to add the new person at their own risk.
+
+### Storing names with special characters
+* **It is currently not possible to include special characters in people's names**. Currently, users have to omit the part of the name containing the special character at their own discretion (e.g. Lim Jun Jie, Bala Krishnan) when adding them. We plan to allow some such characters to be part of a person's name, and enforce this using regex.
+
+### Valid prefixes being included as part of other fields
+* **Some prefixes like `rm/` do not get filtered out when they are embedded within other commands.** Currently, prefixes "rm/" will appear as text in the respective field it is entered in. We plan to look into prohibiting users from using valid prefixes as part of each field they plan to enter.
+
+### Warning messages for deletion of Mentors or Students
+* **No warning message is given when users delete a Mentor or Student from Mentorface.** Currently, no warnings are given when a user deletes a mentor or student. If a mentor has many matched students and is deleted by mistake, this can be frustrating for the user to have to add the Mentor again and redo the matching. We plan to show an error message each time the user wants to delete a mentor or student to ensure deletion was purposeful.
+
+### Having multiple remarks at a time
+* **It is currently not possible for the mentor or student to have multiple remarks.** Currently, users can only store one remark for each mentor or student. We plan to support adding multiple remarks in the future.
