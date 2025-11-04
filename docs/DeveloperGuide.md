@@ -1,34 +1,18 @@
----
-layout: page
-title: Developer Guide
----
-* Table of Contents
-{:toc}
-
---------------------------------------------------------------------------------------------------------------------
+# FoodBook Developer Guide
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org).
 
---------------------------------------------------------------------------------------------------------------------
+## 1. Setting up & Getting Started
 
-## **Setting up, getting started**
+Refer to the guide [here](./SettingUp.md).
 
-Refer to the guide [_Setting up and getting started_](SettingUp.md).
-
---------------------------------------------------------------------------------------------------------------------
-
-## **Design**
-
-<div markdown="span" class="alert alert-primary">
-
-:bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
-</div>
+## 2. Design
 
 ### Architecture
 
-<img src="images/ArchitectureDiagram.png" width="280" />
+![ArchitectureDiagram.png](images/ArchitectureDiagram.png)
 
 The ***Architecture Diagram*** given above explains the high-level design of the App.
 
@@ -36,7 +20,7 @@ Given below is a quick overview of main components and how they interact with ea
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
+**`Main`** (consisting of classes [`Main`](https://github.com/AY2526S1-CS2103T-F14a-1/tp/blob/master/src/main/java/seedu/foodbook/Main.java) and [`MainApp`](https://github.com/AY2526S1-CS2103T-F14a-1/tp/blob/master/src/main/java/seedu/foodbook/MainApp.java)) is in charge of the app launch and shut down.
 * At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
 * At shut down, it shuts down the other components and invokes cleanup methods where necessary.
 
@@ -51,9 +35,9 @@ The bulk of the app's work is done by the following four components:
 
 **How the architecture components interact with each other**
 
-The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `delete 1`.
+The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `delete_delivery`.
 
-<img src="images/ArchitectureSequenceDiagram.png" width="574" />
+![ArchitectureSequenceDiagram.png](images/ArchitectureSequenceDiagram.png)
 
 Each of the four main components (also shown in the diagram above),
 
@@ -62,17 +46,17 @@ Each of the four main components (also shown in the diagram above),
 
 For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the implementation of a component), as illustrated in the (partial) class diagram below.
 
-<img src="images/ComponentManagers.png" width="300" />
+![ComponentMangers.png](images/ComponentMangers.png)
 
 The sections below give more details of each component.
 
 ### UI component
 
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
+The **API** of this component is specified in [`Ui.java`](https://github.com/AY2526S1-CS2103T-F14a-1/tp/blob/master/src/main/java/seedu/foodbook/ui/Ui.java)
 
-![Structure of the UI Component](images/UiClassDiagram.png)
+![UiClassDiagram.png](images/UiClassDiagram.png)
 
-The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
+The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `DeliveryListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
 
 The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
 
@@ -85,174 +69,108 @@ The `UI` component,
 
 ### Logic component
 
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
+The **API** of this component is specified in [`Logic.java`](https://github.com/AY2526S1-CS2103T-F14a-1/tp/blob/master/src/main/java/seedu/foodbook/logic/Logic.java)
 
 Here's a (partial) class diagram of the `Logic` component:
 
-<img src="images/LogicClassDiagram.png" width="550"/>
+![LogicClassDiagram.png](images/LogicClassDiagram.png)
 
-The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete 1")` API call as an example.
+The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete_client Alex Yeoh")` API call as an example.
 
-![Interactions Inside the Logic Component for the `delete 1` Command](images/DeleteSequenceDiagram.png)
+![DeleteClientSequence.png](images/DeleteClientSequence.png)
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
-</div>
+ **Note:** The lifeline for `DeleteClientCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
 
 How the `Logic` component works:
 
-1. When `Logic` is called upon to execute a command, it is passed to an `AddressBookParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
-1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g., `DeleteCommand`) which is executed by the `LogicManager`.
-1. The command can communicate with the `Model` when it is executed (e.g. to delete a person).<br>
-   Note that although this is shown as a single step in the diagram above (for simplicity), in the code it can take several interactions (between the command object and the `Model`) to achieve.
+1. When `Logic` is called upon to execute a command, it is passed to an `FoodBookParser` object which in turn creates a parser that matches the command (e.g. `DeleteClientCommandParser`) and uses it to parse the command.
+1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g. `DeleteClientCommand`) which is executed by the `LogicManager`.
+1. The command can communicate with the `Model` when it is executed (e.g. to delete a person and associated deliveries).<br>
+   Note that in the code this can take several interactions (between the command object and the `Model`) to achieve.
 1. The result of the command execution is encapsulated as a `CommandResult` object which is returned back from `Logic`.
 
 Here are the other classes in `Logic` (omitted from the class diagram above) that are used for parsing a user command:
 
-<img src="images/ParserClasses.png" width="600"/>
+![ParserClass.png](images/ParserClass.png)
 
 How the parsing works:
-* When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
-* All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
+* When called upon to parse a user command, the `FoodBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g. `AddClientCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g. `AddClientCommand`) which the `FoodBookParser` returns back as a `Command` object.
+* All `XYZCommandParser` classes (e.g. `AddClientCommandParser`, `DeleteDeliveryCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
 
 ### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
+The **API** of this component is specified in [`Model.java`](https://github.com/AY2526S1-CS2103T-F14a-1/tp/blob/master/src/main/java/seedu/foodbook/model/Model.java)
 
-<img src="images/ModelClassDiagram.png" width="450" />
-
+![ModelClassDiagram.png](images/ModelClassDiagram.png)
 
 The `Model` component,
 
-* stores the address book data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
-* stores the currently 'selected' `Person` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
+* stores the food book data i.e. all `Person` objects (which are contained in a `UniquePersonList` object) and `Delivery` objects (which are contained in a `UniqueDeliveryList` object).
+* stores the currently 'selected' `Person` and `Delivery` objects (e.g. results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` and `ObservableList<Delivery>` respectively.  These can be 'observed' e.g. the UI can be bound to these lists so that the UI automatically updates when the data in the list change.
 * stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
 * does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
-
-<img src="images/BetterModelClassDiagram.png" width="450" />
-
-</div>
-
-
 ### Storage component
 
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
+The **API** of this component is specified in [`Storage.java`](https://github.com/AY2526S1-CS2103T-F14a-1/tp/blob/master/src/main/java/seedu/foodbook/storage/Storage.java)
 
-<img src="images/StorageClassDiagram.png" width="550" />
+![StorageClassDiagram.png](images/StorageClassDiagram.png)
 
 The `Storage` component,
-* can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
-* inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
+* can save both food book data and user preference data in JSON format, and read them back into corresponding objects.
+* inherits from both `FoodBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
 * depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects that belong to the `Model`)
 
 ### Common classes
 
-Classes used by multiple components are in the `seedu.address.commons` package.
+Classes used by multiple components are in the `seedu.foodbook.commons` package.
+
+### Full Workflow
+
+![CommitActivityDiagram.png](images/CommitActivityDiagram.png)
+
+The diagram above gives a full overview of the workflow of FoodBook.
 
 --------------------------------------------------------------------------------------------------------------------
+## **Future Enhancements**
 
-## **Implementation**
+### 1. Unlink delivery address from client
+Currently, FoodBook assumes the delivery address of a delivery is the same as that of the associated client.
+This is likely sufficient for smaller F&B businesses who will mostly be making home deliveries.
 
-This section describes some noteworthy details on how certain features are implemented.
+However, in the future, as we upscale, we may seek to serve larger F&B companies, who may have direct
+Business-To-Business (B2B) operations. In such scenarios, our system would likely need to support delivery addresses (e.g. business address)
+that are distinct from that of the associated client.
 
-### \[Proposed\] Undo/redo feature
+### 2. Group Clients / Deliveries By Address
+Another useful feature could be to group deliveries by delivery address to make it easier for business owners to plan routes
+when scheduling deliveries.
 
-#### Proposed Implementation
+However, this would likely need some external API / algorithm to figure out which addresses are near each other (from their string representation).
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+### 3. Support Small Screens On Mac
+When using a Mac, and minimizing the FoodBook UI to be smaller than the initial size on boot-up, the command output box
+can get cut-off. This only happens when the screen is minimized beyond a certain point.
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+Occasionally, the last letter of client names can also appear slightly cut-off.
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
+Our development process was largely carried out on Windows, so in the future, we will need to streamline such minor UI issues
+on Mac.
 
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
+### 4. Support Recovery From Corrupt JSON Storage
+Currently, if the JSON storage is malformed / corrupt, the system silently detects an error and starts up fresh (i.e. with no data loaded).
+On typing the ```exit``` command, the corrupt JSON is overwritten with the blank data.
 
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
-
-![UndoRedoState0](images/UndoRedoState0.png)
-
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
-
-![UndoRedoState1](images/UndoRedoState1.png)
-
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
-
-![UndoRedoState2](images/UndoRedoState2.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
-
-</div>
-
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
-
-![UndoRedoState3](images/UndoRedoState3.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
-
-</div>
-
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
-
-</div>
-
-Similarly, how an undo operation goes through the `Model` component is shown below:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
-
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
-
-</div>
-
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
-
-![UndoRedoState4](images/UndoRedoState4.png)
-
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
-
-![UndoRedoState5](images/UndoRedoState5.png)
-
-The following activity diagram summarizes what happens when a user executes a new command:
-
-<img src="images/CommitActivityDiagram.png" width="250" />
-
-#### Design considerations:
-
-**Aspect: How undo & redo executes:**
-
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
-
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
-
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
+In the future, we will add a more explicit warning to the user when a malformed / corrupt JSON is identified, and provide steps for
+recovery.
 
 --------------------------------------------------------------------------------------------------------------------
-
 ## **Documentation, logging, testing, configuration, dev-ops**
 
-* [Documentation guide](Documentation.md)
-* [Testing guide](Testing.md)
-* [Logging guide](Logging.md)
-* [Configuration guide](Configuration.md)
-* [DevOps guide](DevOps.md)
+* [Documentation guide](./Documentation.md)
+* [Testing guide](./Testing.md)
+* [Logging guide](./Logging.md)
+* [Configuration guide](./Configuration.md)
+* [DevOps guide](./DevOps.md)
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -260,123 +178,379 @@ _{Explain here how the data archiving feature will be implemented}_
 
 ### Product scope
 
-**Target user profile**:
+*Target user profile & requirements*:
+- small food business owners in Singapore (e.g. home-based caterers, micro-F&B doing deliveries), focus on home deliveries
 
-* has a need to manage a significant number of contacts
-* prefer desktop apps over other types
-* can type fast
-* prefers typing to mouse interactions
-* is reasonably comfortable using CLI apps
+- manage many client addresses and recurring deliveries
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+- prefer fast CLI workflows over complex GUIs; type quickly; value minimal repetition
+
+- often work solo or with 1 helper; need quick search/edit, duplicate prevention, and simple reporting
+
+- store data locally
+
+**Value proposition**: FoodBook provides a fast, reliable CLI to store, search, and manage clients and deliveries.
+Compared to notes/spreadsheets, it reduces admin time via quick add/edit/filter commands, validation & duplication warnings, status tracking, and simple reporting - helping improve delivery accuracy and day-to-day efficiency.
 
 
-### User stories
+### User Stories
 
-Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
+**Legend:** High (must have) – ``***``  |  Medium (nice to have) – ``**``  |  Low (later/considered) – ``*``
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
+| Priority | As a …              | I want to …                                                | So that I can …                                                         |
+|:------:|----------------------|------------------------------------------------------------|-------------------------------------------------------------------------|
+| ``***`` | food business owner  | add a client with name/phone/email/unit/address            | keep accurate contact/address records                                   |
+| ``***`` | food business owner  | edit a client’s details                                    | keep information up-to-date                                             |
+| ``***`` | food business owner  | delete a client                                            | remove outdated entries                                                 |
+| ``***`` | food business owner  | add a delivery (date/time/remarks/price, linked to client) | schedule jobs and avoid forgetting                                      |
+| ``***`` | food business owner  | mark/unmark a delivery as completed                        | see what’s pending vs done                                              |
+| ``***`` | food business owner  | edit a delivery                                            | change delivery details dynamically                                     |
+| ``***`` | food business owner  | delete a delivery                                          | remove dud deliveries                                                   |
+| ``***`` | food business owner  | search clients by name/phone/email                         | find a client quickly                                                   |
+| ``***`` | food business owner  | search deliveries by date, client, tag                     | track all jobs of a a particular type (e.g. deliveries on the same day) |
+| ``**`` | food business owner  | undo a recent change                                       | recover from mistakes                                                   |
+| ``**`` | food business owner  | tag deliveries as corporate or personal                    | prioritise important deliveries                                         |
+| ``*``  | food business owner  | list revenue by various criteria                           | analyze business patterns and growth                                    |
 
-*{More to be added}*
+*Items marked ``*`` are considered but not required for MVP; keep if time permits.*
 
-### Use cases
+### Use Cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+_(For all use cases below, the System is FoodBook and the Actor is the user unless specified otherwise.)_
 
-**Use case: Delete a person**
+----------
 
-**MSS**
+### UC01 – Add a client
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+**Goal:** Create a new client record.
 
-    Use case ends.
+**Main Success Scenario (MSS):**
 
-**Extensions**
+1.  User provides the required client details.
 
-* 2a. The list is empty.
+2.  System validates the details and saves the client.
 
-  Use case ends.
+3.  System confirms success. **Use case ends.**
 
-* 3a. The given index is invalid.
 
-    * 3a1. AddressBook shows an error message.
+**Extensions:**
 
-      Use case resumes at step 2.
+-   **1a. Any field is invalid** → System shows a specific error. → Use case resumes at Step 1.
 
-*{More to be added}*
+-   **1b. Duplicate client detected** → System warns that a similar client already exists. → Use case resumes at Step 1.
+
+
+----------
+
+### UC02 – Edit a client
+
+**Precondition:** Target client exists.  
+**Goal:** Update an existing client’s details.
+
+**MSS:**
+
+1.  User selects the target client.
+
+2.  System shows current client details.
+
+3.  User provides updated details.
+
+4.  System validates and updates the record.
+
+5.  System confirms success. **Use case ends.**
+
+
+**Extensions:**
+
+-   **1a. No such client** → System informs “Client not found.” **Use case ends.**
+
+-   **4a. Updated details are invalid or conflict** → System shows a specific error. → Use case resumes at Step 3.
+
+
+----------
+
+### UC03 – Add a delivery for a client
+
+**Precondition:** Target client exists.  
+**Goal:** Create a new delivery linked to a client.
+
+**MSS:**
+
+1.  User selects the client and provides delivery details (date/time, remarks, cost).
+
+2.  System validates details and creates the delivery.
+
+3.  System confirms success. **Use case ends.**
+
+
+**Extensions:**
+
+-   **1a. Client does not exist** → System informs “Client not found.” **Use case ends.**
+
+-   **1b. Invalid date/time/cost** → System shows a specific error. → Use case resumes at Step 1.
+
+
+----------
+
+### UC04 – View and mark deliveries for a day
+
+**Goal:** Review deliveries on a date and mark completion.
+
+**MSS:**
+
+1.  User specifies a date to view deliveries.
+
+2.  System lists deliveries on that date with identifiers and statuses.
+
+3.  User selects a delivery to mark as completed.
+
+4.  System updates the status and confirms. **Use case ends.**
+
+
+**Extensions:**
+
+-   **1a. Invalid date** → System shows “Invalid date provided.” **Use case ends.**
+
+-   **2a. No deliveries on that date** → System shows “No deliveries found.” **Use case ends.**
+
+-   **3a. Delivery not found (stale list/ID mismatch)** → System shows “Delivery does not exist.” **Use case ends.**
+
+
+----------
+
+### UC05 – Undo last change
+
+**Precondition:** At least one reversible change exists.  
+**Goal:** Revert the most recent change.
+
+**MSS:**
+
+1.  User requests to undo the most recent change.
+
+2.  System reverts the change (e.g. status back to pending, record restored) and confirms. **Use case ends.**
+
+
+**Extensions:**
+
+-   **1a. Nothing to undo / history limit reached** → System shows “You cannot undo any further.” **Use case ends.**
+
+
+----------
+
+### UC06 – List revenue for a period
+
+**Goal:** View revenue aggregated for a date range.
+
+**MSS:**
+
+1.  User specifies a start date and an end date.
+
+2.  System calculates and displays revenue for deliveries within the period. **Use case ends.**
+
+
+**Extensions:**
+
+-   **1a. Invalid date(s) or start after end** → System shows “Invalid date provided.” **Use case ends.**
+
+
+----------
+
+### UC07 – Delete a client
+
+**Precondition:** Target client exists.  
+**Goal:** Remove a client (and related deliveries).
+
+**MSS:**
+
+1.  User selects the client to delete.
+
+2.  System identifies any associated deliveries.
+
+3.  System deletes the client and all associated deliveries.
+
+4.  System confirms deletion and indicates number of deliveries removed. **Use case ends.**
+
+
+**Extensions:**
+
+-   **1a. Client not found** → System shows “Client not found.” **Use case ends.**
+
+-   **1b. User cancels at confirmation** → System aborts deletion. **Use case ends.**
+
+
+----------
+
+### UC08 – Delete a delivery
+
+**Precondition:** Target delivery exists.  
+**Goal:** Remove a delivery.
+
+**MSS:**
+
+1.  User selects the delivery to delete.
+
+2.  System removes the delivery.
+
+3.  System confirms success. **Use case ends.**
+
+
+**Extensions:**
+
+-   **1a. Delivery not found** → System shows “No delivery found.” **Use case ends.**
+
+
+----------
+
+### UC09 – Edit a delivery
+
+**Precondition:** Target delivery exists.  
+**Goal:** Update delivery details.
+
+**MSS:**
+
+1.  User selects the delivery to edit.
+
+2.  System shows current delivery details.
+
+3.  User provides updated details (e.g. date/time, remarks, cost).
+
+4.  System validates and updates the delivery.
+
+5.  System confirms success. **Use case ends.**
+
+
+**Extensions:**
+
+-   **1a. Delivery not found** → System shows “Delivery does not exist.” **Use case ends.**
+
+-   **4a. Invalid date/time/cost** → System shows a specific error. → Use case resumes at Step 3.
+
+---
+
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
+#### Performance
+1. **Commands** should complete within **1 second** for up to **500 clients** and **2000 deliveries**.
+2. **Search/filter** should return results in **< 500 ms** on typical laptops.
 
-*{More to be added}*
+#### Usability
+1. **Clear, actionable error messages** (field-specific).
+
+#### Reliability & Data Safety
+1. **Auto-save** after every successful command.
+2. **Undo** for most destructive operations.
+
+#### Portability (Constraint-Portable)
+1. Runs on **Windows/macOS/Linux** with **Java 17+**.
+2. **No OS-specific paths** required.
+
+#### Data Integrity & Validation
+1. **Enforce input formats** (phone, email, unit, postal).
+2. **Prevent accidental duplicates** via soft checks (same name + phone).
+3. **Validate data consistency** before persisting changes to storage.
+
+#### Security & Privacy
+1. **Store data locally**; **no external network** by default.
+
+#### Maintainability
+1. Commands follow **AB3 command architecture**; **unit tests** for parsers and executors.
 
 ### Glossary
 
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
+- **Client** — A customer who places orders.
+- **Delivery** — A scheduled job tied to a client (date/time/remarks/price).
+- **Delivery ID** — Unique identifier assigned by the system to a delivery.
+- **High-priority** — Tag indicating preferred servicing order.
+- **Validation** — Input checks (format/range/consistency) performed before saving.
+- **Micro-F&B food owners:** Owner-run food businesses with 1–5 staff
+    (hawker stalls, home kitchens, kiosks, single cafés), doing roughly SGD 5k–50k/month, 10–150 orders/day, and 50–600
+    active regulars. They use lightweight tools (POS/QR pay, spreadsheets, messaging), keep small, fast-turn inventory, and
+    market locally/social-first.
+  - Primary needs: cash-flow visibility, repeat-customer focus, quick turnaround, and simple,
+    mobile-friendly workflows (not heavy multi-store/analytics).
 
---------------------------------------------------------------------------------------------------------------------
+## Appendix: Instructions for Manual Testing
 
-## **Appendix: Instructions for manual testing**
+> **Setup tips**  
+> • Use `clear` to start clean.  
+> • Use `undo` right after a mistake to revert recent changes.
 
-Given below are instructions to test the app manually.
+### A. Minimal Test Flow
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** These instructions only provide a starting point for testers to work on;
-testers are expected to do more *exploratory* testing.
+**A1. Prepare a clean state**
+1. Launch the app.
+2. Run `clear`.
+3. Confirm empty lists via `list_client`, `list_delivery`.
 
-</div>
+**A2. Add 3 clients (copy-paste one per line)**
+- `add_client n/May Chen p/81234567 e/mayc@example.com a/Blk 123 #05-12, 560123 t/regular`
+- `add_client n/Acme Pte Ltd p/65123456 e/sales@acme.com a/10 Science Park Dr t/corporate`
+- `add_client n/John Doe p/60000001 e/john@demo.sg a/1 Clementi Ave 3, 129907`
 
-### Launch and shutdown
+*Expected:* 3 client cards appear.
 
-1. Initial launch
+**A3. Quick edit (spot check)**
+- `edit_client May Chen p/95551234 e/mayc@example.com a/11 Holland Dr #02-15, 270011 t/weekly`
 
-   1. Download the jar file and copy into an empty folder
+*Expected:* May’s fields update.
 
-   1. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
+**A4. Add deliveries**
+- `add_delivery n/May Chen d/3/11/2025 tm/1430 c/28.50 r/2x laksa, leave at reception t/Personal`
+- `add_delivery n/Acme Pte Ltd d/3/11/2025 tm/1800 c/420.00 r/Company buffet t/Corporate`
+- `add_delivery n/John Doe d/4/11/2025 tm/0900 c/15.00 r/Breakfast set`
 
-1. Saving window preferences
+*Expected:* Each returns a **Delivery ID**; cards show delivery status with an empty checkbox.
 
-   1. Resize the window to an optimum size. Move the window to a different location. Close the window.
+**A5. List & note IDs**
+- `list_delivery`
 
-   1. Re-launch the app by double-clicking the jar file.<br>
-       Expected: The most recent window size and location is retained.
+*Expected:* All deliveries with unique IDs.
 
-1. _{ more test cases …​ }_
+**A6. Edit one delivery (replace X with an actual Delivery ID, as obtained when adding deliveries in step A4)**
+- `edit_delivery X d/11/11/2025 tm/1830 r/Customer requested later pickup`
 
-### Deleting a person
+*Expected:* Delivery X updated.
 
-1. Deleting a person while all persons are being shown
+**A7. Filter then reset**
+- `find_delivery d/3/11/2025`
+- `list_delivery`
 
-   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+*Expected:* Filter shows only that date; `list_delivery` resets view.
 
-   1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+### B. Mark / Unmark
 
-   1. Test case: `delete 0`<br>
-      Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
+**B1. Toggle status (replace X with an actual Delivery ID, as obtained when adding deliveries in step A4)**
+- `mark X`
+- `unmark X`
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
-      Expected: Similar to previous.
+*Expected:* Card checks/unchecks delivery status box.
 
-1. _{ more test cases …​ }_
+### C. Revenue
 
-### Saving data
+**C1. Baseline**
+- `list_revenue`
 
-1. Dealing with missing/corrupted data files
+*Expected:* Totals the cost of all deliveries.
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+**C2. Date ranges (inclusive)**
+- `list_revenue sd/3/11/2025 ed/3/11/2025`
+- `list_revenue sd/3/11/2025 ed/12/11/2025`
 
-1. _{ more test cases …​ }_
+*Expected:* Lists revenue of only 1 day; Lists total of all delivery within time period
+
+**C4. Client / tag / status filters**
+- `list_revenue n/Acme Pte Ltd`
+- `list_revenue t/Corporate`
+- `list_revenue s/not_delivered`
+
+*Expected:* Lists revenue of delivery named Acme Pte Ltd; Lists revenue of deliveries tagged with corporate;
+Lists revenue of all uncompleted deliveries. 
+
+### D. Undo
+
+Try one destructive change then `undo` (replace X with an actual Delivery ID, as obtained when adding deliveries in step A4):
+1. `edit_delivery X c/999.99`
+2. `undo`
+
+*Expected:* Previous state restored (within the undo limit).

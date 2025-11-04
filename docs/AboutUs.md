@@ -1,59 +1,59 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Goh Si Zhe Jordan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/itisnotjord.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/itisnotjord)]
+[[portfolio](team/itisnotjord.md)]
 
-* Role: Project Advisor
+* Role: Developer
+* Responsibilities: Software Engineering
 
-### Jane Doe
+### Hao Yang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/hyhy987.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/hyhy987)]
+[[portfolio](team/hyhy987.md)]
 
 * Role: Team Lead
 * Responsibilities: UI
 
-### Johnny Doe
+### Muhammad Izzat Bin Mohamed Rafiq
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/mizzat03.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/mizzat03)] [[portfolio](team/mizzat03.md)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Saripalli Bhagat Sai Reddy
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/nsohko.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/nsohko)]
+[[portfolio](team/nsohko.md)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Software Engineering
 
-### James Doe
+### Wu Chenxiao
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/wucx-0.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/wucx-0)]
+[[portfolio](team/wucx-0.md)]
 
 * Role: Developer
 * Responsibilities: UI
