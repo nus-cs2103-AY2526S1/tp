@@ -14,11 +14,37 @@ Class UserPrefs
 
 Class UniquePersonList
 Class Person
+Class Staff {
+- shift : Shift
+- numberOfLeaves : int
++ getShift() : Shift
++ addLeaves(int)
++ removeLeaves(int)
+}
+Class Customer {
+- tier : Tier
+- points : int
++ getTier() : Tier
++ getPoints() : int
++ addPointsFromSpending(double)
+}
+Class Supplier {
+- orders : ArrayList<Order>
++ getOrders() : List<Order>
++ addOrder(Order)
+}
 Class Address
 Class Email
 Class Name
 Class Phone
-Class Tag
+Class Category
+Class Shift
+Class Tier
+Class Order
+Class ItemName
+Class ItemQuantity
+Class ItemUnitPrice
+Class ItemDeliveryDay
 
 Class I #FFFFFF
 }
@@ -41,10 +67,23 @@ Person *--> Name
 Person *--> Phone
 Person *--> Email
 Person *--> Address
-Person *--> "*" Tag
+Person *--> Category
 
+Person <|- Staff
+Staff *--> Shift
 Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+UniquePersonList -[hidden]up-> I
+
+Person -|> Supplier
+Supplier "1" *--> "*" Order
+Order *--> ItemName
+Order *--> ItemQuantity
+Order *--> ItemUnitPrice
+Order *--> ItemDeliveryDay
+
+Person -|> Customer
+Customer *--> Tier
+
 
 Name -[hidden]right-> Phone
 Phone -[hidden]right-> Address

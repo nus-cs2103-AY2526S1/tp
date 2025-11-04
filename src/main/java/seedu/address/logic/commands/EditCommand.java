@@ -2,18 +2,15 @@ package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CATEGORY;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.CollectionUtil;
@@ -21,12 +18,17 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
+import seedu.address.model.category.Category;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Customer;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Order;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.person.Shift;
+import seedu.address.model.person.Staff;
+import seedu.address.model.person.Supplier;
 
 /**
  * Edits the details of an existing person in the address book.
@@ -43,7 +45,7 @@ public class EditCommand extends Command {
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + "[" + PREFIX_CATEGORY + "CATEGORY]\n"
             + "Example: " + COMMAND_WORD + " 1 "
             + PREFIX_PHONE + "91234567 "
             + PREFIX_EMAIL + "johndoe@example.com";
@@ -51,6 +53,7 @@ public class EditCommand extends Command {
     public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
     public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_NO_CHANGE = "Values given are exactly the same, no update made.";
 
     private final Index index;
     private final EditPersonDescriptor editPersonDescriptor;
@@ -79,8 +82,17 @@ public class EditCommand extends Command {
         Person personToEdit = lastShownList.get(index.getZeroBased());
         Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
 
-        if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
+        if (!editPersonDescriptor.isAnyFieldEdited()) {
+            throw new CommandException(EditCommand.MESSAGE_NOT_EDITED);
+        }
+
+        if (!personToEdit.equals(editedPerson) && model.hasPersonExcluding(editedPerson, personToEdit)) {
             throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+        }
+
+        // No-op edit: if all provided values resolve to the same person, avoid unnecessary write
+        if (personToEdit.equals(editedPerson)) {
+            return new CommandResult(MESSAGE_NO_CHANGE);
         }
 
         model.setPerson(personToEdit, editedPerson);
@@ -99,9 +111,76 @@ public class EditCommand extends Command {
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Category updatedCategory = editPersonDescriptor.getCategory().orElse(personToEdit.getCategory());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        if ("Customer".equalsIgnoreCase(updatedCategory.getCategoryName())) {
+            return editToCustomer(personToEdit, updatedName, updatedPhone, updatedEmail, updatedAddress,
+                    updatedCategory);
+        } else if ("Supplier".equalsIgnoreCase(updatedCategory.getCategoryName())) {
+            return editToSupplier(personToEdit, updatedName, updatedPhone, updatedEmail, updatedAddress,
+                    updatedCategory);
+        } else if ("Staff".equalsIgnoreCase(updatedCategory.getCategoryName())) {
+            return editToStaff(personToEdit, updatedName, updatedPhone, updatedEmail, updatedAddress,
+                    updatedCategory);
+        }
+
+        // logically unreachable, but required for compilation
+        throw new AssertionError("Unexpected category: " + updatedCategory.getCategoryName());
+    }
+
+    private static Person editToCustomer(Person originalPerson,
+                                       Name updatedName,
+                                       Phone updatedPhone,
+                                       Email updatedEmail,
+                                       Address updatedAddress,
+                                       Category updatedCategory) {
+        if (originalPerson instanceof Customer) {
+            Customer originalCustomer = (Customer) originalPerson;
+            Customer editedCustomer = new Customer(updatedName, updatedPhone, updatedEmail, updatedAddress,
+                    updatedCategory);
+            editedCustomer.addPointsFromSpending(originalCustomer.getPoints());
+            return editedCustomer;
+        }
+
+        return new Customer(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedCategory);
+    }
+
+    private static Person editToSupplier(Person originalPerson,
+                                         Name updatedName,
+                                         Phone updatedPhone,
+                                         Email updatedEmail,
+                                         Address updatedAddress,
+                                         Category updatedCategory) {
+        if (originalPerson instanceof Supplier) {
+            Supplier originalSupplier = (Supplier) originalPerson;
+            Supplier editedSupplier = new Supplier(updatedName, updatedPhone, updatedEmail, updatedAddress,
+                    updatedCategory);
+            List<Order> originalOrders = originalSupplier.getOrders();
+            for (Order order : originalOrders) {
+                editedSupplier.addOrder(order);
+            }
+            return editedSupplier;
+        }
+
+        return new Supplier(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedCategory);
+    }
+
+    private static Person editToStaff(Person originalPerson,
+                                         Name updatedName,
+                                         Phone updatedPhone,
+                                         Email updatedEmail,
+                                         Address updatedAddress,
+                                         Category updatedCategory) {
+        if (originalPerson instanceof Staff) {
+            Staff originalStaff = (Staff) originalPerson;
+            Shift originalShift = originalStaff.getShift();
+
+            Staff editedStaff = new Staff(updatedName, updatedPhone, updatedEmail, updatedAddress,
+                    updatedCategory, originalShift);
+            return editedStaff;
+        }
+
+        return new Staff(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedCategory, new Shift("AM"));
     }
 
     @Override
@@ -137,27 +216,27 @@ public class EditCommand extends Command {
         private Phone phone;
         private Email email;
         private Address address;
-        private Set<Tag> tags;
+        private Category category;
 
         public EditPersonDescriptor() {}
 
         /**
          * Copy constructor.
-         * A defensive copy of {@code tags} is used internally.
+         * A defensive copy of {@code categories} is used internally.
          */
         public EditPersonDescriptor(EditPersonDescriptor toCopy) {
             setName(toCopy.name);
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
-            setTags(toCopy.tags);
+            setCategory(toCopy.category);
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, address, category);
         }
 
         public void setName(Name name) {
@@ -192,21 +271,12 @@ public class EditCommand extends Command {
             return Optional.ofNullable(address);
         }
 
-        /**
-         * Sets {@code tags} to this object's {@code tags}.
-         * A defensive copy of {@code tags} is used internally.
-         */
-        public void setTags(Set<Tag> tags) {
-            this.tags = (tags != null) ? new HashSet<>(tags) : null;
+        public void setCategory(Category category) {
+            this.category = category;
         }
 
-        /**
-         * Returns an unmodifiable tag set, which throws {@code UnsupportedOperationException}
-         * if modification is attempted.
-         * Returns {@code Optional#empty()} if {@code tags} is null.
-         */
-        public Optional<Set<Tag>> getTags() {
-            return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
+        public Optional<Category> getCategory() {
+            return Optional.ofNullable(category);
         }
 
         @Override
@@ -225,7 +295,7 @@ public class EditCommand extends Command {
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(category, otherEditPersonDescriptor.category);
         }
 
         @Override
@@ -235,7 +305,7 @@ public class EditCommand extends Command {
                     .add("phone", phone)
                     .add("email", email)
                     .add("address", address)
-                    .add("tags", tags)
+                    .add("categories", category)
                     .toString();
         }
     }

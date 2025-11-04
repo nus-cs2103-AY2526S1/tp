@@ -1,15 +1,12 @@
 package seedu.address.testutil;
 
-import java.util.HashSet;
-import java.util.Set;
-
+import seedu.address.model.category.Category;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
-import seedu.address.model.util.SampleDataUtil;
+import seedu.address.model.person.Shift;
 
 /**
  * A utility class to help with building Person objects.
@@ -20,12 +17,14 @@ public class PersonBuilder {
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_CATEGORY = "Customer";
 
-    private Name name;
-    private Phone phone;
-    private Email email;
-    private Address address;
-    private Set<Tag> tags;
+    protected Name name;
+    protected Phone phone;
+    protected Email email;
+    protected Address address;
+    protected Category category;
+    protected Shift shift;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
@@ -35,7 +34,8 @@ public class PersonBuilder {
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
-        tags = new HashSet<>();
+        category = new Category(DEFAULT_CATEGORY);
+        shift = new Shift("AM");
     }
 
     /**
@@ -46,7 +46,13 @@ public class PersonBuilder {
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
         address = personToCopy.getAddress();
-        tags = new HashSet<>(personToCopy.getTags());
+        category = personToCopy.getCategory();
+        // If the person is a Staff, copy their shift; otherwise default to AM
+        if (personToCopy instanceof seedu.address.model.person.Staff staffPerson) {
+            shift = staffPerson.getShift();
+        } else {
+            shift = new Shift("AM");
+        }
     }
 
     /**
@@ -58,10 +64,18 @@ public class PersonBuilder {
     }
 
     /**
-     * Parses the {@code tags} into a {@code Set<Tag>} and set it to the {@code Person} that we are building.
+     * Set the {@code Category} of the {@code Person} that we are building.
      */
-    public PersonBuilder withTags(String ... tags) {
-        this.tags = SampleDataUtil.getTagSet(tags);
+    public PersonBuilder withCategory(String category) {
+        this.category = new Category(category);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Shift} of the {@code Person} that we are building (used for Staff).
+     */
+    public PersonBuilder withShift(String shift) {
+        this.shift = new Shift(shift);
         return this;
     }
 
@@ -90,7 +104,7 @@ public class PersonBuilder {
     }
 
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, phone, email, address, category);
     }
 
 }

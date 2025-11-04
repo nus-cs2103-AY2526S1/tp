@@ -16,14 +16,17 @@ import org.junit.jupiter.api.Test;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.DeleteCommand;
+import seedu.address.logic.commands.DeleteOrderCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.UpdatePointsCommand;
+import seedu.address.logic.commands.UpdateShiftCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.NameOrCategoryContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
@@ -54,6 +57,21 @@ public class AddressBookParserTest {
     }
 
     @Test
+    public void parseCommand_deleteOrder() throws Exception {
+        String args = "p/91234567 o/1";
+        var command = parser.parseCommand("deleteOrder " + args);
+        assertTrue(command instanceof DeleteOrderCommand);
+    }
+
+    @Test
+    public void parseCommand_updatePoints() throws Exception {
+        String args = "p/91234567 b/200";
+        var command = parser.parseCommand(UpdatePointsCommand.COMMAND_WORD + " " + args);
+        assertTrue(command instanceof UpdatePointsCommand);
+    }
+
+
+    @Test
     public void parseCommand_edit() throws Exception {
         Person person = new PersonBuilder().build();
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(person).build();
@@ -73,7 +91,7 @@ public class AddressBookParserTest {
         List<String> keywords = Arrays.asList("foo", "bar", "baz");
         FindCommand command = (FindCommand) parser.parseCommand(
                 FindCommand.COMMAND_WORD + " " + keywords.stream().collect(Collectors.joining(" ")));
-        assertEquals(new FindCommand(new NameContainsKeywordsPredicate(keywords)), command);
+        assertEquals(new FindCommand(new NameOrCategoryContainsKeywordsPredicate(keywords)), command);
     }
 
     @Test
@@ -87,6 +105,14 @@ public class AddressBookParserTest {
         assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD) instanceof ListCommand);
         assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD + " 3") instanceof ListCommand);
     }
+
+    @Test
+    public void parseCommand_updateShift() throws Exception {
+        String validInput = UpdateShiftCommand.COMMAND_WORD + " p/81234567 s/PM";
+        assertTrue(parser.parseCommand(validInput) instanceof UpdateShiftCommand);
+    }
+
+
 
     @Test
     public void parseCommand_unrecognisedInput_throwsParseException() {
