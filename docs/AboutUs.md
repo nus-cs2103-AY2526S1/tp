@@ -9,51 +9,49 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Glenn Chiang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/glenn-chiang.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/Glenn-Chiang)]
+[[portfolio](team/glenn-chiang.md)]
 
 * Role: Team Lead
-* Responsibilities: UI
 
-### Johnny Doe
+### Wang Weijie
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/weijie-wang227.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/weijie-wang227)] [[portfolio](team/johndoe.md)]
+
+- Role: Developer
+- Responsibilities: Data
+
+### Ernest Seng
+
+<img src="images/sengernest.png" width="200px">
+
+[[github](http://github.com/sengernest)] [[portfolio](team/sengernest.md)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Logic
 
-### Jean Doe
+### Wei Chen
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/whyudothiss.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/Whyudothiss)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+- Role: Developer
+- Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Deshpande Neeti
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/neet-it.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/neet-it)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Developer
-* Responsibilities: UI
+- Role: Developer
+- Responsibilities: UI
