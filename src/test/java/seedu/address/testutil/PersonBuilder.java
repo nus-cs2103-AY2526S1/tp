@@ -1,15 +1,19 @@
 package seedu.address.testutil;
 
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
+import seedu.address.model.medicine.Medicine;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Doctor;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
+import seedu.address.model.visit.DayList;
 
 /**
  * A utility class to help with building Person objects.
@@ -20,12 +24,14 @@ public class PersonBuilder {
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
-
+    public static final String DEFAULT_DOCTOR = "James";
     private Name name;
     private Phone phone;
     private Email email;
     private Address address;
+    private Doctor doctor;
     private Set<Tag> tags;
+    private Set<Medicine> medicines;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
@@ -35,7 +41,9 @@ public class PersonBuilder {
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
+        doctor = new Doctor(DEFAULT_DOCTOR);
         tags = new HashSet<>();
+        medicines = new HashSet<>();
     }
 
     /**
@@ -46,7 +54,9 @@ public class PersonBuilder {
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
         address = personToCopy.getAddress();
+        doctor = personToCopy.getDoctor();
         tags = new HashSet<>(personToCopy.getTags());
+        medicines = new HashSet<>(personToCopy.getMedicines());
     }
 
     /**
@@ -62,6 +72,14 @@ public class PersonBuilder {
      */
     public PersonBuilder withTags(String ... tags) {
         this.tags = SampleDataUtil.getTagSet(tags);
+        return this;
+    }
+
+    /**
+     * Parses the {@code medicines} into a {@code Set<Medicine>} and set it to the {@code Person} that we are building.
+     */
+    public PersonBuilder withMedicines(String ... medicines) {
+        this.medicines = SampleDataUtil.getMedicineSet(medicines);
         return this;
     }
 
@@ -89,8 +107,20 @@ public class PersonBuilder {
         return this;
     }
 
+    /**
+     * Sets the {@code Doctor} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withDoctor(String doctor) {
+        this.doctor = new Doctor(doctor);
+        return this;
+    }
+
+    /**
+     * Builds a Person with the current values and today's date in the DayList.
+     */
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, phone, email, address, doctor, tags, medicines,
+                new DayList().addVisitDate(LocalDate.now()));
     }
 
 }

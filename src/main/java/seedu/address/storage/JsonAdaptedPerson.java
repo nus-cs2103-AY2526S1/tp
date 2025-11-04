@@ -10,12 +10,15 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import seedu.address.commons.exceptions.IllegalValueException;
+import seedu.address.model.medicine.Medicine;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Doctor;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
+import seedu.address.model.visit.DayList;
 
 /**
  * Jackson-friendly version of {@link Person}.
@@ -28,22 +31,32 @@ class JsonAdaptedPerson {
     private final String phone;
     private final String email;
     private final String address;
+    private final String doctor;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
+    private final List<JsonAdaptedMedicine> medicines = new ArrayList<>();
+    private final JsonAdaptedDayList dayList;
 
     /**
      * Constructs a {@code JsonAdaptedPerson} with the given person details.
      */
     @JsonCreator
     public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
-            @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+                             @JsonProperty("email") String email, @JsonProperty("address") String address,
+                             @JsonProperty("doctor") String doctor, @JsonProperty("tags") List<JsonAdaptedTag> tags,
+                             @JsonProperty("medicines") List<JsonAdaptedMedicine> medicines,
+                             @JsonProperty("dayList") JsonAdaptedDayList dayList) {
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.doctor = doctor;
         if (tags != null) {
             this.tags.addAll(tags);
         }
+        if (medicines != null) {
+            this.medicines.addAll(medicines);
+        }
+        this.dayList = dayList;
     }
 
     /**
@@ -54,9 +67,14 @@ class JsonAdaptedPerson {
         phone = source.getPhone().value;
         email = source.getEmail().value;
         address = source.getAddress().value;
+        doctor = source.getDoctor().toString();
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
                 .collect(Collectors.toList()));
+        medicines.addAll(source.getMedicines().stream()
+                .map(JsonAdaptedMedicine::new)
+                .collect(Collectors.toList()));
+        dayList = new JsonAdaptedDayList(source.getDayList());
     }
 
     /**
@@ -68,6 +86,11 @@ class JsonAdaptedPerson {
         final List<Tag> personTags = new ArrayList<>();
         for (JsonAdaptedTag tag : tags) {
             personTags.add(tag.toModelType());
+        }
+
+        final List<Medicine> personMedicines = new ArrayList<>();
+        for (JsonAdaptedMedicine medicine : medicines) {
+            personMedicines.add(medicine.toModelType());
         }
 
         if (name == null) {
@@ -101,9 +124,17 @@ class JsonAdaptedPerson {
             throw new IllegalValueException(Address.MESSAGE_CONSTRAINTS);
         }
         final Address modelAddress = new Address(address);
-
+        if (doctor == null) {
+            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Doctor.class.getSimpleName()));
+        }
+        final Doctor modelDoctor = new Doctor(doctor);
         final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
+        final Set<Medicine> modelMedicines = new HashSet<>(personMedicines);
+
+        final DayList modelDayList = (dayList == null) ? new DayList() : dayList.toModelType();
+
+        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelDoctor,
+                modelTags, modelMedicines, modelDayList);
     }
 
 }
