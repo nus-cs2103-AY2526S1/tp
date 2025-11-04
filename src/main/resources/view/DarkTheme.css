@@ -96,15 +96,26 @@
 .list-cell {
     -fx-label-padding: 0 0 0 0;
     -fx-graphic-text-gap : 0;
-    -fx-padding: 0 0 0 0;
+    -fx-padding: 0 0 10 0;
+    -fx-background-insets: 0 0 10 0;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
 }
 
-.list-cell:filled:even {
+.club-list-view .list-cell:filled:even {
     -fx-background-color: #3c3e3f;
 }
 
-.list-cell:filled:odd {
-    -fx-background-color: #515658;
+.club-list-view .list-cell:filled:odd {
+    -fx-background-color: #36393f;
+}
+
+.person-list-view .list-cell:filled:even {
+    -fx-background-color: #36393f;
+}
+
+.person-list-view .list-cell:filled:odd {
+    -fx-background-color: #3c3e3f;
 }
 
 .list-cell:filled:selected {
@@ -148,7 +159,7 @@
 
 .result-display {
     -fx-background-color: transparent;
-    -fx-font-family: "Segoe UI Light";
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 13pt;
     -fx-text-fill: white;
 }
@@ -158,7 +169,7 @@
 }
 
 .status-bar .label {
-    -fx-font-family: "Segoe UI Light";
+    -fx-font-family: "Segoe UI";
     -fx-text-fill: white;
     -fx-padding: 4px;
     -fx-pref-height: 30px;
@@ -198,7 +209,7 @@
 
 .menu-bar .label {
     -fx-font-size: 14pt;
-    -fx-font-family: "Segoe UI Light";
+    -fx-font-family: "Segoe UI";
     -fx-text-fill: white;
     -fx-opacity: 0.9;
 }
@@ -322,8 +333,8 @@
     -fx-background-insets: 0;
     -fx-border-color: #383838 #383838 #ffffff #383838;
     -fx-border-insets: 0;
-    -fx-border-width: 1;
-    -fx-font-family: "Segoe UI Light";
+    -fx-border-width: 2;
+    -fx-font-family: "Segoe UI";
     -fx-font-size: 13pt;
     -fx-text-fill: white;
 }
@@ -349,4 +360,76 @@
     -fx-border-radius: 2;
     -fx-background-radius: 2;
     -fx-font-size: 11;
+}
+
+#memberships {
+    -fx-hgap: 7;
+    -fx-vgap: 3;
+}
+
+.field-row {
+    -fx-padding: 5 0 0 0;
+}
+
+.member-badge {
+    -fx-background-radius: 0 10 10 0;
+    -fx-padding: 8 12;
+    -fx-alignment: center;
+}
+
+.badge-title {
+    -fx-font-size: 10px;
+    -fx-text-fill: #b9bbbe;
+}
+
+.badge-count {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.list-cell:odd .member-badge {
+    -fx-background-color: #3c3e3f;
+}
+
+.list-cell:even .member-badge {
+    -fx-background-color: #36393f;
+}
+.membership-badge {
+    -fx-background-radius: 0 10 10 0;
+}
+.list-cell:odd .membership-badge {
+    -fx-background-color: #36393f;
+}
+
+.list-cell:even .membership-badge {
+    -fx-background-color: #3c3e3f;
+}
+
+/* Base style for all membership labels */
+.membership-label {
+    -fx-text-fill: white;
+    -fx-padding: 2px 6px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-font-size: 13px;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-wrap-text: "true";
+}
+
+/* Status-specific background colors */
+.membership-active {
+    -fx-background-color: #3e9168; /* A nice green */
+}
+
+.membership-expired {
+    -fx-background-color: #c95d5d; /* A clear red */
+}
+
+.membership-pending-cancellation {
+    -fx-background-color: #c19829; /* A noticeable yellow */
+}
+
+.membership-cancelled {
+    -fx-background-color: #6c757d; /* A neutral grey */
 }

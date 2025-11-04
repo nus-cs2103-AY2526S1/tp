@@ -6,11 +6,13 @@ import java.util.stream.Collectors;
 
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
+import seedu.address.model.club.Club;
+import seedu.address.model.field.Address;
+import seedu.address.model.field.Email;
+import seedu.address.model.field.Name;
+import seedu.address.model.field.Phone;
+import seedu.address.model.membership.Membership;
 import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -40,11 +42,36 @@ public class SampleDataUtil {
         };
     }
 
+    public static Club[] getSampleClubs() {
+        return new Club[] {
+            new Club(new Name("Tennis Club"), new Phone("81234567"), new Email("tennisclub@example.com"),
+                     new Address("20 Bishan Street 21"), Set.of()),
+
+            new Club(new Name("Basketball Club"), new Phone("92345678"), new Email("basketballclub@example.com"),
+                     new Address("15 Ang Mo Kio Street 13"), Set.of())
+        };
+    }
+
     public static ReadOnlyAddressBook getSampleAddressBook() {
         AddressBook sampleAb = new AddressBook();
         for (Person samplePerson : getSamplePersons()) {
             sampleAb.addPerson(samplePerson);
         }
+
+        for (Club sampleClub : getSampleClubs()) {
+            sampleAb.addClub(sampleClub);
+        }
+
+        int[][] personClubPairs = {{0, 0}, {0, 1}, {1, 0}, {2, 0}, {3, 1}, {4, 0}, {4, 1}};
+        for (int[] pair : personClubPairs) {
+            Person person = sampleAb.getPersonList().get(pair[0]);
+            Club club = sampleAb.getClubList().get(pair[1]);
+            Membership m = new Membership(person, club);
+            sampleAb.addMembership(m);
+            person.addMembership(m);
+            club.addMembership(m);
+        }
+
         return sampleAb;
     }
 

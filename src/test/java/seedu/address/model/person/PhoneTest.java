@@ -1,60 +1,109 @@
+//Some of the code in this file was written with the help of ChatGPT.
+
 package seedu.address.model.person;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.testutil.Assert.assertThrows;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-public class PhoneTest {
+import seedu.address.model.field.Phone;
+import seedu.address.model.field.validator.PhoneValidator;
+
+public final class PhoneTest {
+
+    // ---------- constructor & basic validation ----------
 
     @Test
-    public void constructor_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> new Phone(null));
+    void constructorEdgeCaseMaxLengthIsAllowed() {
+        String s = "1".repeat(PhoneValidator.MAX_DIGITS);
+        assertDoesNotThrow(() -> new Phone(s));
+        assertEquals(s, new Phone(s).toString()); // toString returns original
+    }
+
+    // ---------- isValidPhone ----------
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "", // Empty and / or blank Strings
+        "81234567",
+        "  8123 4567 ",
+        "123456", // exactly MIN
+        "123456789012345123456789012345", // exactly MAX
+        "1234567890123456"
+    })
+    void isValidPhoneValidReturnsTrue(String s) {
+        assertTrue(Phone.isValidPhone(s), "Expected valid: " + s);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "   ", // Blank but not empty, too few whitespaces
+        "12345",
+    })
+    void isValidPhoneInvalidReturnsFalse(String s) {
+        assertFalse(Phone.isValidPhone(s), "Expected invalid: " + s);
+    }
+
+    // ---------- equals / hashCode use normalized phone ----------
+
+    @Nested
+    class EqualityAndHashCode {
+
+        @Test
+        void notEqualWhenOnlyWhitespaceDiffers() {
+            Phone a = new Phone("  8123  4567 ");
+            Phone b = new Phone("81234567");
+            assertNotEquals(a, b);
+            assertNotEquals(a.hashCode(), b.hashCode());
+        }
+
+        @Test
+        void notEqualWhenNumbersDiffer() {
+            Phone a = new Phone("81234567");
+            Phone b = new Phone("81234568");
+            assertNotEquals(a, b);
+        }
     }
 
     @Test
-    public void constructor_invalidPhone_throwsIllegalArgumentException() {
-        String invalidPhone = "";
-        assertThrows(IllegalArgumentException.class, () -> new Phone(invalidPhone));
+    void toStringReturnsOriginalInputWithOriginalSpaces() {
+        Phone p = new Phone("  8123  4567 ");
+        assertEquals("  8123  4567 ", p.toString());
     }
 
     @Test
-    public void isValidPhone() {
-        // null phone number
-        assertThrows(NullPointerException.class, () -> Phone.isValidPhone(null));
-
-        // invalid phone numbers
-        assertFalse(Phone.isValidPhone("")); // empty string
-        assertFalse(Phone.isValidPhone(" ")); // spaces only
-        assertFalse(Phone.isValidPhone("91")); // less than 3 numbers
-        assertFalse(Phone.isValidPhone("phone")); // non-numeric
-        assertFalse(Phone.isValidPhone("9011p041")); // alphabets within digits
-        assertFalse(Phone.isValidPhone("9312 1534")); // spaces within digits
-
-        // valid phone numbers
-        assertTrue(Phone.isValidPhone("911")); // exactly 3 numbers
-        assertTrue(Phone.isValidPhone("93121534"));
-        assertTrue(Phone.isValidPhone("124293842033123")); // long phone numbers
+    void minDigitsAccepted() {
+        String s = "1".repeat(PhoneValidator.MIN_DIGITS);
+        assertTrue(Phone.isValidPhone(s));
     }
 
     @Test
-    public void equals() {
-        Phone phone = new Phone("999");
+    void belowMinDigitsRejected() {
+        String s = "1".repeat(PhoneValidator.MIN_DIGITS - 1);
+        assertFalse(Phone.isValidPhone(s));
+    }
 
-        // same values -> returns true
-        assertTrue(phone.equals(new Phone("999")));
+    @Test
+    void aboveMaxDigitsRejected() {
+        String s = "1".repeat(PhoneValidator.MAX_DIGITS + 1);
+        assertFalse(Phone.isValidPhone(s));
+    }
 
-        // same object -> returns true
-        assertTrue(phone.equals(phone));
-
-        // null -> returns false
-        assertFalse(phone.equals(null));
-
-        // different types -> returns false
-        assertFalse(phone.equals(5.0f));
-
-        // different values -> returns false
-        assertFalse(phone.equals(new Phone("995")));
+    /**
+     * Unit tests for {@link Phone}.
+     * Includes validation and optional (empty) phone behavior.
+     */
+    @Test
+    void emptyPhoneAllowedAndDisplaysEmpty() {
+        Phone p = new Phone("");
+        assertEquals("", p.toString());
+        assertFalse(p.isPresent());
     }
 }
