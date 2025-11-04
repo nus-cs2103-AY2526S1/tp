@@ -1,0 +1,12 @@
+{
+  "members": [ {
+    "name": "Valid Member",
+    "phone": "94842424",
+    "email": "hans@example.com"
+  }, {
+    "name": "Member With Invalid Phone Field",
+    "phone": "948asdf2424",
+    "email": "hans@example.com"
+  } ],
+  "events": []
+}

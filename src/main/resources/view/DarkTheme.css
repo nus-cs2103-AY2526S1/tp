@@ -328,7 +328,7 @@
     -fx-text-fill: white;
 }
 
-#filterField, #personListPanel, #personWebpage {
+#filterField, #memberListPanel, #memberWebpage {
     -fx-effect: innershadow(gaussian, black, 10, 0, 0, 0);
 }
 
@@ -337,16 +337,34 @@
     -fx-background-radius: 0;
 }
 
-#tags {
+#memberRoles, #eventRoles {
     -fx-hgap: 7;
     -fx-vgap: 3;
 }
 
-#tags .label {
+#eventRoles .label {
     -fx-text-fill: white;
     -fx-background-color: #3e7b91;
     -fx-padding: 1 3 1 3;
     -fx-border-radius: 2;
     -fx-background-radius: 2;
     -fx-font-size: 11;
+}
+
+#memberRoles .label {
+   -fx-text-fill: white;
+   -fx-background-color: #918210;
+   -fx-padding: 1 3 1 3;
+   -fx-border-radius: 2;
+   -fx-background-radius: 2;
+   -fx-font-size: 11;
+}
+
+#eventCard .label {
+    -fx-text-fill: white;
+}
+
+.singleEventPanelMemberList {
+    -fx-border-color: #3e7b91;
+    -fx-border-width: 2;
 }

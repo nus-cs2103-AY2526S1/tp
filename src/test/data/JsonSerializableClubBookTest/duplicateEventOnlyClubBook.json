@@ -1,0 +1,22 @@
+{
+  "members": [],
+  "events": [ {
+    "name": "Orientation",
+    "from": "151025 1200",
+    "to": "171025 1800",
+    "details": "For undergraduates",
+    "roles": [ {
+      "roleName" : "facilitator",
+      "eventName" : "Orientation"
+    } ]
+  }, {
+    "name": "Orientation",
+    "from": "151025 1200",
+    "to": "171025 1800",
+    "details": "For freshmen",
+    "roles": [ {
+      "roleName" : "gamemaster",
+      "eventName" : "Orientation"
+    } ]
+  } ]
+}

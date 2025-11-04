@@ -1,0 +1,43 @@
+{
+  "members" : [ ],
+  "events" : [ {
+    "name" : "Orientation",
+    "from" : "151025 1200",
+    "to" : "171025 1800",
+    "details" : "For freshmen",
+    "roles" : [ {
+      "roleName" : "facilitator",
+      "eventName" : "Orientation"
+    }, {
+      "roleName" : "gamemaster",
+      "eventName" : "Orientation"
+    } ],
+    "roster": [ ]
+  }, {
+    "name" : "Movie Night",
+    "from" : "201025 1800",
+    "to" : "201025 2000",
+    "details" : "Showing The Shining",
+    "roles" : [ {
+      "roleName" : "FoodIC",
+      "eventName" : "Movie Night"
+    }, {
+      "roleName" : "OIC",
+      "eventName" : "Movie Night"
+    } ],
+    "roster": [ ]
+  } , {
+    "name" : "Beach Day",
+    "from" : "251025 0900",
+    "to" : "251025 2000",
+    "details" : "At Sentosa",
+    "roles" : [ {
+      "roleName" : "Gamemaster",
+      "eventName" : "Beach Day"
+    }, {
+      "roleName" : "SafetyOfficer",
+      "eventName" : "Beach Day"
+    } ],
+    "roster": [ ]
+  }]
+}
