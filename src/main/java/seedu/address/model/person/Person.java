@@ -1,6 +1,6 @@
 package seedu.address.model.person;
 
-import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
+import static java.util.Objects.requireNonNull;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -21,20 +21,48 @@ public class Person {
     private final Phone phone;
     private final Email email;
 
+    // Payment fields
+    private final Deadline deadline;
+    private Paid paid;
+
     // Data fields
     private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    private final Goal goal;
+    private final Height height;
+    private final Weight weight;
+    private final Age age;
+    private final Gender gender;
+    private final Bodyfat bodyfat;
+    private final Session session;
 
+    private final Set<Tag> tags = new HashSet<>();
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Address address, Goal goal, Height height, Weight weight,
+            Age age, Gender gender, Deadline deadline, Paid paid, Bodyfat bodyfat, Session session, Set<Tag> tags) {
+        requireNonNull(name);
+        requireNonNull(tags);
+        requireNonNull(phone);
+        requireNonNull(email);
+        requireNonNull(address);
+        requireNonNull(deadline);
+        requireNonNull(paid);
+        requireNonNull(session);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.deadline = deadline;
+        this.goal = goal;
+        this.height = height;
+        this.weight = weight;
+        this.age = age;
+        this.gender = gender;
         this.tags.addAll(tags);
+        this.paid = paid;
+        this.bodyfat = bodyfat;
+        this.session = session;
     }
 
     public Name getName() {
@@ -51,6 +79,42 @@ public class Person {
 
     public Address getAddress() {
         return address;
+    }
+
+    public Deadline getDeadline() {
+        return deadline;
+    }
+
+    public Goal getGoal() {
+        return goal;
+    }
+
+    public Height getHeight() {
+        return height;
+    }
+
+    public Weight getWeight() {
+        return weight;
+    }
+
+    public Age getAge() {
+        return age;
+    }
+
+    public Gender getGender() {
+        return gender;
+    }
+
+    public Paid getPaymentStatus() {
+        return paid;
+    }
+
+    public Bodyfat getBodyfat() {
+        return bodyfat;
+    }
+
+    public Session getSession() {
+        return session;
     }
 
     /**
@@ -91,16 +155,25 @@ public class Person {
 
         Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
-                && phone.equals(otherPerson.phone)
-                && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
+                && Objects.equals(phone, otherPerson.phone)
+                && Objects.equals(email, otherPerson.email)
+                && Objects.equals(address, otherPerson.address)
+                && Objects.equals(deadline, otherPerson.deadline)
+                && Objects.equals(goal, otherPerson.goal)
+                && Objects.equals(height, otherPerson.height)
+                && Objects.equals(weight, otherPerson.weight)
+                && Objects.equals(age, otherPerson.age)
+                && Objects.equals(gender, otherPerson.gender)
+                && Objects.equals(bodyfat, otherPerson.bodyfat)
+                && Objects.equals(session, otherPerson.session)
                 && tags.equals(otherPerson.tags);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, goal, height, weight, age, gender,
+                deadline, paid, bodyfat, session, tags);
     }
 
     @Override
@@ -110,6 +183,15 @@ public class Person {
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
+                .add("deadline", deadline)
+                .add("goal", goal)
+                .add("height", height)
+                .add("weight", weight)
+                .add("age", age)
+                .add("gender", gender)
+                .add("paid", paid)
+                .add("bodyfat", bodyfat)
+                .add("session", session)
                 .add("tags", tags)
                 .toString();
     }

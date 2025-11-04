@@ -4,10 +4,19 @@ import java.util.HashSet;
 import java.util.Set;
 
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Age;
+import seedu.address.model.person.Bodyfat;
+import seedu.address.model.person.Deadline;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.Gender;
+import seedu.address.model.person.Goal;
+import seedu.address.model.person.Height;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Paid;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Session;
+import seedu.address.model.person.Weight;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -20,11 +29,29 @@ public class PersonBuilder {
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_GOAL = "Lose 5kg";
+    public static final String DEFAULT_HEIGHT = "170";
+    public static final String DEFAULT_WEIGHT = "65"; // default weight in kg
+    public static final String DEFAULT_AGE = "25";
+    public static final String DEFAULT_GENDER = "female";
+    public static final String DEFAULT_DEADLINE = "2025-12-31";
+    public static final String DEFAULT_PAID = "true";
+    public static final String DEFAULT_BODYFAT = "30.0";
+    public static final String DEFAULT_SESSION = "WEEKLY:MON-1800-1900";
 
     private Name name;
     private Phone phone;
     private Email email;
     private Address address;
+    private Goal goal;
+    private Height height;
+    private Weight weight;
+    private Age age;
+    private Gender gender;
+    private Deadline deadline;
+    private Paid paid;
+    private Bodyfat bodyfat;
+    private Session session;
     private Set<Tag> tags;
 
     /**
@@ -35,6 +62,15 @@ public class PersonBuilder {
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
+        goal = new Goal(DEFAULT_GOAL);
+        height = new Height(DEFAULT_HEIGHT);
+        weight = new Weight(DEFAULT_WEIGHT);
+        age = new Age(DEFAULT_AGE);
+        gender = new Gender(DEFAULT_GENDER);
+        deadline = Deadline.fromString(DEFAULT_DEADLINE);
+        paid = new Paid(DEFAULT_PAID);
+        bodyfat = new Bodyfat(DEFAULT_BODYFAT);
+        session = Session.fromString(DEFAULT_SESSION);
         tags = new HashSet<>();
     }
 
@@ -46,6 +82,15 @@ public class PersonBuilder {
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
         address = personToCopy.getAddress();
+        goal = personToCopy.getGoal();
+        height = personToCopy.getHeight();
+        weight = personToCopy.getWeight();
+        age = personToCopy.getAge();
+        gender = personToCopy.getGender();
+        deadline = personToCopy.getDeadline();
+        paid = personToCopy.getPaymentStatus();
+        bodyfat = personToCopy.getBodyfat();
+        session = personToCopy.getSession();
         tags = new HashSet<>(personToCopy.getTags());
     }
 
@@ -89,8 +134,86 @@ public class PersonBuilder {
         return this;
     }
 
+    /**
+     * Sets the {@code Goal} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withGoal(String goal) {
+        this.goal = new Goal(goal);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Height} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withHeight(String height) {
+        this.height = new Height(height);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Weight} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withWeight(String weight) {
+        this.weight = new Weight(weight);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Age} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withAge(String age) {
+        this.age = new Age(age);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Gender} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withGender(String gender) {
+        this.gender = new Gender(gender);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Deadline} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withDeadline(String deadline) {
+        this.deadline = Deadline.fromString(deadline);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Paid} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withPaid(String paid) {
+        this.paid = new Paid(paid);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Bodyfat} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withBodyfat(String bodyfat) {
+        this.bodyfat = new Bodyfat(bodyfat);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Session} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withSession(String session) {
+        this.session = Session.fromString(session);
+        return this;
+    }
+
+    /**
+     * Builds the person with the specified attributes.
+     *
+     * @return the built person
+     */
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, phone, email, address, goal, height, weight, age, gender,
+                deadline, paid, bodyfat, session, tags);
     }
 
 }

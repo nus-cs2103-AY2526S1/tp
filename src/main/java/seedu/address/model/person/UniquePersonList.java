@@ -8,6 +8,7 @@ import java.util.List;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import seedu.address.model.person.exceptions.ConflictingSessionException;
 import seedu.address.model.person.exceptions.DuplicatePersonException;
 import seedu.address.model.person.exceptions.PersonNotFoundException;
 
@@ -45,6 +46,9 @@ public class UniquePersonList implements Iterable<Person> {
         if (contains(toAdd)) {
             throw new DuplicatePersonException();
         }
+        if (hasSessionConflict(toAdd)) {
+            throw new ConflictingSessionException();
+        }
         internalList.add(toAdd);
     }
 
@@ -63,6 +67,10 @@ public class UniquePersonList implements Iterable<Person> {
 
         if (!target.isSamePerson(editedPerson) && contains(editedPerson)) {
             throw new DuplicatePersonException();
+        }
+
+        if (hasSessionConflict(editedPerson, target)) {
+            throw new ConflictingSessionException();
         }
 
         internalList.set(index, editedPerson);
@@ -93,6 +101,9 @@ public class UniquePersonList implements Iterable<Person> {
         if (!personsAreUnique(persons)) {
             throw new DuplicatePersonException();
         }
+        if (sessionsConflict(persons)) {
+            throw new ConflictingSessionException();
+        }
 
         internalList.setAll(persons);
     }
@@ -102,6 +113,34 @@ public class UniquePersonList implements Iterable<Person> {
      */
     public ObservableList<Person> asUnmodifiableObservableList() {
         return internalUnmodifiableList;
+    }
+
+    /**
+     * Sorts the person list by paid status (unpaid first, paid second).
+     */
+    public void sortByPaid() {
+        internalList.sort((person1, person2) -> {
+            Integer score1 = paymentSortScore(person1.getPaymentStatus());
+            Integer score2 = paymentSortScore(person2.getPaymentStatus());
+            return score1.compareTo(score2);
+        });
+    }
+
+    /**
+     * Returns true if {@code toCheck}'s session conflicts with another person in the list.
+     */
+    public boolean hasSessionConflict(Person toCheck) {
+        return hasSessionConflict(toCheck, null);
+    }
+
+    /**
+     * Returns true if {@code toCheck}'s session conflicts with another person in the list, ignoring {@code toIgnore}.
+     */
+    public boolean hasSessionConflict(Person toCheck, Person toIgnore) {
+        requireNonNull(toCheck);
+        return internalList.stream()
+                .filter(existing -> toIgnore == null || !existing.equals(toIgnore))
+                .anyMatch(existing -> sessionsConflict(existing.getSession(), toCheck.getSession()));
     }
 
     @Override
@@ -146,5 +185,27 @@ public class UniquePersonList implements Iterable<Person> {
             }
         }
         return true;
+    }
+
+    private boolean sessionsConflict(List<Person> persons) {
+        for (int i = 0; i < persons.size() - 1; i++) {
+            for (int j = i + 1; j < persons.size(); j++) {
+                if (sessionsConflict(persons.get(i).getSession(), persons.get(j).getSession())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean sessionsConflict(Session first, Session second) {
+        requireNonNull(first);
+        requireNonNull(second);
+        return first.conflictsWith(second);
+    }
+
+    private int paymentSortScore(Paid paidStatus) {
+        requireNonNull(paidStatus);
+        return paidStatus.value ? 2 : 0;
     }
 }

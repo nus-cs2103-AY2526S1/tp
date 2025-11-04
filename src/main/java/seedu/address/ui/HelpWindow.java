@@ -1,31 +1,25 @@
 package seedu.address.ui;
 
+import java.awt.Desktop;
+import java.io.IOException;
 import java.util.logging.Logger;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.stage.Stage;
 import seedu.address.commons.core.LogsCenter;
+
 
 /**
  * Controller for a help page
  */
 public class HelpWindow extends UiPart<Stage> {
 
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
-    public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
+    public static final String USERGUIDE_URL = "https://ay2526s1-cs2103t-f09-4.github.io/tp/UserGuide.html";
 
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
     private static final String FXML = "HelpWindow.fxml";
-
-    @FXML
-    private Button copyButton;
-
-    @FXML
-    private Label helpMessage;
 
     /**
      * Creates a new HelpWindow.
@@ -34,7 +28,6 @@ public class HelpWindow extends UiPart<Stage> {
      */
     public HelpWindow(Stage root) {
         super(FXML, root);
-        helpMessage.setText(HELP_MESSAGE);
     }
 
     /**
@@ -99,4 +92,32 @@ public class HelpWindow extends UiPart<Stage> {
         url.putString(USERGUIDE_URL);
         clipboard.setContent(url);
     }
+
+
+    /**
+     * Opens the user guide in the system browser if supported. If opening fails, the URL is copied instead.
+     */
+    @FXML
+    private void openUserGuide() {
+        if (!Desktop.isDesktopSupported()) {
+            logger.warning("Desktop browsing is not supported. Copying URL instead.");
+            copyUrl();
+            return;
+        }
+
+        Desktop desktop = Desktop.getDesktop();
+        if (!desktop.isSupported(Desktop.Action.BROWSE)) {
+            logger.warning("Browse action is not supported. Copying URL instead.");
+            copyUrl();
+            return;
+        }
+
+        try {
+            desktop.browse(java.net.URI.create(USERGUIDE_URL));
+        } catch (IOException e) {
+            logger.warning("Failed to open user guide in browser: " + e.getMessage());
+            copyUrl();
+        }
+    }
+
 }

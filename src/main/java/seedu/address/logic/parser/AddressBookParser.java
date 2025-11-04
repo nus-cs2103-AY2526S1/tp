@@ -9,14 +9,28 @@ import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AgeCommand;
+import seedu.address.logic.commands.BodyfatCommand;
 import seedu.address.logic.commands.ClearCommand;
+import seedu.address.logic.commands.ClientCommand;
 import seedu.address.logic.commands.Command;
+import seedu.address.logic.commands.DashboardCommand;
+import seedu.address.logic.commands.DeadlineCommand;
 import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.GenderCommand;
+import seedu.address.logic.commands.GoalCommand;
+import seedu.address.logic.commands.HeightCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.PaidCommand;
+import seedu.address.logic.commands.SessionCommand;
+import seedu.address.logic.commands.SortByDeadlineCommand;
+import seedu.address.logic.commands.SortByPaidCommand;
+import seedu.address.logic.commands.SortBySessionCommand;
+import seedu.address.logic.commands.WeightCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -62,20 +76,48 @@ public class AddressBookParser {
         case DeleteCommand.COMMAND_WORD:
             return new DeleteCommandParser().parse(arguments);
 
-        case ClearCommand.COMMAND_WORD:
-            return new ClearCommand();
+        case ClearCommand.COMMAND_WORD, HelpCommand.COMMAND_WORD, ListCommand.COMMAND_WORD, ExitCommand.COMMAND_WORD,
+             DashboardCommand.COMMAND_WORD, ClientCommand.COMMAND_WORD:
+            return new SingleWordCommandParser().parse(userInput);
 
         case FindCommand.COMMAND_WORD:
             return new FindCommandParser().parse(arguments);
 
-        case ListCommand.COMMAND_WORD:
-            return new ListCommand();
+        case GoalCommand.COMMAND_WORD:
+            return new GoalCommandParser().parse(arguments);
 
-        case ExitCommand.COMMAND_WORD:
-            return new ExitCommand();
+        case BodyfatCommand.COMMAND_WORD:
+            return new BodyfatCommandParser().parse(arguments);
 
-        case HelpCommand.COMMAND_WORD:
-            return new HelpCommand();
+        case DeadlineCommand.COMMAND_WORD:
+            return new DeadlineCommandParser().parse(arguments);
+
+        case AgeCommand.COMMAND_WORD:
+            return new AgeCommandParser().parse(arguments);
+
+        case GenderCommand.COMMAND_WORD:
+            return new GenderCommandParser().parse(arguments);
+
+        case PaidCommand.COMMAND_WORD:
+            return new PaidCommandParser().parse(arguments);
+
+        case HeightCommand.COMMAND_WORD:
+            return new HeightCommandParser().parse(arguments);
+
+        case WeightCommand.COMMAND_WORD:
+            return new WeightCommandParser().parse(arguments);
+
+        case SortByDeadlineCommand.COMMAND_WORD:
+            return new SortByDeadlineCommandParser().parse(arguments);
+
+        case SortByPaidCommand.COMMAND_WORD:
+            return new SortByPaidCommandParser().parse(arguments);
+
+        case SessionCommand.COMMAND_WORD:
+            return new SessionCommandParser().parse(arguments);
+
+        case SortBySessionCommand.COMMAND_WORD:
+            return new SortBySessionCommandParser().parse(arguments);
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);

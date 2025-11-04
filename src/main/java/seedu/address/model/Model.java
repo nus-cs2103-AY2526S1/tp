@@ -1,6 +1,7 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
@@ -58,6 +59,16 @@ public interface Model {
     boolean hasPerson(Person person);
 
     /**
+     * Returns true if {@code person}'s session conflicts with an existing person in the address book.
+     */
+    boolean hasSessionConflict(Person person);
+
+    /**
+     * Returns true if {@code person}'s session conflicts with an existing person other than {@code toIgnore}.
+     */
+    boolean hasSessionConflict(Person person, Person toIgnore);
+
+    /**
      * Deletes the given person.
      * The person must exist in the address book.
      */
@@ -84,4 +95,18 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Sorts the person list by the given {@code comparator}.
+     * @throws NullPointerException if {@code comparator} is null.
+     */
+    void setPersonListComparator(Comparator<Person> comparator);
+
+    /** Resets person list */
+    void resetPersonListOrder();
+
+    /**
+     * Sorts the person list by paid status (unpaid first, paid second).
+     */
+    void sortPersonListByPaid();
 }

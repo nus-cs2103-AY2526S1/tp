@@ -10,6 +10,7 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -157,6 +158,31 @@ public class AddCommandTest {
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
         }
+
+        @Override
+        public boolean hasSessionConflict(Person person, Person toIgnore) {
+            throw new UnsupportedOperationException("Unimplemented method 'hasSessionConflict'");
+        }
+
+        @Override
+        public boolean hasSessionConflict(Person person) {
+            throw new UnsupportedOperationException("Unimplemented method 'hasSessionConflict'");
+        }
+
+        @Override
+        public void setPersonListComparator(Comparator<Person> comparator) {
+            throw new AssertionError("sortPersonList should not be called in AddCommandTest.");
+        }
+
+        @Override
+        public void resetPersonListOrder(){
+
+        }
+
+        @Override
+        public void sortPersonListByPaid() {
+            throw new AssertionError("This method should not be called.");
+        }
     }
 
     /**
@@ -199,6 +225,20 @@ public class AddCommandTest {
         public ReadOnlyAddressBook getAddressBook() {
             return new AddressBook();
         }
-    }
 
+        @Override
+        public boolean hasSessionConflict(Person person, Person toIgnore) {
+            return false;
+        }
+
+        @Override
+        public boolean hasSessionConflict(Person person) {
+            return false;
+        }
+
+        @Override
+        public void updateFilteredPersonList(Predicate<Person> predicate) {
+            // do nothing
+        }
+    }
 }

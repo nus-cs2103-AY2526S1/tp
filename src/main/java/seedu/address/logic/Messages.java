@@ -13,11 +13,12 @@ import seedu.address.model.person.Person;
 public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
-    public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
+    public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format!\n%1$s";
     public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
+    public static final String MESSAGE_UNKNOWN_PREFIX = "Unknown prefix: %s\nValid prefixes: %s";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -38,11 +39,27 @@ public class Messages {
         final StringBuilder builder = new StringBuilder();
         builder.append(person.getName())
                 .append("; Phone: ")
-                .append(person.getPhone())
+                .append(person.getPhone().toString().isEmpty() ? "Not Specified" : person.getPhone())
                 .append("; Email: ")
-                .append(person.getEmail())
+                .append(person.getEmail().toString().isEmpty() ? "Not Specified" : person.getEmail())
                 .append("; Address: ")
-                .append(person.getAddress())
+                .append(person.getAddress().toString().isEmpty() ? "Not Specified" : person.getAddress())
+                .append("; Goal: ")
+                .append(person.getGoal().toString().isEmpty() ? "Not Specified" : person.getGoal())
+                .append("; Height: ")
+                .append(person.getHeight().toString().isEmpty() ? "Not Specified" : person.getHeight())
+                .append("; Weight: ")
+                .append(person.getWeight().toString().isEmpty() ? "Not Specified" : person.getWeight())
+                .append("; Age: ")
+                .append(person.getAge().toString().isEmpty() ? "Not Specified" : person.getAge())
+                .append("; Gender: ")
+                .append(person.getGender().toString().isEmpty() ? "Not Specified" : person.getGender())
+                .append("; Deadline: ")
+                .append(person.getDeadline().toStorageString().isEmpty() ? "Not Specified" : person.getDeadline())
+                .append("; Paid: ")
+                .append(person.getPaymentStatus().toString().isEmpty() ? "Not Specified" : person.getPaymentStatus())
+                .append("; Session: ")
+                .append(person.getSession())
                 .append("; Tags: ");
         person.getTags().forEach(builder::append);
         return builder.toString();
