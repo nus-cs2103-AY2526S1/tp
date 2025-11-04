@@ -5,55 +5,49 @@ title: About Us
 
 We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Javier Chua
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/javierchuaby.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/javierchuaby)]
 
 * Role: Project Advisor
 
-### Jane Doe
+### Sean Ow
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/seanowww.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/seanowww)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Functionality
 
-### Jean Doe
+### Divya Shah
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/divyashahhh.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/divyashahhh)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Data Storage and UI
 
-### James Doe
+### Jason Lee
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jasonleexc.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/jasonleexc)]
+
+* Role: Developer
+* Responsibilities: Dev Ops
+
+### Jeroy Lim
+
+<img src="images/jeroylim.png" width="200px">
+
+[[github](http://github.com/jeroylim)]
 
 * Role: Developer
 * Responsibilities: UI
