@@ -5,6 +5,7 @@ import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ROLE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 
 import seedu.address.commons.util.ToStringBuilder;
@@ -23,12 +24,14 @@ public class AddCommand extends Command {
     public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a person to the address book. "
             + "Parameters: "
             + PREFIX_NAME + "NAME "
+            + PREFIX_ROLE + "ROLE "
             + PREFIX_PHONE + "PHONE "
             + PREFIX_EMAIL + "EMAIL "
             + PREFIX_ADDRESS + "ADDRESS "
             + "[" + PREFIX_TAG + "TAG]...\n"
             + "Example: " + COMMAND_WORD + " "
             + PREFIX_NAME + "John Doe "
+            + PREFIX_ROLE + "student "
             + PREFIX_PHONE + "98765432 "
             + PREFIX_EMAIL + "johnd@example.com "
             + PREFIX_ADDRESS + "311, Clementi Ave 2, #02-25 "
@@ -37,6 +40,10 @@ public class AddCommand extends Command {
 
     public static final String MESSAGE_SUCCESS = "New person added: %1$s";
     public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book";
+    public static final String MESSAGE_DUPLICATE_PHONE =
+            "A person with the same phone number already exists in the address book.";
+    public static final String MESSAGE_DUPLICATE_EMAIL =
+            "A person with the same email already exists in the address book.";
 
     private final Person toAdd;
 
@@ -56,8 +63,25 @@ public class AddCommand extends Command {
             throw new CommandException(MESSAGE_DUPLICATE_PERSON);
         }
 
+        boolean hasPhone = model.getAddressBook().getPersonList().stream()
+                .anyMatch(person -> person.getPhone().equals(toAdd.getPhone()));
+
+        boolean hasEmail = model.getAddressBook().getPersonList().stream()
+                .anyMatch(person -> person.getEmail().equals(toAdd.getEmail()));
+
+        if (hasPhone) {
+            throw new CommandException(MESSAGE_DUPLICATE_PHONE);
+        }
+
+        if (hasEmail) {
+            throw new CommandException(MESSAGE_DUPLICATE_EMAIL);
+        }
+
         model.addPerson(toAdd);
-        return new CommandResult(String.format(MESSAGE_SUCCESS, Messages.format(toAdd)));
+        // Update AddressBook state pointer
+        String output = String.format(MESSAGE_SUCCESS, Messages.formatPerson(toAdd));
+        model.commitAddressBook(output, CommandResult.DisplayType.DEFAULT);
+        return new CommandResult(output, CommandResult.DisplayType.DEFAULT);
     }
 
     @Override

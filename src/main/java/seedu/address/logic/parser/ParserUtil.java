@@ -2,6 +2,8 @@ package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -9,10 +11,16 @@ import java.util.Set;
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.lesson.ClassName;
+import seedu.address.model.lesson.Day;
+import seedu.address.model.lesson.Time;
+import seedu.address.model.lesson.Tutor;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.IdentificationNumber;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Role;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -21,6 +29,7 @@ import seedu.address.model.tag.Tag;
 public class ParserUtil {
 
     public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
+    public static final String MESSAGE_INVALID_DATE = "Dates should be in YYYY-MM-DD format.";
 
     /**
      * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
@@ -36,6 +45,21 @@ public class ParserUtil {
     }
 
     /**
+     * Parses a {@code String id} into an {@code IdentificationNumber}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code id} is invalid.
+     */
+    public static IdentificationNumber parseIdentificationNumber(String id) throws ParseException {
+        requireNonNull(id);
+        String trimmedId = id.trim().toUpperCase();
+        if (!IdentificationNumber.isValidId(trimmedId)) {
+            throw new ParseException(IdentificationNumber.MESSAGE_CONSTRAINTS);
+        }
+        return new IdentificationNumber(trimmedId);
+    }
+
+    /**
      * Parses a {@code String name} into a {@code Name}.
      * Leading and trailing whitespaces will be trimmed.
      *
@@ -48,6 +72,21 @@ public class ParserUtil {
             throw new ParseException(Name.MESSAGE_CONSTRAINTS);
         }
         return new Name(trimmedName);
+    }
+
+    /**
+     * Parses a {@code String role} into a {@code Role}.
+     * Leading and trailing whitespaces will be trimmed, all letters will be made to lower case.
+     *
+     * @throws ParseException if the given {@code role} is invalid.
+     */
+    public static Role parseRole(String role) throws ParseException {
+        requireNonNull(role);
+        String trimmedRole = role.trim().toLowerCase();
+        if (!Role.isValidRole(trimmedRole)) {
+            throw new ParseException(Role.MESSAGE_CONSTRAINTS);
+        }
+        return new Role(trimmedRole);
     }
 
     /**
@@ -120,5 +159,89 @@ public class ParserUtil {
             tagSet.add(parseTag(tagName));
         }
         return tagSet;
+    }
+
+    /**
+     * Parses a {@code String name} into a {@code ClassName}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code name} is invalid.
+     */
+    public static ClassName parseClassName(String name) throws ParseException {
+        requireNonNull(name);
+        String trimmedClassName = name.trim();
+        if (!ClassName.isValidClassName(trimmedClassName)) {
+            throw new ParseException(ClassName.MESSAGE_CONSTRAINTS);
+        }
+        return new ClassName(trimmedClassName);
+    }
+
+    /**
+     * Parses a {@code String name} into a {@code ClassName}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code name} is invalid.
+     */
+    public static Day parseDay(String name) throws ParseException {
+        requireNonNull(name);
+        String trimmedName = name.trim().toLowerCase();
+        if (!Day.isValidDay(trimmedName)) {
+            throw new ParseException(Day.MESSAGE_CONSTRAINTS);
+        }
+        return new Day(trimmedName);
+    }
+
+    /**
+     * Parses a {@code String name} into a {@code ClassName}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code name} is invalid.
+     */
+    public static Time parseTime(String name) throws ParseException {
+        requireNonNull(name);
+        String trimmedName = name.trim();
+        if (!Time.isValidTime(trimmedName)) {
+            throw new ParseException(Time.MESSAGE_CONSTRAINTS);
+        }
+        String[] parts = name.split("\\s*-\\s*");
+        String start = parts[0];
+        String dash = "-";
+        String end = parts[1];
+        trimmedName = start.trim() + dash.trim() + end.trim();
+        if (!Time.isValidDuration(trimmedName)) {
+            throw new ParseException(Time.TIME_CONSTRAINTS);
+        }
+        return new Time(trimmedName);
+    }
+
+    /**
+     * Parses a {@code String name} into a {@code ClassName}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code name} is invalid.
+     */
+    public static Tutor parseTutor(String name) throws ParseException {
+        requireNonNull(name);
+        String trimmedName = name.trim().toLowerCase();
+        if (!Tutor.isValidTutor(trimmedName)) {
+            throw new ParseException(Tutor.MESSAGE_CONSTRAINTS);
+        }
+        return new Tutor(trimmedName);
+    }
+
+    /**
+     * Parses a {@code String date} into a {@code LocalDate}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code date} is invalid.
+     */
+    public static LocalDate parseDate(String date) throws ParseException {
+        requireNonNull(date);
+        String trimmedDate = date.trim();
+        try {
+            return LocalDate.parse(trimmedDate); // Expects YYYY-MM-DD
+        } catch (DateTimeParseException e) {
+            throw new ParseException(MESSAGE_INVALID_DATE);
+        }
     }
 }

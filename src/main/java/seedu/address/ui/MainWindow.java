@@ -1,5 +1,6 @@
 package seedu.address.ui;
 
+import java.io.File;
 import java.util.logging.Logger;
 
 import javafx.event.ActionEvent;
@@ -9,11 +10,14 @@ import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.ExportCommand;
+import seedu.address.logic.commands.ImportCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 
@@ -24,6 +28,8 @@ import seedu.address.logic.parser.exceptions.ParseException;
 public class MainWindow extends UiPart<Stage> {
 
     private static final String FXML = "MainWindow.fxml";
+
+    private CommandResult.DisplayType currentDisplayType = CommandResult.DisplayType.DEFAULT;
 
     private final Logger logger = LogsCenter.getLogger(getClass());
 
@@ -43,6 +49,9 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane personListPanelPlaceholder;
+
+    @FXML
+    private StackPane lessonListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -110,8 +119,11 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+        personListPanel = new PersonListPanel(logic.getFilteredPersonList(), logic.getAddressBook().getLessonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+
+        LessonListPanel lessonListPanel = new LessonListPanel(logic.getFilteredLessonList());
+        lessonListPanelPlaceholder.getChildren().add(lessonListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -163,6 +175,67 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
+    /**
+     * Opens a FileChooser to let the user open a JSON file to import data from.
+     */
+    @FXML
+    private void handleImport() {
+        FileChooser fileChooser = new FileChooser();
+
+        // Set extension filter
+        FileChooser.ExtensionFilter extFilter =
+                new FileChooser.ExtensionFilter("JSON files (*.json)", "*.json");
+        fileChooser.getExtensionFilters().add(extFilter);
+
+        // Show open file dialog (this opens the file explorer)
+        File file = fileChooser.showOpenDialog(primaryStage);
+
+        if (file == null) {
+            // User cancelled the dialog
+            return;
+        }
+
+        // Build the command string
+        String commandText = ImportCommand.COMMAND_WORD + " " + file.getAbsolutePath();
+
+        try {
+            // Execute the command
+            executeCommand(commandText);
+        } catch (CommandException | ParseException e) {
+            // The command will throw errors for file not found, bad data, etc.
+            resultDisplay.setFeedbackToUser(e.getMessage());
+        }
+    }
+
+    /**
+     * Opens a FileChooser to let the user save the address book data to a JSON file.
+     */
+    @FXML
+    private void handleExport() {
+        FileChooser fileChooser = new FileChooser();
+
+        FileChooser.ExtensionFilter extFilter =
+                new FileChooser.ExtensionFilter("JSON files (*.json)", "*.json");
+        fileChooser.getExtensionFilters().add(extFilter);
+
+        fileChooser.setInitialFileName("backup.json");
+
+        File file = fileChooser.showSaveDialog(primaryStage);
+
+        if (file == null) {
+            // User cancelled the dialog
+            return;
+        }
+
+        String commandText = ExportCommand.COMMAND_WORD + " " + file.getAbsolutePath();
+
+        try {
+            executeCommand(commandText);
+        } catch (CommandException | ParseException e) {
+            resultDisplay.setFeedbackToUser(e.getMessage());
+        }
+    }
+
     public PersonListPanel getPersonListPanel() {
         return personListPanel;
     }
@@ -177,6 +250,32 @@ public class MainWindow extends UiPart<Stage> {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+
+            CommandResult.DisplayType displayType =
+                    commandResult.getDisplayType() != CommandResult.DisplayType.RECENT
+                            ? commandResult.getDisplayType()
+                            : currentDisplayType;
+
+            logic.setCurrentDisplayType(displayType);
+
+            switch (displayType) {
+            case DEFAULT:
+                personListPanelPlaceholder.setVisible(true);
+                personListPanelPlaceholder.setManaged(true);
+                lessonListPanelPlaceholder.setVisible(false);
+                lessonListPanelPlaceholder.setManaged(false);
+                break;
+            case CLASS_LIST:
+                personListPanelPlaceholder.setVisible(false);
+                personListPanelPlaceholder.setManaged(false);
+                lessonListPanelPlaceholder.setVisible(true);
+                lessonListPanelPlaceholder.setManaged(true);
+                break;
+            default:
+                break;
+            }
+
+            currentDisplayType = displayType;
 
             if (commandResult.isShowHelp()) {
                 handleHelp();

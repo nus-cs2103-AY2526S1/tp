@@ -1,13 +1,18 @@
 package seedu.address.testutil;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.HashSet;
 import java.util.Set;
 
+import seedu.address.model.lesson.Lesson;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.IdentificationNumber;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Role;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -16,12 +21,17 @@ import seedu.address.model.util.SampleDataUtil;
  */
 public class PersonBuilder {
 
+    public static final String DEFAULT_ID = "S0000001";
     public static final String DEFAULT_NAME = "Amy Bee";
+    public static final String DEFAULT_ROLE = "student";
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
 
+    private IdentificationNumber id;
     private Name name;
+    private Role role;
+    private Set<Lesson> lessons;
     private Phone phone;
     private Email email;
     private Address address;
@@ -31,7 +41,10 @@ public class PersonBuilder {
      * Creates a {@code PersonBuilder} with the default details.
      */
     public PersonBuilder() {
+        id = new IdentificationNumber(DEFAULT_ID);
         name = new Name(DEFAULT_NAME);
+        role = new Role(DEFAULT_ROLE);
+        lessons = new HashSet<>();
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
@@ -42,18 +55,39 @@ public class PersonBuilder {
      * Initializes the PersonBuilder with the data of {@code personToCopy}.
      */
     public PersonBuilder(Person personToCopy) {
+        id = personToCopy.getId();
         name = personToCopy.getName();
+        role = personToCopy.getRole();
+        lessons = new HashSet<>(personToCopy.getLessons());
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
         address = personToCopy.getAddress();
         tags = new HashSet<>(personToCopy.getTags());
     }
 
+
+    /**
+     * Sets the {@code id} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withId(String id) {
+        this.id = new IdentificationNumber(id);
+        return this;
+    }
+
+
     /**
      * Sets the {@code Name} of the {@code Person} that we are building.
      */
     public PersonBuilder withName(String name) {
         this.name = new Name(name);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Role} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withRole(String role) {
+        this.role = new Role(role);
         return this;
     }
 
@@ -89,8 +123,28 @@ public class PersonBuilder {
         return this;
     }
 
+    /**
+     * Sets the {@code lessons} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withLessons(String ... lessons) {
+        this.lessons = SampleDataUtil.getLessonSet(lessons);
+        return this;
+    }
+
+    /**
+     * Returns a {@code PersonBuilder} with the given {@code lesson} removed from the current lesson set.
+     */
+    public PersonBuilder withoutLesson(Lesson lesson) {
+        requireNonNull(lesson);
+        Set<Lesson> updatedLessons = new HashSet<>(this.lessons);
+        updatedLessons.remove(lesson);
+        this.lessons = updatedLessons;
+        return this;
+    }
+
+
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(id, name, role, lessons, phone, email, address, tags);
     }
 
 }

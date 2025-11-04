@@ -1,46 +1,95 @@
 {
   "_comment": "AddressBook save file which contains the same Person values as in TypicalPersons#getTypicalAddressBook()",
-  "persons" : [ {
-    "name" : "Alice Pauline",
-    "phone" : "94351253",
-    "email" : "alice@example.com",
-    "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
-  }, {
-    "name" : "Benson Meier",
-    "phone" : "98765432",
-    "email" : "johnd@example.com",
-    "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
-  }, {
-    "name" : "Carl Kurz",
-    "phone" : "95352563",
-    "email" : "heinz@example.com",
-    "address" : "wall street",
-    "tags" : [ ]
-  }, {
-    "name" : "Daniel Meier",
-    "phone" : "87652533",
-    "email" : "cornelia@example.com",
-    "address" : "10th street",
-    "tags" : [ "friends" ]
-  }, {
-    "name" : "Elle Meyer",
-    "phone" : "9482224",
-    "email" : "werner@example.com",
-    "address" : "michegan ave",
-    "tags" : [ ]
-  }, {
-    "name" : "Fiona Kunz",
-    "phone" : "9482427",
-    "email" : "lydia@example.com",
-    "address" : "little tokyo",
-    "tags" : [ ]
-  }, {
-    "name" : "George Best",
-    "phone" : "9482442",
-    "email" : "anna@example.com",
-    "address" : "4th street",
-    "tags" : [ ]
-  } ]
+  "persons": [
+    {
+      "id": "S0000001",
+      "name": "Amy Bee",
+      "role": "student",
+      "lessons": [],
+      "phone": "88888888",
+      "email": "amy@example.com",
+      "address": "Block 312, Amy Street 1",
+      "tags": ["friend"]
+    },
+    {
+      "id": "T0000001",
+      "name": "Bob Choo",
+      "role": "tutor",
+      "lessons": [],
+      "phone": "99999999",
+      "email": "bob@example.com",
+      "address": "Block 123, Bobby Street 3",
+      "tags": ["friend", "husband"]
+    },
+    {
+      "id": "S0000002",
+      "name": "Alice Pauline",
+      "role": "student",
+      "lessons": [],
+      "phone": "94351253",
+      "email": "alice@example.com",
+      "address": "123, Jurong West Ave 6, #08-111",
+      "tags": ["friends"]
+    },
+    {
+      "id": "S0000003",
+      "name": "Benson Meier",
+      "role": "student",
+      "lessons": [],
+      "phone": "98765432",
+      "email": "johnd@example.com",
+      "address": "311, Clementi Ave 2, #02-25",
+      "tags": ["owesMoney", "friends"]
+    },
+    {
+      "id": "T0000002",
+      "name": "Carl Kurz",
+      "role": "tutor",
+      "lessons": [],
+      "phone": "95352563",
+      "email": "heinz@example.com",
+      "address": "wall street",
+      "tags": []
+    },
+    {
+      "id": "T0000003",
+      "name": "Daniel Meier",
+      "role": "tutor",
+      "lessons": [],
+      "phone": "87652533",
+      "email": "cornelia@example.com",
+      "address": "10th street",
+      "tags": ["friends"]
+    },
+    {
+      "id": "S0000004",
+      "name": "Elle Meyer",
+      "role": "student",
+      "lessons": [],
+      "phone": "94822244",
+      "email": "werner@example.com",
+      "address": "michegan ave",
+      "tags": []
+    },
+    {
+      "id": "T0000004",
+      "name": "Fiona Kunz",
+      "role": "tutor",
+      "lessons": [],
+      "phone": "94824275",
+      "email": "lydia@example.com",
+      "address": "little tokyo",
+      "tags": []
+    },
+    {
+      "id": "S0000005",
+      "name": "George Best",
+      "role": "student",
+      "lessons": [],
+      "phone": "94824422",
+      "email": "anna@example.com",
+      "address": "4th street",
+      "tags": []
+    }
+  ]
 }

@@ -10,6 +10,7 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,7 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.lesson.Lesson;
 import seedu.address.model.person.Person;
 import seedu.address.testutil.PersonBuilder;
 
@@ -39,7 +41,7 @@ public class AddCommandTest {
 
         CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
 
-        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
+        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.formatPerson(validPerson)),
                 commandResult.getFeedbackToUser());
         assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
     }
@@ -51,6 +53,30 @@ public class AddCommandTest {
         ModelStub modelStub = new ModelStubWithPerson(validPerson);
 
         assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicatePhone_throwsCommandException() {
+        Person existingPerson = new PersonBuilder().withPhone("91234567").withEmail("test@example.com").build();
+        Person newPerson = new PersonBuilder().withName("Different Name").withPhone("91234567")
+                .withEmail("anothertest@example.com").build();
+        ModelStub modelStub = new ModelStubWithPerson(existingPerson);
+
+        AddCommand addCommand = new AddCommand(newPerson);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PHONE, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicateEmail_throwsCommandException() {
+        Person existingPerson = new PersonBuilder().withPhone("99999999").withEmail("alice@example.com").build();
+        Person newPerson = new PersonBuilder().withName("Different Name").withPhone("88888888")
+                .withEmail("alice@example.com").build();
+        ModelStub modelStub = new ModelStubWithPerson(existingPerson);
+
+        AddCommand addCommand = new AddCommand(newPerson);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_EMAIL, () -> addCommand.execute(modelStub));
     }
 
     @Test
@@ -144,6 +170,11 @@ public class AddCommandTest {
         }
 
         @Override
+        public List<Lesson> getLessonsAssignedToTutor(Person tutor) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void setPerson(Person target, Person editedPerson) {
             throw new AssertionError("This method should not be called.");
         }
@@ -156,6 +187,107 @@ public class AddCommandTest {
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ConfirmableCommand getPendingCommand() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updatePendingCommand(ConfirmableCommand command) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void clearPendingCommand() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void commitAddressBook(String command) {
+
+        }
+
+        @Override
+        public void commitAddressBook() {
+
+        }
+
+        @Override
+        public void commitAddressBook(String command,
+                                      seedu.address.logic.commands.CommandResult.DisplayType displayType) {
+
+        }
+
+        @Override
+        public String getLastCommandDescription() {
+            return "";
+        }
+
+        @Override
+        public seedu.address.logic.commands.CommandResult.DisplayType getLastCommandDisplayType() {
+            return seedu.address.logic.commands.CommandResult.DisplayType.RECENT;
+        }
+
+        @Override
+        public String getRedoCommandDescription() {
+            return "";
+        }
+
+        @Override
+        public seedu.address.logic.commands.CommandResult.DisplayType getRedoCommandDisplayType() {
+            return seedu.address.logic.commands.CommandResult.DisplayType.RECENT;
+        }
+
+        @Override
+        public void undoAddressBook() {
+
+        }
+
+        @Override
+        public void redoAddressBook() {
+
+        }
+
+        @Override
+        public boolean canUndoAddressBook() {
+            return false;
+        }
+
+        @Override
+        public boolean canRedoAddressBook() {
+            return false;
+        }
+
+        @Override
+        public boolean hasLesson(Lesson aLesson) {
+            return false;
+        }
+
+        @Override
+        public void deleteLesson(Lesson target) {
+
+        }
+
+        @Override
+        public void addLesson(Lesson person) {
+
+        }
+
+        @Override
+        public void setLesson(Lesson target, Lesson editedPerson) {
+
+        }
+
+        @Override
+        public ObservableList<Lesson> getFilteredLessonList() {
+            return null;
+        }
+
+        @Override
+        public void updateFilteredLessonList(Predicate<Lesson> predicate) {
+
         }
     }
 
@@ -173,7 +305,14 @@ public class AddCommandTest {
         @Override
         public boolean hasPerson(Person person) {
             requireNonNull(person);
-            return this.person.isSamePerson(person);
+            return this.person.hasSameName(person);
+        }
+
+        @Override
+        public ReadOnlyAddressBook getAddressBook() {
+            AddressBook ab = new AddressBook();
+            ab.addPerson(person);
+            return ab;
         }
     }
 
@@ -186,7 +325,7 @@ public class AddCommandTest {
         @Override
         public boolean hasPerson(Person person) {
             requireNonNull(person);
-            return personsAdded.stream().anyMatch(person::isSamePerson);
+            return personsAdded.stream().anyMatch(person::hasSameName);
         }
 
         @Override

@@ -1,13 +1,24 @@
 {
-  "persons": [ {
-    "name": "Valid Person",
-    "phone": "9482424",
-    "email": "hans@example.com",
-    "address": "4th street"
-  }, {
-    "name": "Person With Invalid Phone Field",
-    "phone": "948asdf2424",
-    "email": "hans@example.com",
-    "address": "4th street"
-  } ]
+  "persons": [
+    {
+      "id": "S0000001",
+      "name": "Valid Person",
+      "role": "student",
+      "lessons": [],
+      "phone": "9482424",
+      "email": "hans@example.com",
+      "address": "4th street",
+      "tags": [ "friends" ]
+    },
+    {
+      "id": "T0000001",
+      "name": "Person With Invalid Phone Field",
+      "role": "tutor",
+      "lessons": [],
+      "phone": "948asdf2424",
+      "email": "hans@example.com",
+      "address": "4th street",
+      "tags": [ ]
+    }
+  ]
 }

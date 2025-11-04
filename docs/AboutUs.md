@@ -1,59 +1,57 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
+
+You can reach us at the email `dylan_wee_l_h_01@u.nus.edu`
 
 ## Project team
 
-### John Doe
+### Jarvis Chua
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/qwertyblob.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/Qwertyblob)]
 
-* Role: Project Advisor
+* Role: Developer
+* Responsibilities: Features
 
-### Jane Doe
+### Dylan Wee Lee Hon
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/wylandee.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/wylandee)]
 
-* Role: Team Lead
+* Role: Developer
 * Responsibilities: UI
 
-### Johnny Doe
+### Teo Shi Yuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/teoshiyuan.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/TeoShiYuan)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Isaac Lee Kye Xen
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ais555.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/ais555)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Tham Yao Hui
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yhtham7.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/yhtham7)]
 
 * Role: Developer
 * Responsibilities: UI

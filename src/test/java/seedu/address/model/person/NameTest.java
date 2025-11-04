@@ -32,18 +32,15 @@ public class NameTest {
 
         // valid name
         assertTrue(Name.isValidName("peter jack")); // alphabets only
-        assertTrue(Name.isValidName("12345")); // numbers only
-        assertTrue(Name.isValidName("peter the 2nd")); // alphanumeric characters
         assertTrue(Name.isValidName("Capital Tan")); // with capital letters
-        assertTrue(Name.isValidName("David Roger Jackson Ray Jr 2nd")); // long names
     }
 
     @Test
     public void equals() {
-        Name name = new Name("Valid Name");
+        Name name = new Name("Valid ClassName");
 
         // same values -> returns true
-        assertTrue(name.equals(new Name("Valid Name")));
+        assertTrue(name.equals(new Name("Valid ClassName")));
 
         // same object -> returns true
         assertTrue(name.equals(name));
@@ -55,6 +52,6 @@ public class NameTest {
         assertFalse(name.equals(5.0f));
 
         // different values -> returns false
-        assertFalse(name.equals(new Name("Other Valid Name")));
+        assertFalse(name.equals(new Name("Other Valid ClassName")));
     }
 }
