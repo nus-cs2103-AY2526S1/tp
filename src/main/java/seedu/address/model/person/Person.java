@@ -20,21 +20,44 @@ public class Person {
     private final Name name;
     private final Phone phone;
     private final Email email;
+    private final Handle handle;
+    private final Closeness closeness;
 
     // Data fields
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private String profilePicture;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags, Handle handle,
+                  Closeness closeness) {
+        requireAllNonNull(name, phone, email, address, tags, handle, closeness);
+        this.name = name;
+        this.phone = phone;
+        this.email = email;
+        this.address = address;
+        this.tags.addAll(tags);
+        this.handle = handle;
+        this.profilePicture = "";
+        this.closeness = closeness;
+    }
+
+    /**
+     * Constructor for Person with profile picture.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags, Handle handle,
+                  String profilePicture, Closeness closeness) {
         requireAllNonNull(name, phone, email, address, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+        this.handle = handle;
+        this.profilePicture = profilePicture == null ? "" : profilePicture;
+        this.closeness = closeness;
     }
 
     public Name getName() {
@@ -53,6 +76,14 @@ public class Person {
         return address;
     }
 
+    public String getProfilePicture() {
+        return profilePicture;
+    }
+
+    public Closeness getCloseness() {
+        return closeness;
+    }
+
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
@@ -60,9 +91,12 @@ public class Person {
     public Set<Tag> getTags() {
         return Collections.unmodifiableSet(tags);
     }
+    public Handle getHandle() {
+        return handle;
+    }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns true if both persons have the same handle, email or phone number
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +105,9 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && (otherPerson.getHandle().equals(this.getHandle())
+            || otherPerson.getEmail().equals(this.getEmail())
+            || otherPerson.getPhone().equals(this.getPhone()));
     }
 
     /**
@@ -84,7 +120,6 @@ public class Person {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof Person)) {
             return false;
         }
@@ -94,13 +129,16 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tags.equals(otherPerson.tags)
+                && profilePicture.equals(otherPerson.profilePicture)
+                && handle.equals(otherPerson.handle)
+                && closeness.equals(otherPerson.closeness);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, tags, handle, profilePicture, closeness);
     }
 
     @Override
@@ -111,7 +149,8 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("handle", handle)
+                .add("closeness", closeness)
                 .toString();
     }
-
 }

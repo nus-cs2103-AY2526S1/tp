@@ -28,7 +28,7 @@ public class ParserUtilTest {
     private static final String INVALID_TAG = "#friend";
 
     private static final String VALID_NAME = "Rachel Walker";
-    private static final String VALID_PHONE = "123456";
+    private static final String VALID_PHONE = "91235048";
     private static final String VALID_ADDRESS = "123 Main Street #0505";
     private static final String VALID_EMAIL = "rachel@example.com";
     private static final String VALID_TAG_1 = "friend";
@@ -44,7 +44,7 @@ public class ParserUtilTest {
     @Test
     public void parseIndex_outOfRangeInput_throwsParseException() {
         assertThrows(ParseException.class, MESSAGE_INVALID_INDEX, ()
-            -> ParserUtil.parseIndex(Long.toString(Integer.MAX_VALUE + 1)));
+            -> ParserUtil.parseIndex(Long.toString((long) Integer.MAX_VALUE + 1)));
     }
 
     @Test
@@ -171,6 +171,19 @@ public class ParserUtilTest {
         assertEquals(expectedTag, ParserUtil.parseTag(tagWithWhitespace));
     }
 
+    @Test
+    public void parseTag_tagLengthExactly15_success() throws Exception {
+        String tag15Chars = "a".repeat(15);
+        Tag expectedTag = new Tag(tag15Chars);
+        assertEquals(expectedTag, ParserUtil.parseTag(tag15Chars));
+    }
+
+    @Test
+    public void parseTag_tagLength16_throwsParseException() {
+        String tag16Chars = "a".repeat(16);
+        assertThrows(ParseException.class, "Tag names should be at most 15 characters long", ()
+                -> ParserUtil.parseTag(tag16Chars));
+    }
     @Test
     public void parseTags_null_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> ParserUtil.parseTags(null));

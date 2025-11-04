@@ -1,9 +1,12 @@
 package seedu.address.testutil;
 
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CLOSENESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_HANDLE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROFILE_PICTURE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 
 import java.util.Set;
@@ -37,7 +40,9 @@ public class PersonUtil {
         person.getTags().stream().forEach(
             s -> sb.append(PREFIX_TAG + s.tagName + " ")
         );
-        return sb.toString();
+        sb.append(PREFIX_HANDLE + person.getHandle().teleHandle + " ");
+        sb.append(PREFIX_CLOSENESS + person.getCloseness().toString() + " ");
+        return sb.toString().trim();
     }
 
     /**
@@ -57,6 +62,14 @@ public class PersonUtil {
                 tags.forEach(s -> sb.append(PREFIX_TAG).append(s.tagName).append(" "));
             }
         }
-        return sb.toString();
+        descriptor.getHandle().ifPresent(handle ->
+                sb.append(" ").append(PREFIX_HANDLE).append(handle.teleHandle).append(" ")
+        );
+        descriptor.getProfilePicture().ifPresent(profilePicture ->
+                sb.append(" ").append(PREFIX_PROFILE_PICTURE).append(profilePicture).append(" ")
+        );
+        descriptor.getCloseness().ifPresent(closeness ->
+                sb.append(PREFIX_CLOSENESS).append(closeness.toString()).append(" "));
+        return sb.toString().trim();
     }
 }

@@ -33,7 +33,18 @@ public class UniquePersonList implements Iterable<Person> {
      */
     public boolean contains(Person toCheck) {
         requireNonNull(toCheck);
+        // checks for duplicates using isSamePerson
         return internalList.stream().anyMatch(toCheck::isSamePerson);
+    }
+
+    /**
+     * Returns true if the list contains
+     */
+    public boolean hasPersonExcluding(Person exclude, Person toAdd) {
+        requireNonNull(toAdd);
+        return internalList.stream()
+                .filter(p -> p != exclude)
+                .anyMatch(p -> p.isSamePerson(toAdd));
     }
 
     /**
@@ -61,7 +72,7 @@ public class UniquePersonList implements Iterable<Person> {
             throw new PersonNotFoundException();
         }
 
-        if (!target.isSamePerson(editedPerson) && contains(editedPerson)) {
+        if (hasPersonExcluding(target, editedPerson)) {
             throw new DuplicatePersonException();
         }
 
@@ -115,7 +126,6 @@ public class UniquePersonList implements Iterable<Person> {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof UniquePersonList)) {
             return false;
         }

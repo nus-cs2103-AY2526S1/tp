@@ -6,7 +6,9 @@ import java.util.stream.Stream;
 
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Closeness;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.Handle;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
@@ -37,6 +39,9 @@ public class EditPersonDescriptorBuilder {
         descriptor.setEmail(person.getEmail());
         descriptor.setAddress(person.getAddress());
         descriptor.setTags(person.getTags());
+        descriptor.setHandle(person.getHandle());
+        descriptor.setProfilePicture(person.getProfilePicture());
+        descriptor.setCloseness(person.getCloseness());
     }
 
     /**
@@ -78,6 +83,30 @@ public class EditPersonDescriptorBuilder {
     public EditPersonDescriptorBuilder withTags(String... tags) {
         Set<Tag> tagSet = Stream.of(tags).map(Tag::new).collect(Collectors.toSet());
         descriptor.setTags(tagSet);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Handle} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withHandle(String handle) {
+        descriptor.setHandle(new Handle(handle));
+        return this;
+    }
+
+    /**
+     * Sets the {@code ProfilePicture} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withProfilePicture(String profilePicture) {
+        descriptor.setProfilePicture(profilePicture);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Closeness} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withCloseness(String closeness) {
+        descriptor.setCloseness(new Closeness(closeness));
         return this;
     }
 
