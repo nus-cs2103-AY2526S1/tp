@@ -48,7 +48,7 @@ public class MainApp extends Application {
 
     @Override
     public void init() throws Exception {
-        logger.info("=============================[ Initializing AddressBook ]===========================");
+        logger.info("=============================[ Initializing ElderRing ]===========================");
         super.init();
 
         AppParameters appParameters = AppParameters.parse(getParameters());
@@ -75,22 +75,69 @@ public class MainApp extends Application {
     private Model initModelManager(Storage storage, ReadOnlyUserPrefs userPrefs) {
         logger.info("Using data file : " + storage.getAddressBookFilePath());
 
+        // Ensure data directory exists first, before any read/write operations
+        ensureDataDirectoryExists(storage.getAddressBookFilePath());
+
         Optional<ReadOnlyAddressBook> addressBookOptional;
         ReadOnlyAddressBook initialData;
+        boolean shouldSaveData = false; // Track if data needs to be saved
+
         try {
             addressBookOptional = storage.readAddressBook();
+
             if (!addressBookOptional.isPresent()) {
+                // No existing file - use sample data and MUST save it
                 logger.info("Creating a new data file " + storage.getAddressBookFilePath()
                         + " populated with a sample AddressBook.");
+                initialData = SampleDataUtil.getSampleAddressBook();
+                shouldSaveData = true; // MUST save to create the file
+            } else {
+                // File exists - use loaded data and save to clean duplicates/invalid entries
+                initialData = addressBookOptional.get();
+                shouldSaveData = true; // Save to clean any duplicates/invalid entries
             }
-            initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
+
         } catch (DataLoadingException e) {
             logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
                     + " Will be starting with an empty AddressBook.");
             initialData = new AddressBook();
+            shouldSaveData = true; // Save empty address book to create valid file
+        }
+
+        // Save the data immediately to ensure:
+        // 1. File and folder are created
+        // 2. Sample data is persisted
+        // 3. Duplicates/invalid entries are cleaned
+        if (shouldSaveData) {
+            try {
+                storage.saveAddressBook(initialData);
+                logger.info("Data has been saved to file: " + storage.getAddressBookFilePath());
+                int personCount = initialData.getPersonList().size();
+                if (personCount >= 250) {
+                    logger.info("Address book is at or near capacity (" + personCount + "/250 entries)");
+                }
+            } catch (IOException e) {
+                logger.warning("Failed to save data to file: " + StringUtil.getDetails(e));
+            }
         }
 
         return new ModelManager(initialData, userPrefs);
+    }
+
+    /**
+     * Ensures the data directory exists. Creates it if necessary.
+     * This is critical for preventing file save failures.
+     */
+    private void ensureDataDirectoryExists(Path filePath) {
+        try {
+            Path dataDir = filePath.getParent();
+            if (dataDir != null && !java.nio.file.Files.exists(dataDir)) {
+                java.nio.file.Files.createDirectories(dataDir);
+                logger.info("Created data directory: " + dataDir);
+            }
+        } catch (IOException e) {
+            logger.warning("Failed to create data directory: " + StringUtil.getDetails(e));
+        }
     }
 
     private void initLogging(Config config) {
@@ -170,13 +217,13 @@ public class MainApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        logger.info("Starting AddressBook " + MainApp.VERSION);
+        logger.info("Starting ElderRing v1.6");
         ui.start(primaryStage);
     }
 
     @Override
     public void stop() {
-        logger.info("============================ [ Stopping AddressBook ] =============================");
+        logger.info("============================ [ Stopping ElderRing ] =============================");
         try {
             storage.saveUserPrefs(model.getUserPrefs());
         } catch (IOException e) {

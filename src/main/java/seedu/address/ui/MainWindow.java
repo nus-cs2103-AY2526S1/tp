@@ -2,9 +2,11 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
@@ -24,6 +26,7 @@ import seedu.address.logic.parser.exceptions.ParseException;
 public class MainWindow extends UiPart<Stage> {
 
     private static final String FXML = "MainWindow.fxml";
+    private static final double SCROLL_TO_BOTTOM = 1.0;
 
     private final Logger logger = LogsCenter.getLogger(getClass());
 
@@ -40,6 +43,9 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private MenuItem helpMenuItem;
+
+    @FXML
+    private ScrollPane personListScrollPane;
 
     @FXML
     private StackPane personListPanelPlaceholder;
@@ -140,6 +146,7 @@ public class MainWindow extends UiPart<Stage> {
      */
     @FXML
     public void handleHelp() {
+        helpWindow.unminimize();
         if (!helpWindow.isShowing()) {
             helpWindow.show();
         } else {
@@ -163,6 +170,13 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
+    @FXML
+    private void handleScroll() {
+        Platform.runLater(() -> {
+            personListScrollPane.setVvalue(SCROLL_TO_BOTTOM);
+        });
+    }
+
     public PersonListPanel getPersonListPanel() {
         return personListPanel;
     }
@@ -184,6 +198,10 @@ public class MainWindow extends UiPart<Stage> {
 
             if (commandResult.isExit()) {
                 handleExit();
+            }
+
+            if (commandResult.isScroll()) {
+                handleScroll();
             }
 
             return commandResult;

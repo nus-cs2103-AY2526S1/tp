@@ -20,6 +20,18 @@ public class NameTest {
     }
 
     @Test
+    public void constructor_overLimit_throwsIllegalArgumentException() {
+        String over = "X".repeat(Name.MAX_LENGTH + 1);
+        assertThrows(IllegalArgumentException.class, () -> new Name(over));
+    }
+
+    @Test
+    public void constructor_exactLimit_success() {
+        String exact = "Y".repeat(Name.MAX_LENGTH);
+        new Name(exact); // no exception
+    }
+
+    @Test
     public void isValidName() {
         // null name
         assertThrows(NullPointerException.class, () -> Name.isValidName(null));
@@ -30,12 +42,25 @@ public class NameTest {
         assertFalse(Name.isValidName("^")); // only non-alphanumeric characters
         assertFalse(Name.isValidName("peter*")); // contains non-alphanumeric characters
 
-        // valid name
+        assertFalse(Name.isValidName("john  doe")); // double space
+        assertFalse(Name.isValidName("John   Doe")); // triple space
+        assertFalse(Name.isValidName("Alice  Bob  Carol")); // multiple doubles
+        assertFalse(Name.isValidName("Alice ")); // trailing space (regex rejects)
+        assertFalse(Name.isValidName(" Alice")); // leading space (regex rejects)
+
         assertTrue(Name.isValidName("peter jack")); // alphabets only
-        assertTrue(Name.isValidName("12345")); // numbers only
-        assertTrue(Name.isValidName("peter the 2nd")); // alphanumeric characters
         assertTrue(Name.isValidName("Capital Tan")); // with capital letters
-        assertTrue(Name.isValidName("David Roger Jackson Ray Jr 2nd")); // long names
+        assertTrue(Name.isValidName("Alice Bob Carol")); // multiple words with single spaces
+        assertTrue(Name.isValidName("A B C")); // single-letter words with single spaces
+    }
+
+    @Test
+    public void isValidName_limits() {
+        String exact = "Z".repeat(Name.MAX_LENGTH);
+        String over = "Z".repeat(Name.MAX_LENGTH + 1);
+
+        assertTrue(Name.isValidName(exact));
+        assertFalse(Name.isValidName(over));
     }
 
     @Test

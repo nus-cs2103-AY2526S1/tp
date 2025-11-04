@@ -1,6 +1,7 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
@@ -52,6 +53,9 @@ public interface Model {
     /** Returns the AddressBook */
     ReadOnlyAddressBook getAddressBook();
 
+    /** Returns the full list of persons in the address book */
+    List<Person> getFullPersonList();
+
     /**
      * Returns true if a person with the same identity as {@code person} exists in the address book.
      */
@@ -75,6 +79,17 @@ public interface Model {
      * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
      */
     void setPerson(Person target, Person editedPerson);
+
+    /**
+     * Sorts elderly by name
+     */
+    void sortPersonsByName(boolean ascending);
+
+    /**
+     * Sorts persons by address. If {@code ascending} is true, A→Z; otherwise Z→A.
+     */
+    void sortPersonsByAddress(boolean ascending);
+
 
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();

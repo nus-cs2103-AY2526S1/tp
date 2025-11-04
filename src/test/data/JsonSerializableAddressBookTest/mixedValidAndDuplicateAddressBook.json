@@ -1,0 +1,25 @@
+{
+  "persons": [
+    {
+      "name": "Alice Pauline",
+      "phone": "94351253",
+      "email": "alice@example.com",
+      "address": "Address 1",
+      "remark": ""
+    },
+    {
+      "name": "Bob Smith",
+      "phone": "98765432",
+      "email": "bob@example.com",
+      "address": "Bob Address",
+      "remark": ""
+    },
+    {
+      "name": "Alice Pauline",
+      "phone": "94351253",
+      "email": "alice2@example.com",
+      "address": "Address 2",
+      "remark": ""
+    }
+  ]
+}

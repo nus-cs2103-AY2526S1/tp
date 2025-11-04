@@ -9,7 +9,6 @@ import static seedu.address.logic.commands.CommandTestUtil.INVALID_ADDRESS_DESC;
 import static seedu.address.logic.commands.CommandTestUtil.INVALID_EMAIL_DESC;
 import static seedu.address.logic.commands.CommandTestUtil.INVALID_NAME_DESC;
 import static seedu.address.logic.commands.CommandTestUtil.INVALID_PHONE_DESC;
-import static seedu.address.logic.commands.CommandTestUtil.INVALID_TAG_DESC;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
@@ -42,7 +41,6 @@ import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandParserTest {
@@ -56,6 +54,11 @@ public class AddCommandParserTest {
         assertParseSuccess(parser, PREAMBLE_WHITESPACE + NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB
                 + ADDRESS_DESC_BOB + TAG_DESC_FRIEND, new AddCommand(expectedPerson));
 
+        // email prefix omitted entirely -> treated as empty
+        Person expectedNoEmail = new PersonBuilder(BOB).withEmail("").withTags(VALID_TAG_FRIEND).build();
+        assertParseSuccess(parser,
+                NAME_DESC_BOB + PHONE_DESC_BOB + ADDRESS_DESC_BOB + TAG_DESC_FRIEND,
+                new AddCommand(expectedNoEmail));
 
         // multiple tags - all accepted
         Person expectedPersonMultipleTags = new PersonBuilder(BOB).withTags(VALID_TAG_FRIEND, VALID_TAG_HUSBAND)
@@ -110,8 +113,6 @@ public class AddCommandParserTest {
         assertParseFailure(parser, INVALID_ADDRESS_DESC + validExpectedPersonString,
                 Messages.getErrorMessageForDuplicatePrefixes(PREFIX_ADDRESS));
 
-        // valid value followed by invalid value
-
         // invalid name
         assertParseFailure(parser, validExpectedPersonString + INVALID_NAME_DESC,
                 Messages.getErrorMessageForDuplicatePrefixes(PREFIX_NAME));
@@ -135,6 +136,12 @@ public class AddCommandParserTest {
         Person expectedPerson = new PersonBuilder(AMY).withTags().build();
         assertParseSuccess(parser, NAME_DESC_AMY + PHONE_DESC_AMY + EMAIL_DESC_AMY + ADDRESS_DESC_AMY,
                 new AddCommand(expectedPerson));
+
+        // zero tags, email omitted -> empty email
+        Person expectedNoEmail = new PersonBuilder(AMY).withEmail("").withTags().build();
+        assertParseSuccess(parser, NAME_DESC_AMY + PHONE_DESC_AMY + ADDRESS_DESC_AMY,
+                new AddCommand(expectedNoEmail));
+
     }
 
     @Test
@@ -147,10 +154,6 @@ public class AddCommandParserTest {
 
         // missing phone prefix
         assertParseFailure(parser, NAME_DESC_BOB + VALID_PHONE_BOB + EMAIL_DESC_BOB + ADDRESS_DESC_BOB,
-                expectedMessage);
-
-        // missing email prefix
-        assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + VALID_EMAIL_BOB + ADDRESS_DESC_BOB,
                 expectedMessage);
 
         // missing address prefix
@@ -180,10 +183,6 @@ public class AddCommandParserTest {
         assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB + INVALID_ADDRESS_DESC
                 + TAG_DESC_HUSBAND + TAG_DESC_FRIEND, Address.MESSAGE_CONSTRAINTS);
 
-        // invalid tag
-        assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB + ADDRESS_DESC_BOB
-                + INVALID_TAG_DESC + VALID_TAG_FRIEND, Tag.MESSAGE_CONSTRAINTS);
-
         // two invalid values, only first invalid value reported
         assertParseFailure(parser, INVALID_NAME_DESC + PHONE_DESC_BOB + EMAIL_DESC_BOB + INVALID_ADDRESS_DESC,
                 Name.MESSAGE_CONSTRAINTS);
@@ -192,5 +191,75 @@ public class AddCommandParserTest {
         assertParseFailure(parser, PREAMBLE_NON_EMPTY + NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB
                 + ADDRESS_DESC_BOB + TAG_DESC_HUSBAND + TAG_DESC_FRIEND,
                 String.format(MESSAGE_INVALID_COMMAND_FORMAT, AddCommand.MESSAGE_USAGE));
+
+        // Removed: .org is now valid
+        // assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + " e/bob@example.org " + ADDRESS_DESC_BOB,
+        //         Email.MESSAGE_CONSTRAINTS);
+
+        assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + " e/bob@ex4mple.com " + ADDRESS_DESC_BOB,
+                Email.MESSAGE_CONSTRAINTS); // digits in domain label
+
+        assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + " e/b.ob@aa.com " + ADDRESS_DESC_BOB,
+                Email.MESSAGE_CONSTRAINTS); // symbol in local part (only letters/digits allowed)
+    }
+
+    @Test
+    public void parse_validOtherTld_success() {
+        Person expected = new PersonBuilder(BOB)
+                .withEmail("bob@example.org")
+                .withTags()
+                .build();
+        assertParseSuccess(parser,
+                NAME_DESC_BOB + PHONE_DESC_BOB + " e/bob@example.org" + ADDRESS_DESC_BOB,
+                new AddCommand(expected));
+    }
+
+    @Test
+    public void parse_nameTooLong_failure() {
+        String longName = "A".repeat(67);
+        assertParseFailure(parser,
+                " n/" + longName + PHONE_DESC_BOB + EMAIL_DESC_BOB + ADDRESS_DESC_BOB,
+                Name.MESSAGE_CONSTRAINTS);
+    }
+
+    @Test
+    public void parse_addressTooLong_failure() {
+        String longAddress = "A".repeat(101);
+        assertParseFailure(parser,
+                NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB + " " + PREFIX_ADDRESS + longAddress,
+                Address.MESSAGE_CONSTRAINTS);
+    }
+
+    @Test
+    public void parse_validSubdomainEmail_success() {
+        Person expected = new PersonBuilder(BOB)
+                .withEmail("bob@sales.example.com")
+                .withTags()
+                .build();
+        assertParseSuccess(parser,
+                NAME_DESC_BOB + PHONE_DESC_BOB + " e/bob@sales.example.com" + ADDRESS_DESC_BOB,
+                new AddCommand(expected));
+    }
+
+    @Test
+    public void parse_validUppercaseTld_success() {
+        Person expected = new PersonBuilder(BOB)
+                .withEmail("bob@example.COM")
+                .withTags()
+                .build();
+        assertParseSuccess(parser,
+                NAME_DESC_BOB + PHONE_DESC_BOB + " e/bob@example.COM" + ADDRESS_DESC_BOB,
+                new AddCommand(expected));
+    }
+
+    @Test
+    public void parse_validSgTld_success() {
+        Person expected = new PersonBuilder(BOB)
+                .withEmail("bob@example.sg")
+                .withTags()
+                .build();
+        assertParseSuccess(parser,
+                NAME_DESC_BOB + PHONE_DESC_BOB + " e/bob@example.sg" + ADDRESS_DESC_BOB,
+                new AddCommand(expected));
     }
 }

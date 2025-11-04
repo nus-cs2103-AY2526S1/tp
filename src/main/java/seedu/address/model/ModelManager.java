@@ -4,6 +4,8 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -18,7 +20,15 @@ import seedu.address.model.person.Person;
  */
 public class ModelManager implements Model {
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
-
+    //used to compare name for sort
+    private static final Comparator<Person> NAME_ASC =
+            Comparator.comparing((Person p) -> p.getName().toString(), String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(p -> p.getName().toString());
+    private static final Comparator<Person> ADDRESS_ASC =
+            Comparator.comparing((
+                    Person p) -> p.getAddress() == null ? "" : tryGetAddressValue(p),
+                            String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(p -> p.getAddress() == null ? "" : tryGetAddressValue(p));
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
@@ -40,6 +50,12 @@ public class ModelManager implements Model {
         this(new AddressBook(), new UserPrefs());
     }
 
+    private static String tryGetAddressValue(Person p) {
+        // If your Address class exposes a 'value' field, use it:
+        // return p.getAddress().value;
+        // Otherwise, using toString() is safe:
+        return p.getAddress().toString();
+    }
     //=========== UserPrefs ==================================================================================
 
     @Override
@@ -88,6 +104,11 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public List<Person> getFullPersonList() {
+        return addressBook.getPersonList();
+    }
+
+    @Override
     public boolean hasPerson(Person person) {
         requireNonNull(person);
         return addressBook.hasPerson(person);
@@ -109,6 +130,28 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+    }
+
+    //method to sort elderly by name
+    @Override
+    public void sortPersonsByName(boolean ascending) {
+        if (ascending) {
+            addressBook.sortPersons(NAME_ASC);
+        } else {
+            addressBook.sortPersons(NAME_ASC.reversed());
+        }
+        //updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    }
+
+    //method to sort elderly by address
+    @Override
+    public void sortPersonsByAddress(boolean ascending) {
+        if (ascending) {
+            addressBook.sortPersons(ADDRESS_ASC);
+        } else {
+            addressBook.sortPersons(ADDRESS_ASC.reversed());
+        }
+        //updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
     }
 
     //=========== Filtered Person List Accessors =============================================================

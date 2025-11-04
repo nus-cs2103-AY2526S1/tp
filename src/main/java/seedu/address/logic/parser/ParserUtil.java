@@ -103,10 +103,10 @@ public class ParserUtil {
      */
     public static Tag parseTag(String tag) throws ParseException {
         requireNonNull(tag);
-        String trimmedTag = tag.trim();
-        if (!Tag.isValidTagName(trimmedTag)) {
+        if (!Tag.isValidTagContent(tag) || !Tag.isValidTagLength(tag)) {
             throw new ParseException(Tag.MESSAGE_CONSTRAINTS);
         }
+        String trimmedTag = tag.trim();
         return new Tag(trimmedTag);
     }
 
