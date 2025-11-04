@@ -1,7 +1,9 @@
 package seedu.address.model;
 
 import javafx.collections.ObservableList;
+import seedu.address.model.lesson.LessonList;
 import seedu.address.model.person.Person;
+import seedu.address.model.subject.SubjectList;
 
 /**
  * Unmodifiable view of an address book
@@ -14,4 +16,15 @@ public interface ReadOnlyAddressBook {
      */
     ObservableList<Person> getPersonList();
 
+    /**
+     * Returns an unmodifiable view of the archived persons list.
+     */
+    ObservableList<Person> getArchivedPersonList();
+
+    SubjectList getSubjectList();
+
+    /**
+     * Returns the LessonList object.
+     */
+    LessonList getLessonList();
 }

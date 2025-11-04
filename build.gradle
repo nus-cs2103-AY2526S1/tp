@@ -11,6 +11,21 @@ mainClassName = 'seedu.address.Main'
 sourceCompatibility = JavaVersion.VERSION_17
 targetCompatibility = JavaVersion.VERSION_17
 
+jar {
+    archiveBaseName = 'tutortrack'
+    archiveVersion = '1.0'
+
+    manifest {
+        attributes 'Main-Class': 'seedu.address.Main'
+    }
+}
+
+shadowJar {
+    archiveBaseName = 'tutortrack'
+    archiveVersion = '1.0'
+    archiveClassifier = null
+}
+
 repositories {
     mavenCentral()
     maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
@@ -23,6 +38,15 @@ checkstyle {
 test {
     useJUnitPlatform()
     finalizedBy jacocoTestReport
+    jvmArgs '-ea'
+
+    testLogging {
+        events "passed", "skipped", "failed"
+    }
+}
+
+run {
+    enableAssertions = true
 }
 
 task coverage(type: JacocoReport) {
@@ -66,7 +90,7 @@ dependencies {
 }
 
 shadowJar {
-    archiveFileName = 'addressbook.jar'
+    archiveFileName = 'tutortrack.jar'
 }
 
 defaultTasks 'clean', 'test'

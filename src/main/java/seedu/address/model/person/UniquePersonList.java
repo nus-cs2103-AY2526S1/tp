@@ -79,6 +79,22 @@ public class UniquePersonList implements Iterable<Person> {
         }
     }
 
+    /**
+     * Archives the equivalent person from the list.
+     * The person must exist in the list.
+     * For now, archiving is implemented the same as removal.
+     */
+    public void archive(Person toArchive) {
+        requireNonNull(toArchive);
+        if (!internalList.remove(toArchive)) {
+            throw new PersonNotFoundException();
+        }
+    }
+
+    /**
+     * Replaces the contents of this list with {@code replacement}.
+     * {@code replacement} must not contain duplicate persons.
+     */
     public void setPersons(UniquePersonList replacement) {
         requireNonNull(replacement);
         internalList.setAll(replacement.internalList);

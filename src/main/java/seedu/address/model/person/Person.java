@@ -11,7 +11,7 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.tag.Tag;
 
 /**
- * Represents a Person in the address book.
+ * Represents a Person in the TutorTrack.
  * Guarantees: details are present and not null, field values are validated, immutable.
  */
 public class Person {
@@ -35,6 +35,17 @@ public class Person {
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+    }
+
+    /**
+     * Constructor for person with only name.
+     */
+    public Person(Name name) {
+        requireAllNonNull(name);
+        this.name = name;
+        this.phone = new Phone("");
+        this.email = new Email("");
+        this.address = new Address("");
     }
 
     public Name getName() {

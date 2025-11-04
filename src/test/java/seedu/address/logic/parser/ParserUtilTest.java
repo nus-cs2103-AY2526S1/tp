@@ -18,6 +18,7 @@ import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.subject.Subject;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
@@ -192,5 +193,89 @@ public class ParserUtilTest {
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    @Test
+    public void parseSubjects_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseSubjects(null));
+    }
+
+    @Test
+    public void parseSubjects_emptyString_throwsParserException() throws Exception {
+        assertThrows(ParseException.class,
+                Subject.MESSAGE_CONSTRAINTS, () -> ParserUtil.parseSubjects(Arrays.asList("  ")));
+    }
+
+    @Test
+    public void parseSubjects_validCommaSeparated_returnsList() throws Exception {
+        assertEquals(Arrays.asList(new Subject("Math"), new Subject("Science")),
+                ParserUtil.parseSubjects(Arrays.asList("Math, Science")));
+    }
+
+    @Test
+    public void parseSubjects_withExtraSpaces_returnsTrimmedList() throws Exception {
+        assertEquals(Arrays.asList(new Subject("Math"), new Subject("Science")),
+                ParserUtil.parseSubjects(Arrays.asList("   Math  ,  Science  ")));
+    }
+
+    @Test
+    public void parseStudentClass_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseStudentClass(null));
+    }
+
+    @Test
+    public void parseStudentClass_empty_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseStudentClass("   "));
+    }
+
+    @Test
+    public void parseStudentClass_valid_returnsTrimmedValue() throws Exception {
+        assertEquals("3A", ParserUtil.parseStudentClass("  3A  "));
+    }
+
+    @Test
+    public void parseEmergencyContact_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseEmergencyContact(null));
+    }
+
+    @Test
+    public void parseEmergencyContact_invalid_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseEmergencyContact("AB12"));
+        assertThrows(ParseException.class, () -> ParserUtil.parseEmergencyContact("12"));
+    }
+
+    @Test
+    public void parseEmergencyContact_valid_returnsTrimmedValue() throws Exception {
+        assertEquals("91234567", ParserUtil.parseEmergencyContact(" 91234567 "));
+    }
+
+    @Test
+    public void parsePaymentStatus_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parsePaymentStatus(null));
+    }
+
+    @Test
+    public void parsePaymentStatus_valid_returnsTrimmedValue() throws Exception {
+        assertEquals("Paid", ParserUtil.parsePaymentStatus("  Paid  "));
+    }
+
+    @Test
+    public void parseAssignmentStatus_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseAssignmentStatus(null));
+    }
+
+    @Test
+    public void parseAssignmentStatus_valid_returnsTrimmedValue() throws Exception {
+        assertEquals("Completed", ParserUtil.parseAssignmentStatus(" Completed "));
+    }
+
+    @Test
+    public void parseOptionalStatus_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseOptionalStatus(null));
+    }
+
+    @Test
+    public void parseOptionalStatus_valid_returnsTrimmedValue() throws Exception {
+        assertEquals("Excused", ParserUtil.parseOptionalStatus("  Excused  "));
     }
 }
