@@ -13,15 +13,27 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.logic.commands.AddClassCommand;
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AttendCommand;
 import seedu.address.logic.commands.ClearCommand;
+import seedu.address.logic.commands.DeleteClassCommand;
 import seedu.address.logic.commands.DeleteCommand;
+import seedu.address.logic.commands.EditClassCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.commands.ExitCommand;
+import seedu.address.logic.commands.FilterCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
+import seedu.address.logic.commands.JoinClassCommand;
+import seedu.address.logic.commands.ListChildrenCommand;
+import seedu.address.logic.commands.ListClassCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.ListParentsCommand;
+import seedu.address.logic.commands.ListStudentsCommand;
+import seedu.address.logic.commands.UnjoinClassCommand;
+import seedu.address.logic.commands.ViewSessionCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
@@ -41,6 +53,18 @@ public class AddressBookParserTest {
     }
 
     @Test
+    public void parseCommand_addClass() throws Exception {
+        AddClassCommand command = (AddClassCommand) parser.parseCommand("addclass c/Sec2-Math-A");
+        assertEquals(new AddClassCommand("Sec2-Math-A"), command);
+    }
+
+    @Test
+    public void parseCommand_joinClass() throws Exception {
+        JoinClassCommand command = (JoinClassCommand) parser.parseCommand("join n/Alice Tan c/CS2103T");
+        assertEquals(new JoinClassCommand("Alice Tan", "CS2103T"), command);
+    }
+
+    @Test
     public void parseCommand_clear() throws Exception {
         assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD) instanceof ClearCommand);
         assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD + " 3") instanceof ClearCommand);
@@ -54,12 +78,24 @@ public class AddressBookParserTest {
     }
 
     @Test
+    public void parseCommand_deleteClass() throws Exception {
+        DeleteClassCommand command = (DeleteClassCommand) parser.parseCommand("deleteclass c/Class1");
+        assertEquals(new DeleteClassCommand("Class1"), command);
+    }
+
+    @Test
     public void parseCommand_edit() throws Exception {
         Person person = new PersonBuilder().build();
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(person).build();
         EditCommand command = (EditCommand) parser.parseCommand(EditCommand.COMMAND_WORD + " "
                 + INDEX_FIRST_PERSON.getOneBased() + " " + PersonUtil.getEditPersonDescriptorDetails(descriptor));
         assertEquals(new EditCommand(INDEX_FIRST_PERSON, descriptor), command);
+    }
+
+    @Test
+    public void parseCommand_editClass() throws Exception {
+        EditClassCommand command = (EditClassCommand) parser.parseCommand("editclass o/Old c/New");
+        assertEquals(new EditClassCommand("Old", "New"), command);
     }
 
     @Test
@@ -86,6 +122,55 @@ public class AddressBookParserTest {
     public void parseCommand_list() throws Exception {
         assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD) instanceof ListCommand);
         assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD + " 3") instanceof ListCommand);
+    }
+
+    @Test
+    public void parseCommand_listChildren() throws Exception {
+        ListChildrenCommand command = (ListChildrenCommand) parser.parseCommand(
+                ListChildrenCommand.COMMAND_WORD + " n/John Doe");
+        assertEquals(new ListChildrenCommand("John Doe"), command);
+    }
+
+    @Test
+    public void parseCommand_listClass() throws Exception {
+        assertTrue(parser.parseCommand(ListClassCommand.COMMAND_WORD) instanceof ListClassCommand);
+        assertTrue(parser.parseCommand(ListClassCommand.COMMAND_WORD + " 3") instanceof ListClassCommand);
+    }
+
+    @Test
+    public void parseCommand_filter() throws Exception {
+        assertTrue(parser.parseCommand(FilterCommand.COMMAND_WORD + " ro/parent") instanceof FilterCommand);
+        assertTrue(parser.parseCommand(FilterCommand.COMMAND_WORD + " ro/student") instanceof FilterCommand);
+    }
+
+    @Test
+    public void parseCommand_attend() throws Exception {
+        String commandString = AttendCommand.COMMAND_WORD + " n/Alice c/className s/sessionName status/PRESENT";
+        assertTrue(parser.parseCommand(commandString) instanceof AttendCommand);
+    }
+
+    @Test
+    public void parseCommand_listParents() throws Exception {
+        String commandString = ListParentsCommand.COMMAND_WORD + " n/Alice Tan";
+        assertTrue(parser.parseCommand(commandString) instanceof ListParentsCommand);
+    }
+
+    @Test
+    public void parseCommand_listStudents() throws Exception {
+        String commandString = "liststudents c/Math101";
+        assertTrue(parser.parseCommand(commandString) instanceof ListStudentsCommand);
+    }
+
+    @Test
+    public void parseCommand_unjoinClass() throws Exception {
+        String commandString = UnjoinClassCommand.COMMAND_WORD + " n/Alice Tan c/Math 101";
+        assertTrue(parser.parseCommand(commandString) instanceof UnjoinClassCommand);
+    }
+
+    @Test
+    public void parseCommand_viewSession() throws Exception {
+        String commandString = ViewSessionCommand.COMMAND_WORD + " c/Math101 s/Week 1 Tutorial";
+        assertTrue(parser.parseCommand(commandString) instanceof ViewSessionCommand);
     }
 
     @Test

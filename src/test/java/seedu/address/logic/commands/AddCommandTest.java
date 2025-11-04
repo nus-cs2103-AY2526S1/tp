@@ -22,7 +22,10 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.classroom.TuitionClass;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Student;
+import seedu.address.model.person.Tutor;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -149,12 +152,93 @@ public class AddCommandTest {
         }
 
         @Override
+        public ObservableList<Person> getPersonList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public ObservableList<Person> getFilteredPersonList() {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasClass(TuitionClass tuitionClass) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addClass(TuitionClass tuitionClass) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteClass(TuitionClass target) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setClass(TuitionClass target, TuitionClass editedClass) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addStudentToClass(Student student, TuitionClass tuitionClass) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void assignTutorToClass(Tutor tutor, TuitionClass tuitionClass) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<TuitionClass> getFilteredClassList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateFilteredClassList(Predicate<TuitionClass> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public TuitionClass getClassByName(String className) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<seedu.address.model.classroom.ClassSession> getFilteredSessionList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateFilteredSessionList(Predicate<seedu.address.model.classroom.ClassSession> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setSession(seedu.address.model.classroom.ClassSession target,
+                seedu.address.model.classroom.ClassSession editedSession) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setSessionList(java.util.List<seedu.address.model.classroom.ClassSession> sessions) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateSessionListForClass(TuitionClass tuitionClass) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void clearSessions() {
             throw new AssertionError("This method should not be called.");
         }
     }
