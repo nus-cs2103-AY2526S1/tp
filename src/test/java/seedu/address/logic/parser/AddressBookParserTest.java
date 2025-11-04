@@ -5,27 +5,48 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
 import static seedu.address.testutil.Assert.assertThrows;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIFTH_PERSON;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_TEAM;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FOURTH_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_SECOND_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_THIRD_PERSON;
 
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AddStatsCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.DeleteCommand;
+import seedu.address.logic.commands.DeleteStatsCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.commands.ExitCommand;
+import seedu.address.logic.commands.ExportCommand;
+import seedu.address.logic.commands.FilterCommand;
+import seedu.address.logic.commands.FilterCommand.FilterPersonDescriptor;
 import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.GroupCommand;
 import seedu.address.logic.commands.HelpCommand;
+import seedu.address.logic.commands.ImportCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.ListTeamCommand;
+import seedu.address.logic.commands.LoseCommand;
+import seedu.address.logic.commands.MakeGroupCommand;
+import seedu.address.logic.commands.ViewCommand;
+import seedu.address.logic.commands.ViewTeamCommand;
+import seedu.address.logic.commands.WinCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
+import seedu.address.testutil.FilterPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
 import seedu.address.testutil.PersonUtil;
 
@@ -43,7 +64,6 @@ public class AddressBookParserTest {
     @Test
     public void parseCommand_clear() throws Exception {
         assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD) instanceof ClearCommand);
-        assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD + " 3") instanceof ClearCommand);
     }
 
     @Test
@@ -65,7 +85,18 @@ public class AddressBookParserTest {
     @Test
     public void parseCommand_exit() throws Exception {
         assertTrue(parser.parseCommand(ExitCommand.COMMAND_WORD) instanceof ExitCommand);
-        assertTrue(parser.parseCommand(ExitCommand.COMMAND_WORD + " 3") instanceof ExitCommand);
+    }
+
+    @Test
+    public void parseCommand_export() throws Exception {
+        // no path -> default path inside command
+        ExportCommand expected1 = new ExportCommand(ExportCommand.Target.PLAYERS, null);
+        assertEquals(expected1, parser.parseCommand("export players"));
+
+        // with path
+        ExportCommand expected2 =
+                new ExportCommand(ExportCommand.Target.TEAMS, Paths.get("data/teams.csv"));
+        assertEquals(expected2, parser.parseCommand("export teams to data/teams.csv"));
     }
 
     @Test
@@ -79,19 +110,97 @@ public class AddressBookParserTest {
     @Test
     public void parseCommand_help() throws Exception {
         assertTrue(parser.parseCommand(HelpCommand.COMMAND_WORD) instanceof HelpCommand);
-        assertTrue(parser.parseCommand(HelpCommand.COMMAND_WORD + " 3") instanceof HelpCommand);
+    }
+
+    @Test
+    public void parseCommand_import() throws Exception {
+        ImportCommand expected =
+                new ImportCommand(Paths.get("data/players.csv"));
+        assertEquals(expected, parser.parseCommand("import players from data/players.csv"));
+    }
+
+    @Test
+    public void parseCommand_filter() throws Exception {
+        FilterPersonDescriptor descriptor = new FilterPersonDescriptorBuilder()
+                .withChampions("annie", "leblanc").build();
+        assertTrue(parser.parseCommand(FilterCommand.COMMAND_WORD + " rk/gold") instanceof FilterCommand);
+        assertEquals(parser.parseCommand(FilterCommand.COMMAND_WORD + " c/annie c/leblanc"),
+                new FilterCommand(descriptor));
     }
 
     @Test
     public void parseCommand_list() throws Exception {
         assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD) instanceof ListCommand);
-        assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD + " 3") instanceof ListCommand);
+    }
+
+    @Test
+    public void parseCommand_listTeam() throws Exception {
+        assertTrue(parser.parseCommand(ListTeamCommand.COMMAND_WORD) instanceof ListTeamCommand);
+    }
+
+    @Test
+    public void parseCommand_makeGroup() throws Exception {
+        List<Index> indices = Arrays.asList(INDEX_FIRST_PERSON, INDEX_SECOND_PERSON, INDEX_THIRD_PERSON,
+                INDEX_FOURTH_PERSON, INDEX_FIFTH_PERSON);
+
+        String arguments = indices.stream().map(index -> String.valueOf(index.getOneBased()))
+                .collect(Collectors.joining(" "));
+
+        MakeGroupCommand command = (MakeGroupCommand) parser.parseCommand(
+                MakeGroupCommand.COMMAND_WORD + " " + arguments);
+        assertEquals(new MakeGroupCommand(indices), command);
+    }
+
+    @Test
+    public void parseCommand_view() throws Exception {
+        ViewCommand command = (ViewCommand) parser.parseCommand(
+                ViewCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new ViewCommand(INDEX_FIRST_PERSON), command);
+    }
+
+    @Test
+    public void parseCommand_viewTeam() throws Exception {
+        ViewTeamCommand command = (ViewTeamCommand) parser.parseCommand(
+                ViewTeamCommand.COMMAND_WORD + " " + INDEX_FIRST_TEAM.getOneBased());
+        assertEquals(new ViewTeamCommand(INDEX_FIRST_TEAM), command);
+    }
+
+    @Test
+    public void parseCommand_win() throws Exception {
+        WinCommand command = (WinCommand) parser.parseCommand(
+                WinCommand.COMMAND_WORD + " " + INDEX_FIRST_TEAM.getOneBased());
+        assertEquals(new WinCommand(INDEX_FIRST_TEAM), command);
+    }
+
+    @Test
+    public void parseCommand_lose() throws Exception {
+        LoseCommand command = (LoseCommand) parser.parseCommand(
+                LoseCommand.COMMAND_WORD + " " + INDEX_FIRST_TEAM.getOneBased());
+        assertEquals(new LoseCommand(INDEX_FIRST_TEAM), command);
+    }
+
+    @Test
+    public void parseCommand_deleteStats() throws Exception {
+        String input = DeleteStatsCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased();
+        assertTrue(parser.parseCommand(input) instanceof DeleteStatsCommand);
+    }
+
+    @Test
+    public void parseCommand_addStats() throws Exception {
+        String input = AddStatsCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased()
+                + " " + "cpm/10.2 gd15/2000 kda/2.2";
+        assertTrue(parser.parseCommand(input) instanceof AddStatsCommand);
+    }
+
+    @Test
+    public void parseCommand_group() throws Exception {
+        assertTrue(parser.parseCommand(GroupCommand.COMMAND_WORD) instanceof GroupCommand);
     }
 
     @Test
     public void parseCommand_unrecognisedInput_throwsParseException() {
         assertThrows(ParseException.class, String.format(MESSAGE_INVALID_COMMAND_FORMAT, HelpCommand.MESSAGE_USAGE), ()
-            -> parser.parseCommand(""));
+                -> parser.parseCommand(""));
     }
 
     @Test

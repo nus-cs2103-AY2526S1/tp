@@ -16,10 +16,18 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.Person;
 
 /**
- * The Main Window. Provides the basic application layout containing
- * a menu bar and space where other JavaFX elements can be placed.
+ * The main JavaFX window that provides the overall UI layout for the application.
+ * <p>
+ * It handles:
+ * <ul>
+ *   <li>Displaying command feedback and results</li>
+ *   <li>Executing user commands through the logic component</li>
+ *   <li>Opening auxiliary windows such as Help and Team Stats</li>
+ * </ul>
+ * This class acts as the controller for the main FXML layout.
  */
 public class MainWindow extends UiPart<Stage> {
 
@@ -32,8 +40,10 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private TeamListPanel teamListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private TeamStatsWindow teamStatsWindow;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -43,6 +53,9 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane personListPanelPlaceholder;
+
+    @FXML
+    private StackPane teamListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -113,6 +126,9 @@ public class MainWindow extends UiPart<Stage> {
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
+        teamListPanel = new TeamListPanel(logic.getFilteredTeamList());
+        teamListPanelPlaceholder.getChildren().add(teamListPanel.getRoot());
+
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
@@ -147,6 +163,18 @@ public class MainWindow extends UiPart<Stage> {
         }
     }
 
+    /**
+     * Opens a new person detail window for the specified person.
+     * A new window is created for each call to ensure a clean UI state.
+     * This prevents UI issues that may arise from reusing the same window instance.
+     */
+    public void handlePersonDetail(Person person) {
+        // Create a new instance each time the command is called.
+        PersonDetailWindow newPersonDetailWindow = new PersonDetailWindow();
+        newPersonDetailWindow.setPerson(person);
+        newPersonDetailWindow.show(); // This will show the new stage.
+    }
+
     void show() {
         primaryStage.show();
     }
@@ -161,6 +189,27 @@ public class MainWindow extends UiPart<Stage> {
         logic.setGuiSettings(guiSettings);
         helpWindow.hide();
         primaryStage.hide();
+    }
+
+    /**
+     * Opens the Team stats window for the given team and brings it to front.
+     * Computes a friendly label (e.g., "Team 1") based on the team's index
+     * in the current filtered team list.
+     *
+     * @param team the team to display
+     */
+    private void handleTeamStats(seedu.address.model.team.Team team) {
+        if (teamStatsWindow == null) {
+            teamStatsWindow = new TeamStatsWindow();
+        }
+
+        // Derive user-friendly label from current filtered list
+        int idx = logic.getFilteredTeamList().indexOf(team);
+        String label = (idx >= 0) ? "Team " + (idx + 1) : "Team";
+
+        teamStatsWindow.setTeam(team, label);
+        teamStatsWindow.show();
+        teamStatsWindow.focus();
     }
 
     public PersonListPanel getPersonListPanel() {
@@ -182,8 +231,16 @@ public class MainWindow extends UiPart<Stage> {
                 handleHelp();
             }
 
+            if (commandResult.isShowPersonDetail()) {
+                commandResult.getPersonToShow().ifPresent(this::handlePersonDetail);
+            }
+
             if (commandResult.isExit()) {
                 handleExit();
+            }
+
+            if (commandResult.isShowTeamDetail()) {
+                commandResult.getTeamToShow().ifPresent(this::handleTeamStats);
             }
 
             return commandResult;

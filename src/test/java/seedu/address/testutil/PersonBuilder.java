@@ -2,12 +2,14 @@ package seedu.address.testutil;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
+import seedu.address.model.person.Champion;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
+import seedu.address.model.person.Rank;
+import seedu.address.model.person.Role;
+import seedu.address.model.person.Stats;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -16,37 +18,50 @@ import seedu.address.model.util.SampleDataUtil;
  */
 public class PersonBuilder {
 
-    public static final String DEFAULT_NAME = "Amy Bee";
-    public static final String DEFAULT_PHONE = "85355255";
-    public static final String DEFAULT_EMAIL = "amy@gmail.com";
-    public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_NAME = "Amy";
+    public static final String DEFAULT_ROLE = "mid";
+    public static final String DEFAULT_RANK = "gold";
+    public static final String DEFAULT_CHAMPION = "Ahri";
+    public static final int DEFAULT_WINS = 0;
+    public static final int DEFAULT_LOSSES = 0;
 
+    private String id;
     private Name name;
-    private Phone phone;
-    private Email email;
-    private Address address;
+    private Role role;
+    private Rank rank;
+    private Champion champion;
     private Set<Tag> tags;
+    private int wins;
+    private int losses;
+    private Stats stats;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
      */
     public PersonBuilder() {
+        id = UUID.randomUUID().toString();
         name = new Name(DEFAULT_NAME);
-        phone = new Phone(DEFAULT_PHONE);
-        email = new Email(DEFAULT_EMAIL);
-        address = new Address(DEFAULT_ADDRESS);
+        role = new Role(DEFAULT_ROLE);
+        rank = new Rank(DEFAULT_RANK);
+        champion = new Champion(DEFAULT_CHAMPION);
         tags = new HashSet<>();
+        wins = DEFAULT_WINS;
+        losses = DEFAULT_LOSSES;
+        stats = new Stats();
     }
 
     /**
      * Initializes the PersonBuilder with the data of {@code personToCopy}.
      */
     public PersonBuilder(Person personToCopy) {
+        id = personToCopy.getId();
         name = personToCopy.getName();
-        phone = personToCopy.getPhone();
-        email = personToCopy.getEmail();
-        address = personToCopy.getAddress();
+        role = personToCopy.getRole();
+        rank = personToCopy.getRank();
+        champion = personToCopy.getChampion();
         tags = new HashSet<>(personToCopy.getTags());
+        wins = personToCopy.getWins();
+        losses = personToCopy.getLosses();
     }
 
     /**
@@ -66,31 +81,55 @@ public class PersonBuilder {
     }
 
     /**
-     * Sets the {@code Address} of the {@code Person} that we are building.
+     * Sets the {@code Role} of the {@code Person} that we are building.
      */
-    public PersonBuilder withAddress(String address) {
-        this.address = new Address(address);
+    public PersonBuilder withRole(String role) {
+        this.role = new Role(role);
         return this;
     }
 
     /**
-     * Sets the {@code Phone} of the {@code Person} that we are building.
+     * Sets the {@code Rank} of the {@code Person} that we are building.
      */
-    public PersonBuilder withPhone(String phone) {
-        this.phone = new Phone(phone);
+    public PersonBuilder withRank(String rank) {
+        this.rank = new Rank(rank);
         return this;
     }
 
     /**
-     * Sets the {@code Email} of the {@code Person} that we are building.
+     * Sets the {@code Champion} of the {@code Person} that we are building.
      */
-    public PersonBuilder withEmail(String email) {
-        this.email = new Email(email);
+    public PersonBuilder withChampion(String champion) {
+        this.champion = new Champion(champion);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Stats} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withStats(Stats stats) {
+        this.stats = stats;
+        return this;
+    }
+
+    /**
+     * Sets the {@code wins} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withWins(int wins) {
+        this.wins = wins;
+        return this;
+    }
+
+    /**
+     * Sets the {@code losses} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withLosses(int losses) {
+        this.losses = losses;
         return this;
     }
 
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(id, name, role, rank, champion, tags, wins, losses, stats);
     }
 
 }

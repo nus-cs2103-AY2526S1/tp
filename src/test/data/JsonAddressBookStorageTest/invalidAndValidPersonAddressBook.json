@@ -1,13 +1,28 @@
 {
   "persons": [ {
-    "name": "Valid Person",
-    "phone": "9482424",
-    "email": "hans@example.com",
-    "address": "4th street"
+    "name": "ValidPerson",
+    "role": "mid",
+    "rank": "gold",
+    "champion": "Ahri",
+    "tags": [],
+    "stats" : {
+      "csPerMinute" : [ ],
+      "goldDiffAt15" : [ ],
+      "kdaScores" : [ ],
+      "scores" : [ ]
+    }
   }, {
     "name": "Person With Invalid Phone Field",
-    "phone": "948asdf2424",
-    "email": "hans@example.com",
-    "address": "4th street"
-  } ]
+    "role": "top",
+    "rank": "silver",
+    "champion": "Garen",
+    "tags": [],
+    "stats" : {
+      "csPerMinute" : [ ],
+      "goldDiffAt15" : [ ],
+      "kdaScores" : [ ],
+      "scores" : [ ]
+    }
+  } ],
+  "teams": []
 }

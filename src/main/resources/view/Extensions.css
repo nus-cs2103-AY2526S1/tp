@@ -18,3 +18,75 @@
 .tooltip-text {
     -fx-text-fill: white;
 }
+
+.detail-key-label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.detail-value-label {
+    -fx-text-fill: white;
+}
+
+
+.line-chart {
+    -fx-background-color: #383838;
+}
+
+.chart-title {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 14px;
+    -fx-text-fill: white;
+}
+
+.axis-label {
+    -fx-text-fill: #b5b5b5;
+}
+
+.axis {
+    -fx-tick-label-fill: #b5b5b5;
+}
+
+/* Performance Chart Styles (Green) */
+#performanceChart .chart-series-line.series0 {
+    -fx-stroke: #4CAF50;
+    -fx-stroke-width: 2px;
+}
+#performanceChart .chart-line-symbol.series0 {
+    -fx-background-color: #4CAF50, white;
+    -fx-background-insets: 0, 2;
+    -fx-padding: 3px;
+}
+
+/* CS Per Minute Chart Styles (Blue) */
+#csChart .chart-series-line.series0 {
+    -fx-stroke: #2196F3;
+    -fx-stroke-width: 2px;
+}
+#csChart .chart-line-symbol.series0 {
+    -fx-background-color: #2196F3, white;
+    -fx-background-insets: 0, 2;
+    -fx-padding: 3px;
+}
+
+/* KDA Chart Styles (Red) */
+#kdaChart .chart-series-line.series0 {
+    -fx-stroke: #f44336;
+    -fx-stroke-width: 2px;
+}
+#kdaChart .chart-line-symbol.series0 {
+    -fx-background-color: #f44336, white;
+    -fx-background-insets: 0, 2;
+    -fx-padding: 3px;
+}
+
+/* Gold Difference Chart Styles (Gold) */
+#goldDiffChart .chart-series-line.series0 {
+    -fx-stroke: #FFD700;
+    -fx-stroke-width: 2px;
+}
+#goldDiffChart .chart-line-symbol.series0 {
+    -fx-background-color: #FFD700, white;
+    -fx-background-insets: 0, 2;
+    -fx-padding: 3px;
+}

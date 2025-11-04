@@ -1,4 +1,5 @@
 @startuml
+scale 2.0
 !include style.puml
 skinparam arrowThickness 1.1
 skinparam arrowColor UI_COLOR_T4
@@ -13,8 +14,13 @@ Class HelpWindow
 Class ResultDisplay
 Class PersonListPanel
 Class PersonCard
+Class TeamListPanel
+Class TeamCard
 Class StatusBarFooter
 Class CommandBox
+Class PersonDetailWindow
+Class TeamStatsWindow
+Class StyledLabel
 }
 
 package Model <<Rectangle>> {
@@ -36,7 +42,16 @@ MainWindow *-down-> "1" PersonListPanel
 MainWindow *-down-> "1" StatusBarFooter
 MainWindow --> "0..1" HelpWindow
 
+' === Teams UI (added) ===
+MainWindow *-down-> "1" TeamListPanel
+MainWindow --> "0..1" TeamStatsWindow
+
+' === Persons UI (added) ===
+MainWindow --> "0..1" PersonDetailWindow
+
 PersonListPanel -down-> "*" PersonCard
+' === Teams UI (added) ===
+TeamListPanel -down-> "*" TeamCard
 
 MainWindow -left-|> UiPart
 
@@ -46,15 +61,29 @@ PersonListPanel --|> UiPart
 PersonCard --|> UiPart
 StatusBarFooter --|> UiPart
 HelpWindow --|> UiPart
+' === Teams UI (added) ===
+TeamListPanel --|> UiPart
+TeamCard --|> UiPart
+TeamStatsWindow --|> UiPart
+
+' === Persons UI (added) ===
+PersonDetailWindow --|> UiPart
 
 PersonCard ..> Model
 UiManager -right-> Logic
 MainWindow -left-> Logic
+' === Teams UI (added) ===
+TeamCard ..> Model
 
 PersonListPanel -[hidden]left- HelpWindow
 HelpWindow -[hidden]left- CommandBox
 CommandBox -[hidden]left- ResultDisplay
 ResultDisplay -[hidden]left- StatusBarFooter
+TeamListPanel -[hidden]left- TeamStatsWindow
+TeamStatsWindow -[hidden]left- PersonDetailWindow
+
+PersonCard *--> "*" StyledLabel
+TeamCard *--> "*" StyledLabel
 
 MainWindow -[hidden]-|> UiPart
 @enduml

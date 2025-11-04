@@ -10,11 +10,12 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import seedu.address.commons.exceptions.IllegalValueException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
+import seedu.address.model.person.Champion;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
+import seedu.address.model.person.Rank;
+import seedu.address.model.person.Role;
+import seedu.address.model.person.Stats;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -24,39 +25,57 @@ class JsonAdaptedPerson {
 
     public static final String MISSING_FIELD_MESSAGE_FORMAT = "Person's %s field is missing!";
 
+    private final String id;
     private final String name;
-    private final String phone;
-    private final String email;
-    private final String address;
+    private final String role;
+    private final String rank;
+    private final String champion;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
+    private final int wins;
+    private final int losses;
+    private final JsonAdaptedStats stats;
 
     /**
      * Constructs a {@code JsonAdaptedPerson} with the given person details.
      */
     @JsonCreator
-    public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
-            @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+    public JsonAdaptedPerson(@JsonProperty("id") String id,
+                             @JsonProperty("name") String name,
+                             @JsonProperty("role") String role,
+                             @JsonProperty("rank") String rank,
+                             @JsonProperty("champion") String champion,
+                             @JsonProperty("tags") List<JsonAdaptedTag> tags,
+                             @JsonProperty("stats") JsonAdaptedStats stats,
+                             @JsonProperty("wins") int wins,
+                             @JsonProperty("losses") int losses) {
+        this.id = id;
         this.name = name;
-        this.phone = phone;
-        this.email = email;
-        this.address = address;
+        this.role = role;
+        this.rank = rank;
+        this.champion = champion;
         if (tags != null) {
             this.tags.addAll(tags);
         }
+        this.stats = stats;
+        this.wins = wins;
+        this.losses = losses;
     }
 
     /**
      * Converts a given {@code Person} into this class for Jackson use.
      */
     public JsonAdaptedPerson(Person source) {
+        id = source.getId();
         name = source.getName().fullName;
-        phone = source.getPhone().value;
-        email = source.getEmail().value;
-        address = source.getAddress().value;
+        role = source.getRole().toString();
+        rank = source.getRank().toString();
+        champion = source.getChampion().toString();
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
                 .collect(Collectors.toList()));
+        stats = new JsonAdaptedStats(source.getStats());
+        wins = source.getWins();
+        losses = source.getLosses();
     }
 
     /**
@@ -65,45 +84,89 @@ class JsonAdaptedPerson {
      * @throws IllegalValueException if there were any data constraints violated in the adapted person.
      */
     public Person toModelType() throws IllegalValueException {
+        final Set<Tag> modelTags = toModelTags();
+        final String modelId = requireId();
+        final Name modelName = parseName();
+        final Role modelRole = parseRole();
+        final Rank modelRank = parseRank();
+        final Champion modelChampion = parseChampion();
+        final Stats modelStats = (stats != null) ? stats.toModelType() : new Stats();
+
+        return new Person(modelId, modelName, modelRole, modelRank, modelChampion,
+                modelTags, modelStats, wins, losses);
+    }
+
+    /**
+     * Converts JSON tags to model tags.
+     */
+    private Set<Tag> toModelTags() throws IllegalValueException {
         final List<Tag> personTags = new ArrayList<>();
         for (JsonAdaptedTag tag : tags) {
             personTags.add(tag.toModelType());
         }
+        return new HashSet<>(personTags);
+    }
 
+    /**
+     * Ensures the ID field is present.
+     */
+    private String requireId() throws IllegalValueException {
+        if (id == null) {
+            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, "ID"));
+        }
+        return id;
+    }
+
+    /**
+     * Parses and validates the Name field.
+     */
+    private Name parseName() throws IllegalValueException {
         if (name == null) {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Name.class.getSimpleName()));
         }
         if (!Name.isValidName(name)) {
             throw new IllegalValueException(Name.MESSAGE_CONSTRAINTS);
         }
-        final Name modelName = new Name(name);
-
-        if (phone == null) {
-            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Phone.class.getSimpleName()));
-        }
-        if (!Phone.isValidPhone(phone)) {
-            throw new IllegalValueException(Phone.MESSAGE_CONSTRAINTS);
-        }
-        final Phone modelPhone = new Phone(phone);
-
-        if (email == null) {
-            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Email.class.getSimpleName()));
-        }
-        if (!Email.isValidEmail(email)) {
-            throw new IllegalValueException(Email.MESSAGE_CONSTRAINTS);
-        }
-        final Email modelEmail = new Email(email);
-
-        if (address == null) {
-            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Address.class.getSimpleName()));
-        }
-        if (!Address.isValidAddress(address)) {
-            throw new IllegalValueException(Address.MESSAGE_CONSTRAINTS);
-        }
-        final Address modelAddress = new Address(address);
-
-        final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
+        return new Name(name);
     }
 
+    /**
+     * Parses and validates the Role field.
+     */
+    private Role parseRole() throws IllegalValueException {
+        if (role == null) {
+            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Role.class.getSimpleName()));
+        }
+        if (!Role.isValidRole(role)) {
+            throw new IllegalValueException(Role.MESSAGE_CONSTRAINTS);
+        }
+        return new Role(role);
+    }
+
+    /**
+     * Parses and validates the Rank field.
+     */
+    private Rank parseRank() throws IllegalValueException {
+        if (rank == null) {
+            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Rank.class.getSimpleName()));
+        }
+        if (!Rank.isValidRank(rank)) {
+            throw new IllegalValueException(Rank.MESSAGE_CONSTRAINTS);
+        }
+        return new Rank(rank);
+    }
+
+    /**
+     * Parses and validates the Champion field.
+     */
+    private Champion parseChampion() throws IllegalValueException {
+        if (champion == null) {
+            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT,
+                    Champion.class.getSimpleName()));
+        }
+        if (!Champion.isValidChampion(champion)) {
+            throw new IllegalValueException(Champion.MESSAGE_CONSTRAINTS);
+        }
+        return new Champion(champion);
+    }
 }

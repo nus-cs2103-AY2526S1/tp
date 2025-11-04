@@ -5,15 +5,22 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_CHAMPION_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_RANK_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_RANK_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_ROLE_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_ROLE_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandFailure;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
 import static seedu.address.logic.commands.CommandTestUtil.showPersonAtIndex;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 import static seedu.address.testutil.TypicalIndexes.INDEX_SECOND_PERSON;
+import static seedu.address.testutil.TypicalPersons.ALICE;
+import static seedu.address.testutil.TypicalPersons.BENSON;
 import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
+import static seedu.address.testutil.TypicalTeams.getTypicalAddressBookWithTeams;
 
 import org.junit.jupiter.api.Test;
 
@@ -25,8 +32,10 @@ import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.UserPrefs;
 import seedu.address.model.person.Person;
+import seedu.address.model.team.Team;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.TeamBuilder;
 
 /**
  * Contains integration tests (interaction with the Model) and unit tests for EditCommand.
@@ -55,11 +64,11 @@ public class EditCommandTest {
         Person lastPerson = model.getFilteredPersonList().get(indexLastPerson.getZeroBased());
 
         PersonBuilder personInList = new PersonBuilder(lastPerson);
-        Person editedPerson = personInList.withName(VALID_NAME_BOB).withPhone(VALID_PHONE_BOB)
+        Person editedPerson = personInList.withName(VALID_NAME_BOB).withRole(VALID_ROLE_BOB)
                 .withTags(VALID_TAG_HUSBAND).build();
 
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
-                .withPhone(VALID_PHONE_BOB).withTags(VALID_TAG_HUSBAND).build();
+                .withRole(VALID_ROLE_BOB).withTags(VALID_TAG_HUSBAND).build();
         EditCommand editCommand = new EditCommand(indexLastPerson, descriptor);
 
         String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
@@ -144,6 +153,93 @@ public class EditCommandTest {
                 new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB).build());
 
         assertCommandFailure(editCommand, model, Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+    }
+
+    @Test
+    public void execute_editPersonInTeam_updatesTeamAndPersonSuccessfully() {
+        Model modelWithTeams = new ModelManager(getTypicalAddressBookWithTeams(), new UserPrefs());
+
+        Person personToEdit = ALICE;
+        Person editedPerson = new PersonBuilder(personToEdit)
+                .withName(VALID_NAME_BOB)
+                .withRank(VALID_RANK_BOB)
+                .build();
+
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(editedPerson).build();
+        EditCommand editCommand = new EditCommand(Index.fromOneBased(1), descriptor);
+
+        Team originalTeam = modelWithTeams.getFilteredTeamList().get(0);
+        Team expectedTeam = new TeamBuilder(originalTeam)
+                .replacePerson(personToEdit, editedPerson)
+                .build();
+
+        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS,
+                Messages.format(editedPerson));
+
+        Model expectedModel = new ModelManager(getTypicalAddressBookWithTeams(), new UserPrefs());
+        expectedModel.setPerson(personToEdit, editedPerson);
+        expectedModel.setTeam(originalTeam, expectedTeam);
+        expectedModel.updateFilteredPersonList(Model.PREDICATE_SHOW_ALL_PERSONS);
+
+        assertCommandSuccess(editCommand, modelWithTeams, expectedMessage, expectedModel);
+    }
+
+    @Test
+    public void execute_editPersonInTeamWithDuplicateRole_throwsCommandException() {
+        Model modelWithTeams = new ModelManager(getTypicalAddressBookWithTeams(), new UserPrefs());
+
+        Person personToEdit = ALICE;
+        Person editedPerson = new PersonBuilder(personToEdit)
+                .withRole(BENSON.getRole().toString())
+                .build();
+
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(editedPerson).build();
+        EditCommand editCommand = new EditCommand(Index.fromOneBased(1), descriptor);
+        String expectedMessage = "Operation would result in duplicate roles in the team. "
+                + ALICE.getName() + " and " + BENSON.getName() + " both have the role: "
+                + editedPerson.getRole();
+
+        assertCommandFailure(editCommand, modelWithTeams, expectedMessage);
+    }
+
+    @Test
+    public void execute_editPersonInTeamWithDuplicateChampion_throwsCommandException() {
+        Model modelWithTeams = new ModelManager(getTypicalAddressBookWithTeams(), new UserPrefs());
+
+        Person personToEdit = ALICE;
+        Person editedPerson = new PersonBuilder(personToEdit)
+                .withChampion(BENSON.getChampion().toString())
+                .build();
+
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(editedPerson).build();
+        EditCommand editCommand = new EditCommand(Index.fromOneBased(1), descriptor);
+        String expectedMessage = "Operation would result in duplicate champions in the team. "
+                + ALICE.getName() + " and " + BENSON.getName() + " both play: "
+                + editedPerson.getChampion();
+
+        assertCommandFailure(editCommand, modelWithTeams, expectedMessage);
+    }
+
+    @Test
+    public void execute_editPersonNotInAnyTeam_onlyUpdatesPerson() {
+        Model model = new ModelManager(getTypicalAddressBookWithTeams(), new UserPrefs());
+        Person nonTeamPerson = new PersonBuilder().withName("Teamless")
+                .withRank(VALID_RANK_AMY)
+                .withRole(VALID_ROLE_AMY)
+                .withChampion(VALID_CHAMPION_AMY)
+                .build();
+        model.addPerson(nonTeamPerson);
+
+        Person editedPerson = new PersonBuilder(nonTeamPerson).withRank(VALID_RANK_BOB).build();
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(editedPerson).build();
+        EditCommand editCommand = new EditCommand(Index.fromOneBased(model.getFilteredPersonList().size()), descriptor);
+
+        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+        Model expectedModel = new ModelManager(model.getAddressBook(), new UserPrefs());
+        expectedModel.setPerson(nonTeamPerson, editedPerson);
+        expectedModel.updateFilteredPersonList(Model.PREDICATE_SHOW_ALL_PERSONS);
+
+        assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
     }
 
     @Test
