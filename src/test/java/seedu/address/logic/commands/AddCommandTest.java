@@ -10,6 +10,7 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -157,6 +158,48 @@ public class AddCommandTest {
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
         }
+
+        @Override
+        public int getPersonListSize() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateSortedPersonList(Comparator<Person> comparator) {
+            throw new AssertionError("This method should not be called.");
+
+        }
+
+        @Override
+        public ObservableList<Person> getSortedPersonList() {
+            throw new AssertionError("This method should not be called.");
+
+        }
+
+        @Override
+        public void updateDisplayList(Comparator<Person> comparator) {
+            throw new AssertionError("This method should not be called.");
+
+        }
+
+        @Override
+        public void updateDisplayList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+
+        }
+
+        @Override
+        public ObservableList<Person> getDisplayList() {
+            throw new AssertionError("This method should not be called.");
+
+        }
+
+        @Override
+        public void clearSorting() {
+            throw new AssertionError("This method should not be called.");
+
+        }
+
     }
 
     /**
@@ -193,6 +236,11 @@ public class AddCommandTest {
         public void addPerson(Person person) {
             requireNonNull(person);
             personsAdded.add(person);
+        }
+
+        @Override
+        public void updateDisplayList(Predicate<Person> predicate) {
+            // do nothing
         }
 
         @Override

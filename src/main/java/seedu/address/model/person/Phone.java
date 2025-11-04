@@ -11,8 +11,22 @@ public class Phone {
 
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+        "Phone numbers should contain only digits and spaces, "
+        + "must start and end with digits, have at least 3 digits, and must not exceed 50 characters.";
+
+    /*
+    * Allows digits and single or multiple inner spaces.
+    * No leading/trailing spaces.
+    * Total length between 3 and 50 characters.
+    */
+    public static final String VALIDATION_REGEX = "^(?=([0-9 ]*[0-9]){3})[0-9][0-9 ]{0,48}[0-9]$";
+
+    /*
+    * Prefix version: allows only digits, no spaces.
+    * Between 1 and 50 digits.
+    */
+    public static final String PREFIX_VALIDATION_REGEX = "^\\d{1,50}$";
+
     public final String value;
 
     /**
@@ -23,14 +37,21 @@ public class Phone {
     public Phone(String phone) {
         requireNonNull(phone);
         checkArgument(isValidPhone(phone), MESSAGE_CONSTRAINTS);
-        value = phone;
+        value = phone.trim();
     }
 
     /**
      * Returns true if a given string is a valid phone number.
      */
     public static boolean isValidPhone(String test) {
-        return test.matches(VALIDATION_REGEX);
+        return test.trim().matches(VALIDATION_REGEX);
+    }
+
+    /**
+     * Returns true if given string is a valid phone prefix
+     */
+    public static boolean isValidPhonePrefix(String test) {
+        return test.matches(PREFIX_VALIDATION_REGEX);
     }
 
     @Override

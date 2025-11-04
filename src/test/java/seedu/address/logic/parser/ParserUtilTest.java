@@ -2,9 +2,12 @@ package seedu.address.logic.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_INDEX;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDICES_THREE_PERSONS;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -18,6 +21,7 @@ import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Region;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
@@ -54,6 +58,26 @@ public class ParserUtilTest {
 
         // Leading and trailing whitespaces
         assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("  1  "));
+    }
+
+    @Test
+    public void parseIndices_invalidInput_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices("1 a b"));
+    }
+
+    @Test
+    public void parseIndices_outOfRangeInput_throwsParseException() {
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDEX, ()
+                -> ParserUtil.parseIndices("1" + Long.toString(Integer.MAX_VALUE + 1)));
+    }
+
+    @Test
+    public void parseIndices_validInput_success() throws Exception {
+        // No whitespaces
+        assertEquals(INDICES_THREE_PERSONS, ParserUtil.parseIndices("3 2 1"));
+
+        // Leading and trailing whitespaces, with extra whitespaces between numbers
+        assertEquals(INDICES_THREE_PERSONS, ParserUtil.parseIndices("  3 2  1 "));
     }
 
     @Test
@@ -149,6 +173,23 @@ public class ParserUtilTest {
     }
 
     @Test
+    public void parseRegion_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseRegion((String) null));
+    }
+
+    @Test
+    public void parseRegion_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseRegion("UNKNOWN_REGION"));
+    }
+
+    @Test
+    public void parseRegion_validValueWithoutWhitespace_returnsRegion() throws Exception {
+        String validRegion = "WOODLANDS";
+        Region expectedRegion = new Region(validRegion);
+        assertEquals(expectedRegion, ParserUtil.parseRegion(validRegion));
+    }
+
+    @Test
     public void parseTag_null_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> ParserUtil.parseTag(null));
     }
@@ -192,5 +233,48 @@ public class ParserUtilTest {
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    @Test
+    public void parseKeywords_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseKeywords(null, PREFIX_NAME));
+    }
+
+    @Test
+    public void parseKeywords_multipleValidFullKeywords_returnsKeywordSet() throws Exception {
+        Set<KeywordMatch> actualKeywordSet = ParserUtil.parseKeywords(
+                "Amy Rachel", PREFIX_NAME);
+        Set<KeywordMatch> expectedKeywordSet = Set.of(
+                new KeywordMatch("Amy", false),
+                new KeywordMatch("Rachel", false));
+        assertEquals(expectedKeywordSet, actualKeywordSet);
+    }
+
+    @Test
+    public void parseKeywords_multipleValidPrefixKeywords_returnsKeywordSet() throws Exception {
+        Set<KeywordMatch> actualKeywordSet = ParserUtil.parseKeywords(
+                "A% Rac%", PREFIX_NAME);
+        Set<KeywordMatch> expectedKeywordSet = Set.of(
+                new KeywordMatch("A", true),
+                new KeywordMatch("Rac", true));
+        assertEquals(expectedKeywordSet, actualKeywordSet);
+    }
+
+    @Test
+    public void parseKeywords_invalidPrefixKeywords_throwsParseException() throws Exception {
+        assertThrows(ParseException.class, () -> ParserUtil.parseKeywords("%", PREFIX_NAME));
+        assertThrows(ParseException.class, () -> ParserUtil.parseKeywords("%%", PREFIX_NAME));
+
+        assertThrows(ParseException.class, () -> ParserUtil.parseKeywords("%", PREFIX_EMAIL));
+        assertThrows(ParseException.class, () -> ParserUtil.parseKeywords("%%", PREFIX_EMAIL));
+    }
+
+    @Test
+    public void parseKeyword_addressWithPrefixSymbol_returnsNonPrefixKeywordSet() throws Exception {
+        Set<KeywordMatch> actualKeywordSet = ParserUtil.parseKeywords(
+                "Test%", CliSyntax.PREFIX_ADDRESS);
+        Set<KeywordMatch> expectedKeywordSet = Set.of(
+                new KeywordMatch("Test%", false));
+        assertEquals(expectedKeywordSet, actualKeywordSet);
     }
 }

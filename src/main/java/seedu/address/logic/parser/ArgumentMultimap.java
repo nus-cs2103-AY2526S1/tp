@@ -1,7 +1,7 @@
 package seedu.address.logic.parser;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,7 +20,7 @@ import seedu.address.logic.parser.exceptions.ParseException;
 public class ArgumentMultimap {
 
     /** Prefixes mapped to their respective arguments**/
-    private final Map<Prefix, List<String>> argMultimap = new HashMap<>();
+    private final Map<Prefix, List<String>> argMultimap = new LinkedHashMap<>();
 
     /**
      * Associates the specified argument value with {@code prefix} key in this map.
@@ -55,6 +55,11 @@ public class ArgumentMultimap {
         return new ArrayList<>(argMultimap.get(prefix));
     }
 
+    public List<Prefix> getAllPrefixes() {
+        return new ArrayList<>(argMultimap.keySet());
+
+    }
+
     /**
      * Returns the preamble (text before the first valid prefix). Trims any leading/trailing spaces.
      */
@@ -74,5 +79,16 @@ public class ArgumentMultimap {
         if (duplicatedPrefixes.length > 0) {
             throw new ParseException(Messages.getErrorMessageForDuplicatePrefixes(duplicatedPrefixes));
         }
+    }
+
+    /**
+     * Returns true if there are no values after prefixes
+     * @param prefixes
+     * @throws ParseException
+     */
+    public boolean verifyNoValueAfterPrefixes(Prefix... prefixes) {
+        return Stream.of(prefixes).distinct().map(prefix -> this.getAllValues(prefix))
+                .flatMap(x -> x.stream())
+                .filter(x -> !x.isEmpty()).count() < 1;
     }
 }

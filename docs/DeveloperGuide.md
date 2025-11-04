@@ -9,6 +9,7 @@ title: Developer Guide
 
 ## **Acknowledgements**
 
+* Used in the definition of natural sort order in the glossary https://en.wikipedia.org/wiki/Natural_sort_order
 * {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
 
 --------------------------------------------------------------------------------------------------------------------
@@ -155,6 +156,86 @@ Classes used by multiple components are in the `seedu.address.commons` package.
 
 This section describes some noteworthy details on how certain features are implemented.
 
+### Find command
+
+#### Current Implementation
+The `FindCommand` supports filtering the persons by certain attribute keywords. Keywords for a given prefix will only
+match the attribute corresponding to the given prefix. Keywords can either be **words**, which match only full words in
+the attribute, or **prefixes**, which match any word's prefix in the attribute. Multiple keywords can be used for each
+attribute and each additional attribute included further narrows the search space (similar to AND logic).
+
+How the `FindCommand` works:
+1. Takes in a list of keywords for each attribute.
+2. For each attribute, parses keywords to distinguish prefix and full-word keywords. Prefix keywords end with a `%`.
+3. Keywords undergo validation to ensure they are either valid words or prefixes depending on the attribute.
+4. This set of keywords form one `StrAttrContainsKeywords` predicate.
+5. The collective list of predicates is passed to `ChainedPredicate`, which acts like an `AND` logic operator.
+This is the final predicate used to filter persons.
+
+You can use the activity diagram below to understand the logic flow of FindCommand parsing.
+![FindActivityDiagram](images/FindActivityDiagram.png)
+
+Use the below given sequence diagram for how it is implemented and interacts with `Model`.
+
+![FindSequenceDiagram](images/FindSequenceDiagram.png)
+
+### Closest command
+
+#### Current Implementation
+Currently the closest command takes advantage of the Sort command's execution to sort the people by distance to a region and to generate a Command Result.
+As such it is heavily dependent on the Sort command's implementation.
+
+It also uses the StrAttrContainsKeywords Predicate class that the Find command uses.
+
+![ClosestCommandClassDiagram](images/ClosestCommandClassDiagram.png)
+
+### Sort command parsing
+
+#### Current Implementation
+The `SortCommandParser` supports sorting using one or more prefixes.
+Each prefix corresponds to an attribute in the `Person` model (name, phone, address, etc.)
+
+How the `SortCommandParser` works:
+1. Takes in a list of prefixes.
+2. Iterates through each prefix and builds a comparator chain using Java's
+`Comparator` interface.
+   * For the first prefix, `comparing(...)` is used to initialise a new comparator
+   * For subsequent prefixes, `thenComparing(...)` is called to chain additional comparators
+3. The resulting `personComparator` compares the attribute in the order the prefixes appear in the command.
+
+Below is a given sequence diagram showing how `SortCommandParser` constructs the comparator incrementally.
+
+![SortSequenceDiagram.png](images/SortSequenceDiagram.png)
+
+### Command History
+
+#### Current Implementation
+Command history tracks all commands entered during the current session and allows users to navigate through previously
+entered commands using the `UP` and `DOWN` arrow keys. The command history is managed by the `CommandHistory` class and accessed
+through the `Logic` component.
+
+How adding commands to `CommandHistory` works:
+1. The `CommandBox` class listens for an `ENTER` key press
+2. The `MainWindow#executeCommand` method is called
+3. If the command entered was valid, the command text is passed to `Logic#addCommand`
+4. `Logic#addCommand` in turn calls `CommandHistory#addCommand` and the command is added to the command history
+
+Below is a given sequence diagram illustrating how commands are added to the command history:
+
+![CommandExecutionSequenceDiagram](images/CommandExecutionSequenceDiagram.png)
+
+How the `CommandHistory` navigation works:
+1. The MainWindow class listens for an `UP` or `DOWN` key press
+2. Depending on which key is pressed, the `getNextCommand` or `getPreviousCommand` method is called by `Logic`
+3. After `MainWindow` has received the corresponding command, `Logic` then retrieves the full command history through
+`getCommandHistory`
+4. The Key press event is then consumed within `MainWindow`
+
+Below is a given sequence diagram illustrating how the command history navigation is
+executed through the Logic component:
+
+![CommandHistorySequenceDiagram](images/CommandHistorySequenceDiagram.png)
+
 ### \[Proposed\] Undo/redo feature
 
 #### Proposed Implementation
@@ -243,7 +324,18 @@ _{more aspects and alternatives to be added}_
 
 _{Explain here how the data archiving feature will be implemented}_
 
+### Autocomplete
+Autocomplete consists of three classes:
+1. ghost (UI): interacts with commandTextField, manages showing and hiding of suggestion under commandBox.
+2. autoCompleteParser(interface): interface for ghost to obtain suggestion, and substrings of suggestions to display.
+Segregates ghost from low-level logic items, such as supplier, and other command items, and vice versa.
+3. autoCompleteSupplier(logic): logic class that interacts with the other logic classes, such as commands, to produce
+suggestions for ghost to use. It is only associated with the interface to keep minimum knowledge of the UI.
 
+<img src="images/AutoComplete-sequence.png" width="850" />
+<img src="images/AutoComplete-activity-diagram-main.png" width="550" />
+<img src="images/Autocomplete-parser-activity-diagram.png" width="850" />
+<img src="images/Autocomplete-class-diagram.png" width="350" />
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Documentation, logging, testing, configuration, dev-ops**
@@ -260,29 +352,43 @@ _{Explain here how the data archiving feature will be implemented}_
 
 ### Product scope
 
-**Target user profile**:
+**Target User profile**:
 
-* has a need to manage a significant number of contacts
-* prefer desktop apps over other types
-* can type fast
-* prefers typing to mouse interactions
-* is reasonably comfortable using CLI apps
+1. Social services dispatcher or coordinator that prefer CLI over GUI.
+2. They enjoy shortcuts so commands can be performed quickly even while on a call.
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**:
 
+1. Manages a database of social workers and beneficiaries.
+2. Ability to find the closest worker to beneficiary.
+3. Upgraded Find command with additive filters and a wider range of filters, including prefix matching.
+4. Sorting for all attributes for volunteers and beneficiaries, with additive comparators.
+5. Autocomplete for commands to speed up processes.
+6. Command history and reusing past commands.
+7. Command Undo to reverse commands (not implemented yet).
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
+| Priority | As a …​                    | I want to …​                                    | So that I can…​                                                                       |
+|----------|----------------------------|-------------------------------------------------|---------------------------------------------------------------------------------------|
+| `* * *`  | user                       | delete beneficiaries/volunteers                 |                                                                                       |
+| `* * *`  | user                       | add beneficiaries/volunteers                    |                                                                                       |
+| `* * *`  | user                       | update beneficiaries/volunteers                 |                                                                                       |
+| `* * *`  | user                       | view list of beneficiaries'/volunteers' details |                                                                                       |
+| `* * `   | user                       | recall a previous command                       | quickly reuse or edit a previously used command                                       |
+| `* *`    | careless person            | see a confirmation tab when deleting a contact  | prevent accidentally deleting someone wrongly.                                        |
+| `* *`    | careless person            | undo a previous command                         | prevent permanent data loss due to mistype or wrong command used.                     |
+| `* *`    | forgetful person           | filter people by partial keywords               | easily find the right person even if I don't remember their exact name or email.      |
+| `* *`    | forgetful person           | autocomplete commands as I type                 | easily key in the correct format even without checking the guide.                     |
+| `* *`    | fast typer                 | autocomplete commands as I type                 | increase speed that I execute commands.                                               |
+| `* *`    | social service coordinator | filter people staying in a district or region   | easily identify people to dispatch to that region.                                    |
+| `* *`    | social service coordinator | find the closest volunteers to a beneficiary    | assign volunteers to beneficiaries quickly or react to emergencies.                   |
+| `* *`    | social service coordinator | view detailed information about beneficiaries   | inform social workers and provide them a summary of how to approach them effectively. |
+| `* *`    | social service coordinator | group certain social workers in teams           | search for social workers easily by their groups.                                     |
+
+
 
 *{More to be added}*
 
@@ -290,43 +396,166 @@ Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unli
 
 (For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
 
-**Use case: Delete a person**
+**Use case: UC01 - Add a person**
 
-**MSS**
+**MSS:**
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+1.  User requests to add a person with specified details.
+2.  AddressBook adds the person to list of persons.
 
     Use case ends.
 
-**Extensions**
+**Extensions:**
+* 1a. The added person's details are invalid/missing.
+
+    * 1a1. AddressBook shows an error.
+
+      Use case ends.
+
+
+* 1b. The person to be added already exists in the list.
+
+    * 1b1. AddressBook shows an error.
+
+      Use case ends.
+
+**Use case: UC02 - List persons**
+
+**MSS:**
+
+1.  User requests to list persons.
+2.  AddressBook shows a list of persons.
+
+**Extensions:**
 
 * 2a. The list is empty.
+    * 2a1. AddressBook tells user list is empty.
 
-  Use case ends.
+      Use case ends.
 
-* 3a. The given index is invalid.
+**Use case: UC03 - Delete person(s)**
 
-    * 3a1. AddressBook shows an error message.
+**MSS:**
+1. User requests to <u>list persons (UC02)</u>.
+2. User requests to delete specific person(s) in the list.
+3. AddressBook deletes the person.
 
-      Use case resumes at step 2.
+   Use case ends.
+
+**Extensions:**
+
+* 2a. Invalid/missing identifier(s) for person(s) to delete.
+
+    * 2a1. AddressBook shows an error.
+
+      Use case resumes from step 2.
+
+**Use case: UC04 - Update person's details**
+
+1. User requests to <u>list persons (UC02)</u>.
+2. User requests to update person with new details.
+3. AddressBook updates the person's details.
+4. AddressBook shows the updated details.
+
+   Use case ends.
+
+**Extensions:**
+* 2a. The identifier does not match any existing person, or is missing.
+
+    * 2a1. AddressBook shows an error.
+
+      Use case resumes from step 2.
+
+
+* 2b. The new details are invalid.
+
+    * 2b1. AddressBook shows an error.
+
+      Use case resumes from step 2.
+
+**Use case: UC05 - Find persons by keywords**
+
+1. User requests to find person with a set of keywords for each attribute.
+2. AddressBook shows a filtered list of persons matching requirements.
+
+    Use case ends.
+
+**Extensions:**
+* 1a. The keyword provided is invalid for that attribute.
+    * 1a1. AddressBook shows an error.
+
+      Use case ends
+
+**Use case: UC06 - Sort persons by attributes**
+
+1. User requests to <u>find persons(UC05)</u>.
+2. User requests to sort displayed persons by certain attribute.
+3. AddressBook shows a sorted list of persons.
+
+   Use case ends.
+
+**Use case: UC07 - Find closest volunteers to beneficiary**
+
+1. User requests to <u>find persons(UC05)</u> to find a beneficiary.
+2. User requests to find the volunteers closest to a specified beneficiary.
+3. AddressBook shows a list of volunteers sorted by closeness.
+
+   Use case ends.
+
+**Extensions:**
+* 2a. Invalid/missing identifier for beneficiary.
+
+    * 2a1. AddressBook shows an error.
+
+      Use case resumes from step 2.
+
+**Use case: UC08 - Recall previous command**
+
+1. User executes some command.
+2. User requests to cycle to a previous command.
+3. AddressBook selects the previous command for user and displays command history.
+4. User chooses a selected recalled command.
+
+   Use case ends.
+
+**Use case: UC09 - Autocomplete command**
+
+1. User partially types a command word.
+2. AddressBook shows an autocomplete suggestion.
+3. User accepts the suggested autocomplete.
+4. AddressBook inserts the suggestion.
+5. AddressBook stops displaying suggestion.
+
+   Use case ends.
+
+**Extensions:**
+* 2a. User ignores the suggestion and continues typing.
+
+   Use case resumes from step 5.
 
 *{More to be added}*
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
+1. Should run on Windows, macOS, Linux as long as Java17+ is installed, with no OS-specific setup.
+2. Should start up to a usable prompt on a mid-range laptop with ~10k contacts with reasonable latency.
+3. Should feel snappy: typical commands (add/view/update/delete) should complete in 2 seconds.
+4. Should show autocomplete suggestions almost instantly.
+5. Should display clear error messages that say what went wrong and how to fix it.
+6. Should validate inputs and no two contacts should have both the same name and phone number.
+7. Should only be for local use, no internet is required.
+8. Should be tailored towards navigating with keyboard.
 
 *{More to be added}*
 
 ### Glossary
-
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
+* **CLI**: Command Line Interface
+* **GUI**: Graphical User Interface
+* **API**: Application Programming Interface
+* **Beneficiary**: Person who benefits from the social service.
+* **Volunteer**: Person who provides social service to beneficiaries.
+* **Social service coordinator**: Person who manages dispatching of social service workers to beneficiaries.
+* **Natural sort order**: Ordering of strings in alphabetical order, except that single- and multi-digit numbers are treated atomically, i.e. as if they were a single character, and compared between themselves by their actual numerical values.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -354,7 +583,7 @@ testers are expected to do more *exploratory* testing.
    1. Re-launch the app by double-clicking the jar file.<br>
        Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
+
 
 ### Deleting a person
 
@@ -365,18 +594,164 @@ testers are expected to do more *exploratory* testing.
    1. Test case: `delete 1`<br>
       Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
 
+   1. Test case: `delete 1 2`<br>
+      Expected: First and second contacts are deleted from the list. Details of the deleted contacts shown in the status message. Timestamp in the status bar is updated.
+
    1. Test case: `delete 0`<br>
       Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
 
    1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
       Expected: Similar to previous.
 
-1. _{ more test cases …​ }_
+
+
+### Finding a person
+1. Finding a person while all persons are being shown
+   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+   2. Test case: `find n/John`<br>
+    Expected: Only contacts whose names start with "John" appear in the list.
+   The status bar at the bottom shows what it is finding by.
+   3. Test case: `find n/John t/volunteer`
+    Expected: Only contacts with the name "John" and "volunteer" tag appear.
+   The status bar at the bottom shows what it is finding by.
+   4. Test case: `find n/`<br>
+    Expected: The list does not change. Error details shown in the status message. Status bar remains the same.
+   5. Other find commands to try: `find p/PHONE_KEYWORDS`, `find a/ADDRESS_KEYWORDS`, `...`(where ..._KEYWORDS are the respective inputs for the attribute)
+
+
+
+### Sorting the list
+1. Sorting a list while all persons are being shown
+   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+   2. Test case: `sort n/`<br>
+   Expected: Contacts are rearranged alphabetically by name in the list. The status bar at the bottom shows it is sorted by name.
+   3. Test case: `sort n/123`<br>
+   Expected: Similar to previous.
+   4. Test case: `sort t/ n/`<br>
+   Expected: Contacts are grouped by tags (beneficiary before volunteer), then alphabetically by name. The status bar at
+   the bottom shows it is sorted by tags and name.
+   5. Test case: `sort`<br>
+   Expected: The list does not change. Error details are shown in the status message. Status bar remains the same.
+   6. Other sort commands to try: `sort a/`, `sort r/`<br>
+   Expected: Contacts are sorted by their attribute in natural sort order.
+
+### Autocomplete
+1. Typing in any command in the CLI
+   1. Type `a` then press **Tab**. <br>
+   Expected: Autocompletes to `add`.
+   2. Type `add` and **Space** and then press **Tab**. <br>
+   Expected: Autocompletes to `add n/`
+   3. After typing `add n/`, type "John" as an input. Then, type **Space** and press **Tab**. <br>
+   Expected: Autocompletes to `add n/John p/`
+   4. note: autocomplete covers all command words. It covers parameters autocompletion for add, sort and edit.
+
+### Command History
+1. Cycling through any past commands
+   1. Prerequisites: Restart application to clear command history. Enter `list`, then `find n/Alex`, then `sort n/`.
+   2. Press the ↑ **Up**. <br>
+   Expected: `sort n/` appears in the CLI. Command history appears with a pointer to the most recent command.
+   3. Press the ↑ **Up**. <br>
+   Expected: `list` appears in the CLI. Pointer in command history points to `list`
+   4. Press the ↓ **Down**. <br>
+   Expected: `sort n/` appears in the CLI. Pointer in command history points to `sort n/`.
+   5. Enter a new command `find n/John` and press **enter** to execute it. Press ↑ **Up**. <br>
+   Expected: `find n/John` appears in the CLI. Pointer in command history points to `find n/John`.
+
 
 ### Saving data
 
-1. Dealing with missing/corrupted data files
+1. Dealing with missing data files
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+   1. Prerequisites: Ensure the data folder exists but the data file `data/addressbook.json` is missing.
+   2. Launch CareLink. <br>
+   Expected: A new data file should be created when changes are made.
 
-1. _{ more test cases …​ }_
+1. Dealing with corrupted data file
+   1. Prerequisites: Ensure the data file is corrupted by opening `data/addressbook.json` and modifying it contain invalid
+   JSON format. <br>
+   2. Launch CareLink. <br>
+   Expected: The contact list will be cleared.
+3. Dealing with invalid input
+   1. Prerequisites: Ensure the data file contains invalid input such as giving someone both
+    beneficiary and volunteer tags.
+   2. Launch CareLink. <br>
+   Expected: The contact list will be cleared.
+   3. Fix it by removing one of the invalid values such as one of the tags.
+
+
+--------------------------------------------------------------------------------------------------------------------
+
+## **Appendix: Effort**
+
+This project has developed a small set of features, however we placed extra emphasis to develop them with code quality, software engineering principles and patterns in mind.
+
+These features were developed with many considerations in mind to face challenges we faced. Here is a summary:
+
+### **Find Command with additive filters**
+**Challenge faced:**
+If the Predicate::and method is used to combine predicates, while the command can successfully run, it becomes much more difficult to test since equality of FindCommands should be determined by the equality of predicates, but Predicate equality is mainly referential.
+
+**Solved by:**
+To increase testability, a custom subclass ChainedPredicate was created to override equality of predicates such that it is no longer referential and depends on its constituent predicates. This allows for easier testing of the FindCommand parser.
+
+### **Region model**
+**Challenge faced:**
+In order to get the closest volunteer and beneficiary, we needed a way to check the distance between them and the address attribute was inadequate for this job.
+
+**Solved by:**
+To calculate distance, an adjacency matrix is instantiated through BFS along with a Valid Region enum, allowing for dynamic updates to region adjacency in the future.
+
+### **Command History**
+**Challenge faced:**
+Pressing UP/DOWN key for the first time does not render the most recent command. Thus, it was important to determine whether a key press was the first.
+
+**Solved by:**
+This was solved through the isInitialPress method of CommandHistory. When a command is added, the queueIndex is set to -1, indicating the next key press should retrieve the most recent command. isInitialPress essentially acts as a boolean flag by checking if the current queueIndex is equal to -1, in which case the command history should retrieve the most recent command.
+
+**Challenge faced:**
+To prevent the command history from becoming too big and overflowing the result display, the number of commands needed to be limited. Additionally, it made more sense for the most recent command to be on top.
+
+**Solved by:**
+Store the command history in a queue and check if the queue is "full" in which case the oldest command would be polled out. Then, to display the command history, create a list from the queue and reverse the list such that the most recent command would be the first in the list.
+
+### **Sort**
+**Challenge faced:**
+Making sort work for different types of cases for example instead of lexicographical order, sort had to work in a intuitive way for humans to order things.
+
+**Solved by:**
+Creating our own comparator to compare two strings, using Natural Order
+
+### **Autocomplete**
+**Challenge faced:**
+Dependency design and Segregation of Functions in autocomplete was challenging. The first iteration had high coupling between classes across several packages. When implementing autocomplete for parameters, it was difficult to seperate the text field into different situations to design branching conditions.
+
+**Solved by:**
+We managed to seperate the functional parts of autocomplete, and designed three seperate classes that minimised coupling. Debug mode was also used to stepped through the program to fix the boundary cases of text inputs.
+
+--------------------------------------------------------------------------------------------------------------------
+
+## **Appendix: Planned Enhancements**
+
+Team size: 5
+
+1. **Command history deletes current command**: Currently, when a command is being typed out and either the `UP` or
+   `DOWN` key is pressed, the current command typed out gets lost. We plan to temporarily store the typed command in the
+   command history.
+2. **Command history key selecting autocomplete suggestion**: When the command has a autocomplete suggestion,
+   pressing `UP` or `DOWN` key selects the autocomplete suggestion. As this is caused by the default behaviour of the
+   JavaFX label, we plan to override this behaviour so that only command history has control over the
+`UP` or `DOWN` key.
+3. **Autocomplete blocks "enter" from sending the command**: The autocompleted prefix suggestion lingers until the next
+`SPACE` press. A valid command such as `sort n/` may thus require 2 enter presses. We plan to get rid of the suggestion
+once a valid command has been typed fully.
+4. **Shortcut for accessing the CLI for UI**: Clicking the copy button on the contact person's information will exit
+the CLI. We plan to have a keyboard shortcut to access the CLI.
+5. **Unable to add 2 people of the same name**: We have disabled the feature of adding 2 people of the same name to
+avoid duplicate contacts. We plan to do duplicate checks based on phone and email.
+6. **Find command does not have a default filter option**: We plan to allow the find function to have a default search e.g `find KEYWORDS...` which will search the keyword across all attributes
+7. **Allow closest and sort command to be additive**: Currently, the sort command and closest command override each other's order. We plan to make proximity-based sorting be additive with sorting based on other attributes,
+so users can sort by proximity, then by name, for example.
+8. **Make some parameters optional for add**: Attributes like email and address could be made optional, with a UI that shows it was intentionally left empty.
+This would better suit real-world use cases where not all information may be available at the time of addition.
+9. **Allow multiple phone numbers**: In real life, people may have multiple phone numbers (e.g. personal, office).
+This would allow users to store more complete contact information, so they can reach the contact through a secondary number in an emergency.
