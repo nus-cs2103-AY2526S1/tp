@@ -2,13 +2,17 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.followup.FollowUp;
 import seedu.address.model.tag.Tag;
+import seedu.address.model.transaction.Transaction;
 
 /**
  * Represents a Person in the address book.
@@ -24,17 +28,36 @@ public class Person {
     // Data fields
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final List<Transaction> transactions = new ArrayList<>();
+    private final List<FollowUp> followUps = new ArrayList<>();
 
     /**
-     * Every field must be present and not null.
+     * Every field except address must be present and not null.
+     * Address can be null.
      */
     public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+        requireAllNonNull(name, phone, email, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+    }
+
+    /**
+     * Every field except address must be present and not null.
+     * Address can be null. Includes transactions.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags,
+                  List<Transaction> transactions, List<FollowUp> followUps) {
+        requireAllNonNull(name, phone, email, tags, transactions);
+        this.name = name;
+        this.phone = phone;
+        this.email = email;
+        this.address = address;
+        this.tags.addAll(tags);
+        this.transactions.addAll(transactions);
+        this.followUps.addAll(followUps);
     }
 
     public Name getName() {
@@ -62,21 +85,49 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns an immutable transaction list, which throws {@code UnsupportedOperationException}
+     * if modification is attempted.
+     */
+    public List<Transaction> getTransactions() {
+        return Collections.unmodifiableList(transactions);
+    }
+
+    /**
+     * Returns an immutable transaction list, which throws {@code UnsupportedOperationException}
+     * if modification is attempted.
+     */
+    public List<FollowUp> getFollowUps() {
+        return Collections.unmodifiableList(followUps);
+    }
+
+    /**
+     * Returns true if both persons have the same name and same phone or same email.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
         if (otherPerson == this) {
             return true;
         }
-
-        return otherPerson != null
-                && otherPerson.getName().equals(getName());
+        return otherPerson != null && isSameContactDetails(otherPerson);
     }
 
     /**
-     * Returns true if both persons have the same identity and data fields.
-     * This defines a stronger notion of equality between two persons.
+     * Returns true if both persons have the same email or phone number.
+     */
+    public boolean isSameContactDetails(Person otherPerson) {
+        boolean sameEmail = otherPerson.getEmail().equals(this.getEmail());
+        boolean samePhone = otherPerson.getPhone().equals(this.getPhone());
+        return sameEmail || samePhone;
+    }
+
+    /**
+     * Returns true if both persons have the same identity fields.
+     * Two persons are considered equal if they have the same name (case-insensitive) and
+     * either the same phone number or the same email (case-insensitive).
+     * Note: Address and tags are not considered in equality comparison.
+     *
+     * @param other The object to compare with.
+     * @return True if the other object is a Person with matching identity fields, false otherwise.
      */
     @Override
     public boolean equals(Object other) {
@@ -93,7 +144,7 @@ public class Person {
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
+                && Objects.equals(address, otherPerson.address)
                 && tags.equals(otherPerson.tags);
     }
 
@@ -111,7 +162,7 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("transactions", transactions)
                 .toString();
     }
-
 }

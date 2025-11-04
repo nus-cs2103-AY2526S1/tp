@@ -10,13 +10,14 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names should only contain alphanumeric characters, spaces, slashes (/), hyphens (-), "
+            + "and apostrophes ('), and it should not be blank";
 
     /*
      * The first character of the address must not be a whitespace,
      * otherwise " " (a blank string) becomes a valid input.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} /'-]*";
 
     public final String fullName;
 
@@ -38,7 +39,6 @@ public class Name {
         return test.matches(VALIDATION_REGEX);
     }
 
-
     @Override
     public String toString() {
         return fullName;
@@ -56,7 +56,28 @@ public class Name {
         }
 
         Name otherName = (Name) other;
-        return fullName.equals(otherName.fullName);
+        return fullName.equalsIgnoreCase(otherName.fullName);
+    }
+
+    /**
+     * Returns true if both names have the same value, ignoring case differences.
+     * This provides a case-insensitive comparison between two Name objects.
+     *
+     * @param other The object to compare with.
+     * @return True if the other object is a Name with the same value (ignoring case), false otherwise.
+     */
+    public boolean equalsIgnoreCase(Object other) {
+        if (other == this) {
+            return true;
+        }
+
+        // instanceof handles nulls
+        if (!(other instanceof Name)) {
+            return false;
+        }
+
+        Name otherName = (Name) other;
+        return fullName.equalsIgnoreCase(otherName.fullName);
     }
 
     @Override

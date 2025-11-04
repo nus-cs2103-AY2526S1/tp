@@ -21,6 +21,11 @@ import seedu.address.model.tag.Tag;
 public class ParserUtil {
 
     public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
+    public static final String MESSAGE_INVALID_TRANSACTION_AMOUNT = "Transaction amount must be non-zero, "
+            + "cannot be greater than $100,000 and lesser than -$100,000 (values are rounded off to 2 decimal places)";
+    public static final String MESSAGE_INVALID_TRANSACTION_FORMAT = "Transaction amount MUST be strictly NUMERICAL "
+            + "and NON-ZERO.";
+    public static final String MESSAGE_EXCEED_MAX_CHAR = "Character count of 250 was exceeded for: %1$s!";
 
     /**
      * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
@@ -44,6 +49,11 @@ public class ParserUtil {
     public static Name parseName(String name) throws ParseException {
         requireNonNull(name);
         String trimmedName = name.trim();
+
+        if (isTooLong(trimmedName)) {
+            throw new ParseException(String.format(MESSAGE_EXCEED_MAX_CHAR, "Name"));
+        }
+
         if (!Name.isValidName(trimmedName)) {
             throw new ParseException(Name.MESSAGE_CONSTRAINTS);
         }
@@ -74,6 +84,11 @@ public class ParserUtil {
     public static Address parseAddress(String address) throws ParseException {
         requireNonNull(address);
         String trimmedAddress = address.trim();
+
+        if (isTooLong(trimmedAddress)) {
+            throw new ParseException(String.format(MESSAGE_EXCEED_MAX_CHAR, "Address"));
+        }
+
         if (!Address.isValidAddress(trimmedAddress)) {
             throw new ParseException(Address.MESSAGE_CONSTRAINTS);
         }
@@ -89,6 +104,11 @@ public class ParserUtil {
     public static Email parseEmail(String email) throws ParseException {
         requireNonNull(email);
         String trimmedEmail = email.trim();
+
+        if (isTooLong(trimmedEmail)) {
+            throw new ParseException(String.format(MESSAGE_EXCEED_MAX_CHAR, "Email"));
+        }
+
         if (!Email.isValidEmail(trimmedEmail)) {
             throw new ParseException(Email.MESSAGE_CONSTRAINTS);
         }
@@ -106,6 +126,8 @@ public class ParserUtil {
         String trimmedTag = tag.trim();
         if (!Tag.isValidTagName(trimmedTag)) {
             throw new ParseException(Tag.MESSAGE_CONSTRAINTS);
+        } else if (!Tag.isValidTagType(trimmedTag)) {
+            throw new ParseException(Tag.TYPE_CONSTRAINTS);
         }
         return new Tag(trimmedTag);
     }
@@ -120,5 +142,33 @@ public class ParserUtil {
             tagSet.add(parseTag(tagName));
         }
         return tagSet;
+    }
+
+    /**
+     * Parses a {@code String amount} into a {@code double}.
+     * Leading and trailing whitespaces will be trimmed.
+     * Positive amounts represent income, negative amounts represent expenses.
+     *
+     * @throws ParseException if the given {@code amount} is invalid.
+     */
+    public static double parseTransactionAmount(String amount) throws ParseException {
+        requireNonNull(amount);
+        String trimmedAmount = amount.trim();
+        if (!trimmedAmount.matches("^-?\\d+(\\.\\d+)?$")) {
+            throw new ParseException(MESSAGE_INVALID_TRANSACTION_FORMAT);
+        }
+        try {
+            double parsedAmount = Double.parseDouble(trimmedAmount);
+            if (parsedAmount == 0) {
+                throw new ParseException(MESSAGE_INVALID_TRANSACTION_AMOUNT);
+            }
+            return parsedAmount;
+        } catch (NumberFormatException e) {
+            throw new ParseException(MESSAGE_INVALID_TRANSACTION_FORMAT);
+        }
+    }
+
+    public static boolean isTooLong(String test) {
+        return test.length() > 250;
     }
 }
