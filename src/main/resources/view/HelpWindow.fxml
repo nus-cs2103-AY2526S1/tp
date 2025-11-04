@@ -5,40 +5,310 @@
 <?import javafx.scene.Scene?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.image.Image?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.stage.Stage?>
+<?import javafx.scene.control.TextField?>
 
-<fx:root resizable="false" title="Help" type="javafx.stage.Stage" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
-  <icons>
-    <Image url="@/images/help_icon.png" />
-  </icons>
-  <scene>
-    <Scene>
-      <stylesheets>
-        <URL value="@HelpWindow.css" />
-      </stylesheets>
+<fx:root resizable="true" title="Help" type="javafx.stage.Stage" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <icons>
+        <Image url="@/images/help_icon.png" />
+    </icons>
+    <scene>
+        <Scene>
+            <stylesheets>
+                <URL value="@HelpWindow.css" />
+            </stylesheets>
+            <BorderPane>
+                <top>
+                    <HBox fx:id="helpMessageContainer" alignment="CENTER" BorderPane.alignment="CENTER">
+                        <children>
+                            <Label fx:id="helpMessage" text="For full details, see the User Guide.">
+                                <HBox.margin>
+                                    <Insets right="5.0" />
+                                </HBox.margin>
+                            </Label>
+                            <Button fx:id="copyButton" mnemonicParsing="false" onAction="#copyUrl" text="Copy URL">
+                                <HBox.margin>
+                                    <Insets left="5.0" />
+                                </HBox.margin>
+                            </Button>
+                        </children>
+                        <opaqueInsets>
+                            <Insets bottom="10.0" left="5.0" right="10.0" top="5.0" />
+                        </opaqueInsets>
+                        <padding>
+                            <Insets bottom="10.0" left="5.0" right="10.0" top="5.0" />
+                        </padding>
+                    </HBox>
+                </top>
+                <center>
+                    <ScrollPane fitToWidth="true" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+                        <content>
+                            <VBox maxWidth="1.7976931348623157E308" style="-fx-background-color: derive(#1d1d1d, 20%);">
+                                <children>
 
-      <HBox alignment="CENTER" fx:id="helpMessageContainer">
-        <children>
-          <Label fx:id="helpMessage" text="Label">
-            <HBox.margin>
-              <Insets right="5.0" />
-            </HBox.margin>
-          </Label>
-          <Button fx:id="copyButton" mnemonicParsing="false" onAction="#copyUrl" text="Copy URL">
-            <HBox.margin>
-              <Insets left="5.0" />
-            </HBox.margin>
-          </Button>
-        </children>
-        <opaqueInsets>
-          <Insets bottom="10.0" left="5.0" right="10.0" top="5.0" />
-        </opaqueInsets>
-        <padding>
-          <Insets bottom="10.0" left="5.0" right="10.0" top="5.0" />
-        </padding>
-      </HBox>
-    </Scene>
-  </scene>
+                                    <VBox id="help">
+                                        <children>
+                                            <Label text="Command: help" />
+                                            <TextField text="Format: help" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Opens this Help window and links to the User Guide." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                        <VBox.margin>
+                                            <Insets />
+                                        </VBox.margin>
+                                    </VBox>
+
+                                    <VBox id="list">
+                                        <children>
+                                            <Label text="Command: list" />
+                                            <TextField text="Format: list" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Displays all student records." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                        <VBox.margin>
+                                            <Insets />
+                                        </VBox.margin>
+                                    </VBox>
+
+                                    <VBox id="find">
+                                        <children>
+                                            <Label text="Command: find" />
+                                            <TextField text="Format: find KEYWORD [MORE_KEYWORDS]... [i/] [n/] [p/] [e/] [g/] [t/]" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Searches by keywords; empty selectors (if present) limit which fields are searched." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="filter">
+                                        <children>
+                                            <Label text="Command: filter" />
+                                            <TextField text="Format: filter [l/LAB_NUMBER s/y|n]... [ei/EXERCISE_INDEX s/y|n]... [la/COMPARISON]" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Filters by lab attendance, exercise status, and/or lab-attendance threshold; combined with AND." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="sort">
+                                        <children>
+                                            <Label text="Command: sort" />
+                                            <TextField text="Format: sort c/SORTCRITERION" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Sorts the displayed list (e.g., by name)." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="add">
+                                        <children>
+                                            <Label text="Command: add"/>
+                                            <TextField text="Format: add i/STUDENTID n/NAME p/PHONE e/EMAIL g/GITHUB_USERNAME [t/TAG]…" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Adds a student; tags are optional and repeatable." wrapText="true"/>
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                        <VBox.margin>
+                                            <Insets />
+                                        </VBox.margin>
+                                    </VBox>
+
+                                    <VBox id="edit">
+                                        <children>
+                                            <Label text="Command: edit"/>
+                                            <TextField text="Format: edit INDEX [i/STUDENT ID] [n/NAME] [p/PHONE] [e/EMAIL] [g/GITHUB USERNAME] [t/TAG]…" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Updates the fields of the student at the given index." wrapText="true"/>
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                        <VBox.margin>
+                                            <Insets />
+                                        </VBox.margin>
+                                    </VBox>
+
+                                    <VBox id="delete">
+                                        <children>
+                                            <Label text="Command: delete" />
+                                            <TextField text="Format: delete INDEX" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Deletes the student at the specified index." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                        <VBox.margin>
+                                            <Insets />
+                                        </VBox.margin>
+                                    </VBox>
+
+                                    <VBox id="clear">
+                                        <children>
+                                            <Label text="Command: clear" />
+                                            <TextField text="Format: clear" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Clears all students from the app." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                        <VBox.margin>
+                                            <Insets />
+                                        </VBox.margin>
+                                    </VBox>
+
+                                    <VBox id="markLab">
+                                        <children>
+                                            <Label text="Command: marka" />
+                                            <TextField text="Format: marka INDEX l/LAB_NUMBER s/y|n" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Marks lab attendance for the selected student(s)." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="markEx">
+                                        <children>
+                                            <Label text="Command: marke" />
+                                            <TextField text="Format: marke INDEX ei/EXERCISE_INDEX s/y|n" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Marks exercise as done or not done for the selected student(s)." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="grade">
+                                        <children>
+                                            <Label text="Command: grade" />
+                                            <TextField text="Format: grade INDEX en/EXAMNAME sc/SCORE" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Records a score for a named assessment." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="setWeek">
+                                        <children>
+                                            <Label text="Command: set-week" />
+                                            <TextField text="Format: set-week WEEK_NUMBER" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Sets the current teaching week for trackers." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="blockTimeslot">
+                                        <children>
+                                            <Label text="Command: block-timeslot" />
+                                            <TextField text="Format: block-timeslot ts/START_DATETIME te/END_DATETIME" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Adds a blocked timeslot to your schedule." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="unblockTimeslot">
+                                        <children>
+                                            <Label text="Command: unblock-timeslot" />
+                                            <TextField text="Format: unblock-timeslot ts/START_DATETIME te/END_DATETIME" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Removes or trims blocked timeslots overlapping the range." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="addConsultation">
+                                        <children>
+                                            <Label text="Command: add-consultation" />
+                                            <TextField text="Format: add-consultation ts/START_DATETIME te/END_DATETIME n/STUDENT_NAME" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Adds a consultation timeslot for a student." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="clearTimeslots">
+                                        <children>
+                                            <Label text="Command: clear-timeslots" />
+                                            <TextField text="Format: clear-timeslots" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Clears all stored timeslots and consultations." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="getTimeslots">
+                                        <children>
+                                            <Label text="Command: get-timeslots" />
+                                            <TextField text="Format: get-timeslots" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Shows merged blocked timeslot ranges." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="getConsultations">
+                                        <children>
+                                            <Label text="Command: get-consultations" />
+                                            <TextField text="Format: get-consultations" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Shows consultation timeslots only." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="undo">
+                                        <children>
+                                            <Label text="Command: undo" />
+                                            <TextField text="Format: undo" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Reverts the most recent data-modifying command." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                    <VBox id="exit">
+                                        <children>
+                                            <Label text="Command: exit" />
+                                            <TextField text="Format: exit" editable="false" style="-fx-background-color: transparent; -fx-background-insets: 0; -fx-padding: 0; -fx-border-color: transparent; -fx-font-family: Segoe UI Semibold; -fx-text-fill: white; -fx-opacity: 1; "/>
+                                            <Label text="Description: Exits the application." wrapText="true" />
+                                        </children>
+                                        <padding>
+                                            <Insets left="12.0" bottom="28.0" top="8.0" />
+                                        </padding>
+                                    </VBox>
+
+                                </children>
+                                <padding>
+                                    <Insets left="10.0" right="10.0" />
+                                </padding>
+                            </VBox>
+                        </content>
+                    </ScrollPane>
+                </center>
+            </BorderPane>
+        </Scene>
+    </scene>
 </fx:root>

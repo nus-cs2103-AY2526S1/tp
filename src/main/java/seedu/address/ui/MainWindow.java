@@ -34,6 +34,7 @@ public class MainWindow extends UiPart<Stage> {
     private PersonListPanel personListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private StatusBarFooter statusBarFooter;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -66,6 +67,7 @@ public class MainWindow extends UiPart<Stage> {
         setAccelerators();
 
         helpWindow = new HelpWindow();
+        // no instance needed — TimeslotsWindow exposes static show/hide helpers
     }
 
     public Stage getPrimaryStage() {
@@ -116,7 +118,7 @@ public class MainWindow extends UiPart<Stage> {
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
-        StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
+        statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath(), logic.getCurrentWeek());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
@@ -160,6 +162,8 @@ public class MainWindow extends UiPart<Stage> {
                 (int) primaryStage.getX(), (int) primaryStage.getY());
         logic.setGuiSettings(guiSettings);
         helpWindow.hide();
+        // close timeslots window if it is open
+        TimeslotsWindow.hide();
         primaryStage.hide();
     }
 
@@ -178,6 +182,8 @@ public class MainWindow extends UiPart<Stage> {
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
 
+            statusBarFooter.setCurrentWeek(logic.getCurrentWeek());
+
             if (commandResult.isShowHelp()) {
                 handleHelp();
             }
@@ -188,7 +194,13 @@ public class MainWindow extends UiPart<Stage> {
 
             return commandResult;
         } catch (CommandException | ParseException e) {
-            logger.info("An error occurred while executing command: " + commandText);
+            String period;
+            if (e instanceof CommandException) {
+                period = "executing";
+            } else {
+                period = "parsing";
+            }
+            logger.info("An error occurred while " + period + " command :" + commandText);
             resultDisplay.setFeedbackToUser(e.getMessage());
             throw e;
         }

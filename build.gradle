@@ -5,6 +5,10 @@ plugins {
     id 'application'
     id 'jacoco'
 }
+run {
+    enableAssertions = true
+}
+
 
 mainClassName = 'seedu.address.Main'
 
@@ -66,7 +70,11 @@ dependencies {
 }
 
 shadowJar {
-    archiveFileName = 'addressbook.jar'
+    archiveFileName = 'LambdaLab.jar'
+}
+
+run {
+    enableAssertions = true
 }
 
 defaultTasks 'clean', 'test'

@@ -350,3 +350,39 @@
     -fx-background-radius: 2;
     -fx-font-size: 11;
 }
+
+/* Lab Attendance FlowPane */
+#labAttendanceFlowPane {
+    -fx-hgap: 5;
+    -fx-vgap: 2;
+}
+
+/* Base Status Label - for labs, exercises, exams */
+.status-label {
+    -fx-text-fill: white;
+    -fx-padding: 5 10 5 10;
+    -fx-background-insets: 2 2 2 2;  /* adds margin between labels */
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+    -fx-font-size: 10;
+    -fx-font-weight: bold;
+}
+
+/* GREEN statuses */
+.exercise-green, .lab-green, .exam-green {
+    -fx-text-fill: white;
+    -fx-background-color: #1e8449;
+}
+
+/* GREY statuses */
+.exercise-grey, .lab-grey, .exam-grey {
+    -fx-text-fill: white;
+    -fx-background-color: #454545;
+}
+
+/* RED statuses */
+.exercise-red, .lab-red, .exam-red {
+    -fx-text-fill: white;
+    -fx-background-color: #e74c3c;
+}
+

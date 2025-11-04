@@ -5,7 +5,8 @@ import static java.util.Objects.requireNonNull;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.model.Model;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.predicates.findpredicates.FindPredicate;
+
 
 /**
  * Finds and lists all persons in address book whose name contains any of the argument keywords.
@@ -15,14 +16,16 @@ public class FindCommand extends Command {
 
     public static final String COMMAND_WORD = "find";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Finds all persons whose names contain any of "
+    public static final String MESSAGE_USAGE = COMMAND_WORD
+            + ": Finds all persons whose specified fields contain any of "
             + "the specified keywords (case-insensitive) and displays them as a list with index numbers.\n"
-            + "Parameters: KEYWORD [MORE_KEYWORDS]...\n"
-            + "Example: " + COMMAND_WORD + " alice bob charlie";
+            + "If you do not specify any fields after the keywords, all are searched by default. \n"
+            + "Parameters: KEYWORD [MORE_KEYWORDS]... [i/] [n/] [p/] [e/] [g/] [t/]\n"
+            + "Example: " + COMMAND_WORD + " alice bob A1231234B i/ n/\n";
 
-    private final NameContainsKeywordsPredicate predicate;
+    private final FindPredicate predicate;
 
-    public FindCommand(NameContainsKeywordsPredicate predicate) {
+    public FindCommand(FindPredicate predicate) {
         this.predicate = predicate;
     }
 
@@ -30,8 +33,10 @@ public class FindCommand extends Command {
     public CommandResult execute(Model model) {
         requireNonNull(model);
         model.updateFilteredPersonList(predicate);
+        // Include a human-readable summary of which fields were searched.
         return new CommandResult(
-                String.format(Messages.MESSAGE_PERSONS_LISTED_OVERVIEW, model.getFilteredPersonList().size()));
+                String.format(Messages.MESSAGE_PERSONS_LISTED_OVERVIEW
+                        + "\nSearching for " + predicate.successMessage(), model.getFilteredPersonList().size()));
     }
 
     @Override

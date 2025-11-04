@@ -8,9 +8,11 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  * Guarantees: immutable; name is valid as declared in {@link #isValidTagName(String)}
  */
 public class Tag {
-
-    public static final String MESSAGE_CONSTRAINTS = "Tags names should be alphanumeric";
-    public static final String VALIDATION_REGEX = "\\p{Alnum}+";
+    public static final String MESSAGE_CONSTRAINTS =
+            "Tag names should contain only alphanumeric characters.\n"
+                    + "Hyphens can be used optionally, but only between the characters.\n"
+                    + "Examples: 'model-student', 'week-2-consult', 'need-PECS-help'\n";
+    public static final String VALIDATION_REGEX = "^[\\p{Alnum}]+(?:-[\\p{Alnum}]+)*$";
 
     public final String tagName;
 
@@ -57,6 +59,10 @@ public class Tag {
      */
     public String toString() {
         return '[' + tagName + ']';
+    }
+
+    public String getTagName() {
+        return tagName;
     }
 
 }

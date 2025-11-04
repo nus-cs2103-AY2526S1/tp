@@ -9,14 +9,27 @@ import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AddConsultationCommand;
+import seedu.address.logic.commands.BlockTimeslotCommand;
 import seedu.address.logic.commands.ClearCommand;
+import seedu.address.logic.commands.ClearTimeslotsCommand;
 import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.ExitCommand;
+import seedu.address.logic.commands.FilterCommand;
 import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.GetConsultationsCommand;
+import seedu.address.logic.commands.GetTimeslotCommand;
+import seedu.address.logic.commands.GradeCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.MarkAttendanceCommand;
+import seedu.address.logic.commands.MarkExerciseCommand;
+import seedu.address.logic.commands.SetWeekCommand;
+import seedu.address.logic.commands.SortCommand;
+import seedu.address.logic.commands.UnblockTimeslotCommand;
+import seedu.address.logic.commands.UndoCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -56,6 +69,13 @@ public class AddressBookParser {
         case AddCommand.COMMAND_WORD:
             return new AddCommandParser().parse(arguments);
 
+        case AddConsultationCommand.COMMAND_WORD:
+            return new AddConsultationCommandParser().parse(arguments);
+
+        // Treat as no-argument command: ignore extraneous arguments like List/Clear.
+        case GetConsultationsCommand.COMMAND_WORD:
+            return new GetConsultationsCommand();
+
         case EditCommand.COMMAND_WORD:
             return new EditCommandParser().parse(arguments);
 
@@ -76,6 +96,39 @@ public class AddressBookParser {
 
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
+
+        case MarkExerciseCommand.COMMAND_WORD:
+            return new MarkExerciseCommandParser().parse(arguments);
+
+        case MarkAttendanceCommand.COMMAND_WORD:
+            return new MarkAttendanceCommandParser().parse(arguments);
+
+        case GradeCommand.COMMAND_WORD:
+            return new GradeCommandParser().parse(arguments);
+
+        case UndoCommand.COMMAND_WORD:
+            return new UndoCommand();
+
+        case SortCommand.COMMAND_WORD:
+            return new SortCommandParser().parse(arguments);
+
+        case GetTimeslotCommand.COMMAND_WORD:
+            return new GetTimeslotCommand();
+
+        case BlockTimeslotCommand.COMMAND_WORD:
+            return new BlockTimeslotCommandParser().parse(arguments);
+
+        case UnblockTimeslotCommand.COMMAND_WORD:
+            return new UnblockTimeslotCommandParser().parse(arguments);
+
+        case ClearTimeslotsCommand.COMMAND_WORD:
+            return new ClearTimeslotsCommandParser().parse(arguments);
+
+        case FilterCommand.COMMAND_WORD:
+            return new FilterCommandParser().parse(arguments);
+
+        case SetWeekCommand.COMMAND_WORD:
+            return new SetWeekCommandParser().parse(arguments);
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);

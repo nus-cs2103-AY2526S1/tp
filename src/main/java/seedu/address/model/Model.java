@@ -1,11 +1,13 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.Person;
+import seedu.address.model.timeslot.Timeslot;
 
 /**
  * The API of the Model component.
@@ -84,4 +86,66 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Saves the current state of the address book.
+     */
+    void saveAddressBook();
+
+    /**
+     * Returns true if the model has a previous address book state to restore.
+     */
+    boolean canUndoAddressBook();
+
+    /**
+     * Restores the model's address book to its previous state.
+     */
+    void undoAddressBook();
+
+    /**
+     * Sorts the person list using the given comparator.
+     * @throws NullPointerException if {@code comparator} is null.
+     */
+    void sortPersonList(Comparator<Person> comparator);
+
+    // ===== Timeslots-related APIs =====
+    /**
+     * Returns the timeslots as an unmodifiable view.
+     */
+    ReadOnlyTimeslots getTimeslots();
+
+    /**
+     * Replaces the current timeslots with {@code newData}.
+     */
+    void setTimeslots(ReadOnlyTimeslots newData);
+
+    /**
+     * Returns true if the model has the given timeslot.
+     */
+    boolean hasTimeslot(Timeslot timeslot);
+
+    /**
+     * Adds the given timeslot.
+     */
+    void addTimeslot(Timeslot timeslot);
+
+    /**
+     * Removes the given timeslot.
+     */
+    void removeTimeslot(Timeslot timeslot);
+
+    /**
+     * Clears all timeslots.
+     */
+    void clearTimeslots();
+
+    /**
+     * Sets the current week number
+     */
+    void setCurrentWeek(Week currentWeek);
+
+    /**
+     * Gets the current week number
+     */
+    Week getCurrentWeek();
 }

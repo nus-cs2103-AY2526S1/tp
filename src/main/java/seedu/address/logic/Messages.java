@@ -14,10 +14,14 @@ public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
+    public static final String MESSAGE_INVALID_INDEX_FORMAT =
+            "%d is invalid as a %s index. Use a number from %d to %d";
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
-                "Multiple values specified for the following single-valued field(s): ";
+                "Multiple prefix(s) specified: ";
+    public static final String MESSAGE_DUPLICATE_FIND_FIELDS =
+            "Field used more than once, each field is a flag and must be unique. Repeated: ";
+
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -32,19 +36,43 @@ public class Messages {
     }
 
     /**
+     * Returns an error message indicating the duplicate selectors for find command
+     */
+    public static String getErrorMessageForDuplicateFindSelectors(Prefix... duplicatePrefixes) {
+        assert duplicatePrefixes.length > 0;
+
+        Set<String> duplicateFields =
+                Stream.of(duplicatePrefixes).map(Prefix::toString).collect(Collectors.toSet());
+
+        return MESSAGE_DUPLICATE_FIND_FIELDS + String.join(" ", duplicateFields);
+    }
+
+    /**
      * Formats the {@code person} for display to the user.
      */
     public static String format(Person person) {
         final StringBuilder builder = new StringBuilder();
-        builder.append(person.getName())
+        builder.append("StudentId: ")
+                .append(person.getStudentId())
+                .append("; Name: ")
+                .append(person.getName())
                 .append("; Phone: ")
                 .append(person.getPhone())
                 .append("; Email: ")
                 .append(person.getEmail())
-                .append("; Address: ")
-                .append(person.getAddress())
-                .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+                .append("; GitHub Username: ")
+                .append(person.getGithubUsername())
+                .append("; Lab Attendance List: ")
+                .append(person.getLabAttendanceList())
+                .append("; Tags:");
+        if (person.getTags().isEmpty()) {
+            builder.append(" ,");
+        } else {
+            builder.append(" ");
+            builder.append(person.getTags().stream()
+                    .map(Object::toString)
+                    .collect(Collectors.joining(", ")));
+        }
         return builder.toString();
     }
 
