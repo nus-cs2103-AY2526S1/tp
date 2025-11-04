@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_APPOINTMENT_TIME;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 
@@ -13,17 +14,23 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.logic.commands.AddAppointmentCommand;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.DeleteCommand;
+import seedu.address.logic.commands.DeletePastAppointmentCommand;
+import seedu.address.logic.commands.DeleteUpcomingAppointmentCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.ThemeCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.appointment.AppointmentNotes;
+import seedu.address.model.appointment.AppointmentTime;
+import seedu.address.model.person.NameOrIdContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
@@ -42,8 +49,9 @@ public class AddressBookParserTest {
 
     @Test
     public void parseCommand_clear() throws Exception {
-        assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD) instanceof ClearCommand);
-        assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD + " 3") instanceof ClearCommand);
+        // test successful parse with correct confirmation argument
+        assertEquals(parser.parseCommand(ClearCommand.COMMAND_WORD
+                + " " + ClearCommand.CONFIRMATION_ARGUMENT), new ClearCommand());
     }
 
     @Test
@@ -51,6 +59,33 @@ public class AddressBookParserTest {
         DeleteCommand command = (DeleteCommand) parser.parseCommand(
                 DeleteCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
         assertEquals(new DeleteCommand(INDEX_FIRST_PERSON), command);
+    }
+
+    @Test
+    public void parseCommand_deleteUpcomingAppointment() throws Exception {
+        DeleteUpcomingAppointmentCommand command = (DeleteUpcomingAppointmentCommand) parser.parseCommand(
+                DeleteUpcomingAppointmentCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new DeleteUpcomingAppointmentCommand(INDEX_FIRST_PERSON), command);
+    }
+
+    @Test
+    public void parseCommand_deletePastAppointment() throws Exception {
+        DeletePastAppointmentCommand command = (DeletePastAppointmentCommand) parser.parseCommand(
+                DeletePastAppointmentCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new DeletePastAppointmentCommand(INDEX_FIRST_PERSON), command);
+    }
+
+    @Test
+    public void parseCommand_addAppointmentMissingArgs_throwsParseException() {
+        assertThrows(ParseException.class, () -> parser.parseCommand(AddAppointmentCommand.COMMAND_WORD));
+    }
+
+    @Test
+    public void parseCommand_addAppointment() throws Exception {
+        AddAppointmentCommand command = (AddAppointmentCommand) parser.parseCommand(AddAppointmentCommand.COMMAND_WORD
+            + " " + INDEX_FIRST_PERSON.getOneBased() + " " + PREFIX_APPOINTMENT_TIME + "01-01-2000 12:00");
+        assertEquals(new AddAppointmentCommand(INDEX_FIRST_PERSON, new AppointmentTime("01-01-2000 12:00"),
+                new AppointmentNotes("")), command);
     }
 
     @Test
@@ -73,7 +108,7 @@ public class AddressBookParserTest {
         List<String> keywords = Arrays.asList("foo", "bar", "baz");
         FindCommand command = (FindCommand) parser.parseCommand(
                 FindCommand.COMMAND_WORD + " " + keywords.stream().collect(Collectors.joining(" ")));
-        assertEquals(new FindCommand(new NameContainsKeywordsPredicate(keywords)), command);
+        assertEquals(new FindCommand(new NameOrIdContainsKeywordsPredicate(keywords)), command);
     }
 
     @Test
@@ -97,5 +132,25 @@ public class AddressBookParserTest {
     @Test
     public void parseCommand_unknownCommand_throwsParseException() {
         assertThrows(ParseException.class, MESSAGE_UNKNOWN_COMMAND, () -> parser.parseCommand("unknownCommand"));
+    }
+
+    @Test
+    public void parseCommand_themeLight() throws Exception {
+        assertTrue(parser.parseCommand(ThemeCommand.COMMAND_WORD + " light") instanceof ThemeCommand);
+    }
+
+    @Test
+    public void parseCommand_themeDark() throws Exception {
+        assertTrue(parser.parseCommand(ThemeCommand.COMMAND_WORD + " dark") instanceof ThemeCommand);
+    }
+
+    @Test
+    public void parseCommand_themePink() throws Exception {
+        assertTrue(parser.parseCommand(ThemeCommand.COMMAND_WORD + " pink") instanceof ThemeCommand);
+    }
+
+    @Test
+    public void parseCommand_themeBlue() throws Exception {
+        assertTrue(parser.parseCommand(ThemeCommand.COMMAND_WORD + " blue") instanceof ThemeCommand);
     }
 }

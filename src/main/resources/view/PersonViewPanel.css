@@ -1,0 +1,42 @@
+.person-view-vbox {
+    -fx-padding: 20;
+}
+
+.person-view-name-label {
+    -fx-font-size: 24;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.person-view-section-heading {
+    -fx-font-size: 16;
+    -fx-font-weight: bold;
+    -fx-text-fill: #E0E0E0;
+    -fx-padding: 14 0 5 0;
+    -fx-border-color: transparent transparent #ccc transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.person-view-tag {
+    -fx-background-color: #555555;
+    -fx-text-fill: white;
+    -fx-padding: 4 8 4 8;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+}
+
+.person-view-none-tag {
+    -fx-text-fill: #AAAAAA;
+    -fx-font-style: italic;
+}
+
+.person-view-field-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #CCCCCC;
+    -fx-alignment: top-right;
+}
+
+.person-view-value-label {
+    -fx-text-fill: white;
+    -fx-wrap-text: true;
+}

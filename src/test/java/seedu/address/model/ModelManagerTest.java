@@ -5,18 +5,24 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 import static seedu.address.testutil.Assert.assertThrows;
+import static seedu.address.testutil.TypicalAppointments.APPT_ALICE;
+import static seedu.address.testutil.TypicalAppointments.APPT_BENSON;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BENSON;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.appointment.Appointment;
+import seedu.address.model.person.IdentityNumber;
+import seedu.address.model.person.NameOrIdContainsKeywordsPredicate;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.AppointmentBuilder;
 
 public class ModelManagerTest {
 
@@ -89,13 +95,64 @@ public class ModelManagerTest {
     }
 
     @Test
+    public void deletePerson_personExists_removesPersonAndAssociatedAppointments() {
+        modelManager.addPerson(ALICE);
+        Appointment appointmentForAlice =
+                new AppointmentBuilder(APPT_ALICE).withPatientId(ALICE.getIdentityNumber()).build();
+        Appointment appointmentForBenson =
+                new AppointmentBuilder(APPT_BENSON).withPatientId(BENSON.getIdentityNumber()).build();
+        modelManager.addAppointment(appointmentForAlice);
+        modelManager.addAppointment(appointmentForBenson);
+
+        assertTrue(modelManager.hasPerson(ALICE));
+        assertTrue(modelManager.hasAppointment(appointmentForAlice));
+        assertTrue(modelManager.hasAppointment(appointmentForBenson));
+
+        modelManager.deletePerson(ALICE);
+
+        assertFalse(modelManager.hasPerson(ALICE));
+        assertFalse(modelManager.hasAppointment(appointmentForAlice));
+        assertTrue(modelManager.hasAppointment(appointmentForBenson));
+    }
+
+
+    @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
     }
 
     @Test
+    public void hasAppointment_nullAppointment_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.hasAppointment(null));
+    }
+
+    @Test
+    public void hasAppointment_appointmentNotInAddressBook_returnsFalse() {
+        assertFalse(modelManager.hasAppointment(APPT_ALICE));
+    }
+
+    @Test
+    public void hasAppointment_appointmentInAddressBook_returnsTrue() {
+        modelManager.addAppointment(APPT_ALICE);
+        assertTrue(modelManager.hasAppointment(APPT_ALICE));
+    }
+
+    @Test
+    public void getFilteredAppointmentList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(
+                UnsupportedOperationException.class, () -> modelManager.getFilteredAppointmentList().remove(0));
+    }
+
+    @Test
+    public void addAppointment_appointmentAddedSuccessfully() {
+        modelManager.addAppointment(APPT_BENSON);
+        assertTrue(modelManager.hasAppointment(APPT_BENSON));
+    }
+
+    @Test
     public void equals() {
-        AddressBook addressBook = new AddressBookBuilder().withPerson(ALICE).withPerson(BENSON).build();
+        AddressBook addressBook = new AddressBookBuilder().withPerson(ALICE).withPerson(BENSON)
+                .withAppointment(APPT_ALICE).withAppointment(APPT_BENSON).build();
         AddressBook differentAddressBook = new AddressBook();
         UserPrefs userPrefs = new UserPrefs();
 
@@ -116,9 +173,9 @@ public class ModelManagerTest {
         // different addressBook -> returns false
         assertFalse(modelManager.equals(new ModelManager(differentAddressBook, userPrefs)));
 
-        // different filteredList -> returns false
+        // different filteredPersonList -> returns false
         String[] keywords = ALICE.getName().fullName.split("\\s+");
-        modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
+        modelManager.updateFilteredPersonList(new NameOrIdContainsKeywordsPredicate(Arrays.asList(keywords)));
         assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
 
         // resets modelManager to initial state for upcoming tests
@@ -128,5 +185,21 @@ public class ModelManagerTest {
         UserPrefs differentUserPrefs = new UserPrefs();
         differentUserPrefs.setAddressBookFilePath(Paths.get("differentFilePath"));
         assertFalse(modelManager.equals(new ModelManager(addressBook, differentUserPrefs)));
+
+        // different filteredAppointmentList -> returns false
+        modelManager.updateFilteredAppointmentList(a -> a.equals(APPT_ALICE));
+        assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
+
+        // resets modelManager to initial state
+        modelManager.updateFilteredAppointmentList(a -> true);
+
+        // different viewedPersonAppointmentList -> returns false
+        ModelManager modelManagerWithUpcoming = new ModelManager(addressBook, userPrefs);
+        Appointment future = new AppointmentBuilder()
+                .withTime(LocalDateTime.now().plusDays(1).format(AppointmentBuilder.FORMATTER))
+                .build();
+        modelManagerWithUpcoming.getFilteredAppointmentList(new IdentityNumber("abcde"));
+        assertFalse(modelManager.equals(modelManagerWithUpcoming));
     }
+
 }

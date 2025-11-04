@@ -5,6 +5,7 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
 import java.util.logging.Logger;
 
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
@@ -15,6 +16,8 @@ import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.appointment.Appointment;
+import seedu.address.model.person.IdentityNumber;
 import seedu.address.model.person.Person;
 import seedu.address.storage.Storage;
 
@@ -39,7 +42,7 @@ public class LogicManager implements Logic {
     public LogicManager(Model model, Storage storage) {
         this.model = model;
         this.storage = storage;
-        addressBookParser = new AddressBookParser();
+        this.addressBookParser = new AddressBookParser();
     }
 
     @Override
@@ -69,6 +72,36 @@ public class LogicManager implements Logic {
     @Override
     public ObservableList<Person> getFilteredPersonList() {
         return model.getFilteredPersonList();
+    }
+
+    @Override
+    public ObservableList<Appointment> getUpcomingAppointmentList() {
+        return model.getUpcomingAppointmentList();
+    }
+
+    @Override
+    public ObservableList<Appointment> getPastAppointmentList() {
+        return model.getPastAppointmentList();
+    }
+
+    @Override
+    public ObservableList<Appointment> getFilteredAppointmentList(IdentityNumber personId) {
+        return model.getFilteredAppointmentList(personId);
+    }
+
+    @Override
+    public ObservableList<Appointment> getViewedPersonUpcomingAppointmentList() {
+        return model.getViewedPersonUpcomingAppointmentList();
+    }
+
+    @Override
+    public ObservableList<Appointment> getViewedPersonPastAppointmentList() {
+        return model.getViewedPersonPastAppointmentList();
+    }
+
+    @Override
+    public ObservableValue<Person> getViewedPerson() {
+        return model.getViewedPerson();
     }
 
     @Override

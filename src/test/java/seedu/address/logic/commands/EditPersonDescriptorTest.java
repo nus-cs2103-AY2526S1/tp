@@ -61,11 +61,21 @@ public class EditPersonDescriptorTest {
     public void toStringMethod() {
         EditPersonDescriptor editPersonDescriptor = new EditPersonDescriptor();
         String expected = EditPersonDescriptor.class.getCanonicalName() + "{name="
+                + editPersonDescriptor.getIdentityNumber().orElse(null) + ", identityNumber="
                 + editPersonDescriptor.getName().orElse(null) + ", phone="
                 + editPersonDescriptor.getPhone().orElse(null) + ", email="
                 + editPersonDescriptor.getEmail().orElse(null) + ", address="
+                + editPersonDescriptor.getEmergencyContact().orElse(null) + ", emergencyContact="
                 + editPersonDescriptor.getAddress().orElse(null) + ", tags="
-                + editPersonDescriptor.getTags().orElse(null) + "}";
+                + editPersonDescriptor.getTags().orElse(null) + ", dateOfBirth="
+                + editPersonDescriptor.getDateOfBirth().orElse(null) + ", bloodType="
+                + editPersonDescriptor.getBloodType().orElse(null) + ", alcoholicRecord="
+                + editPersonDescriptor.getAlcoholicRecord().orElse(null) + ", gender="
+                + editPersonDescriptor.getGender().orElse(null) + ", value="
+                + editPersonDescriptor.getSmokingRecord().orElse(null) + ", allergies="
+                + editPersonDescriptor.getAllergies().orElse(null) + ", medicines="
+                + editPersonDescriptor.getMedicines().orElse(null) + ", pastMedicalHistory="
+                + editPersonDescriptor.getPastMedicalHistory().orElse(null) + "}";
         assertEquals(expected, editPersonDescriptor.toString());
     }
 }

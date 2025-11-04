@@ -2,45 +2,152 @@
   "_comment": "AddressBook save file which contains the same Person values as in TypicalPersons#getTypicalAddressBook()",
   "persons" : [ {
     "name" : "Alice Pauline",
+    "identityNumber" : "AP67",
     "phone" : "94351253",
     "email" : "alice@example.com",
     "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "emergencyContact" : "[mother] 12345679",
+    "tags" : [ "friends" ],
+    "dob" : "20-05-1998",
+    "bloodType" : "O",
+    "alcoholicRecord" : "Social drinker",
+    "gender" : "F",
+    "smokingRecord" : "Non-smoker",
+    "allergies": [ "nuts" ],
+    "pastMedicalHistory": "Diabetes",
+    "medicines" : ["antidepressants"]
   }, {
     "name" : "Benson Meier",
+    "identityNumber" : "BM67",
     "phone" : "98765432",
     "email" : "johnd@example.com",
     "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "emergencyContact" : "[father] +65 1324456567",
+    "tags" : [ "owesMoney", "friends" ],
+    "dob" : "01-01-2000",
+    "bloodType" : "O",
+    "alcoholicRecord" : "Occasional",
+    "gender" : "M",
+    "smokingRecord" : "Heavy smoker",
+    "allergies": [ "nuts" ],
+    "pastMedicalHistory": "Diabetes",
+    "medicines" : ["antidepressants"]
   }, {
     "name" : "Carl Kurz",
+    "identityNumber" : "CK67",
     "phone" : "95352563",
     "email" : "heinz@example.com",
     "address" : "wall street",
-    "tags" : [ ]
+    "emergencyContact" : "[brother] +60 12-731-7245",
+    "tags" : [ ],
+    "dob" : "20-12-1998",
+    "bloodType" : "O",
+    "alcoholicRecord" : "Never",
+    "gender" : "M",
+    "smokingRecord" : "Non-smoker",
+    "allergies": [ "nuts" ],
+    "pastMedicalHistory": "Diabetes",
+    "medicines" : ["antidepressants"]
   }, {
     "name" : "Daniel Meier",
+    "identityNumber" : "DM67",
     "phone" : "87652533",
     "email" : "cornelia@example.com",
     "address" : "10th street",
-    "tags" : [ "friends" ]
+    "emergencyContact" : "[sister-in-law] +123 12-731-7245",
+    "tags" : [ "friends" ],
+    "dob" : "30-05-1995",
+    "bloodType" : "O",
+    "alcoholicRecord" : "Never",
+    "gender" : "M",
+    "smokingRecord" : "Quitter",
+    "allergies": [ "nuts" ],
+    "pastMedicalHistory": "Diabetes",
+    "medicines" : ["antidepressants"]
   }, {
     "name" : "Elle Meyer",
+    "identityNumber" : "EM67",
     "phone" : "9482224",
     "email" : "werner@example.com",
     "address" : "michegan ave",
-    "tags" : [ ]
+    "emergencyContact" : "[half-brother] +60 12-731-12345678",
+    "tags" : [ ],
+    "dob" : "20-11-1999",
+    "bloodType" : "O",
+    "alcoholicRecord" : "Social drinker",
+    "gender" : "M",
+    "smokingRecord" : "Non-smoker",
+    "allergies": [ "nuts" ],
+    "pastMedicalHistory": "Diabetes",
+    "medicines" : ["antidepressants"]
   }, {
     "name" : "Fiona Kunz",
+    "identityNumber" : "FK67",
     "phone" : "9482427",
     "email" : "lydia@example.com",
     "address" : "little tokyo",
-    "tags" : [ ]
+    "emergencyContact" : "[some random relationship] 1234567890",
+    "tags" : [ ],
+    "dob" : "15-08-1997",
+    "bloodType" : "O",
+    "alcoholicRecord" : "Never",
+    "gender" : "M",
+    "smokingRecord" : "Heavy smoker",
+    "allergies": [ "nuts" ],
+    "pastMedicalHistory": "Diabetes",
+    "medicines" : ["antidepressants"]
   }, {
     "name" : "George Best",
+    "identityNumber" : "GB67",
     "phone" : "9482442",
     "email" : "anna@example.com",
     "address" : "4th street",
-    "tags" : [ ]
-  } ]
+    "emergencyContact" : "[some random relationship] 1234567890",
+    "tags" : [ "owesMoney", "friends" ],
+    "dob" : "20-05-2000",
+    "bloodType" : "O",
+    "alcoholicRecord" : "Never",
+    "gender" : "M",
+    "smokingRecord": "Occasional smoker",
+    "allergies": [ "nuts" ],
+    "pastMedicalHistory": "Diabetes",
+    "medicines" : ["antidepressants"]
+  } ],
+  "appointments": [
+    {
+      "notes": "Routine checkup",
+      "time": "01-12-2020 09:00",
+      "patientId": "AP67"
+    },
+    {
+      "notes": "Dental cleaning",
+      "time": "02-12-2020 10:30",
+      "patientId": "BM67"
+    },
+    {
+      "notes": "Consultation for flu symptoms",
+      "time": "03-12-9999 11:15",
+      "patientId": "CK67"
+    },
+    {
+      "notes": "Follow-up appointment",
+      "time": "04-12-9999 14:00",
+      "patientId": "DM67"
+    },
+    {
+      "notes": "Vaccination",
+      "time": "05-12-9999 15:45",
+      "patientId": "EM67"
+    },
+    {
+      "notes": "Blood test",
+      "time": "06-12-9999 08:30",
+      "patientId": "FK67"
+    },
+    {
+      "notes": "Annual physical exam",
+      "time": "07-12-9999 13:00",
+      "patientId": "GB67"
+    }
+  ]
 }

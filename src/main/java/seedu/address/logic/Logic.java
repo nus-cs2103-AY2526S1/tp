@@ -2,12 +2,15 @@ package seedu.address.logic;
 
 import java.nio.file.Path;
 
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.appointment.Appointment;
+import seedu.address.model.person.IdentityNumber;
 import seedu.address.model.person.Person;
 
 /**
@@ -32,6 +35,26 @@ public interface Logic {
 
     /** Returns an unmodifiable view of the filtered list of persons */
     ObservableList<Person> getFilteredPersonList();
+
+    /** Returns an unmodifiable view of the list of ALL upcoming appointments */
+    ObservableList<Appointment> getUpcomingAppointmentList();
+
+    /** Returns an unmodifiable view of the list of ALL past appointments */
+    ObservableList<Appointment> getPastAppointmentList();
+
+    /**
+     * Returns an unmodifiable view of the filtered list of appointments for a specific person ID.
+     * Used by the view command.
+     */
+    ObservableList<Appointment> getFilteredAppointmentList(IdentityNumber personId);
+
+    /** Returns an unmodifiable view of the list of upcoming appointments for the currently viewed person */
+    ObservableList<Appointment> getViewedPersonUpcomingAppointmentList();
+
+    /** Returns an unmodifiable view of the list of past appointments for the currently viewed person */
+    ObservableList<Appointment> getViewedPersonPastAppointmentList();
+
+    ObservableValue<Person> getViewedPerson();
 
     /**
      * Returns the user prefs' address book file path.

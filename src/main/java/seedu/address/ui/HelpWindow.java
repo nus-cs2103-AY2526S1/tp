@@ -1,102 +1,90 @@
 package seedu.address.ui;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.logging.Logger;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.input.Clipboard;
-import javafx.scene.input.ClipboardContent;
+import javafx.scene.control.TextArea;
 import javafx.stage.Stage;
 import seedu.address.commons.core.LogsCenter;
 
 /**
- * Controller for a help page
+ * Controller for a help page that shows help content.
  */
 public class HelpWindow extends UiPart<Stage> {
 
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
-    public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
-
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
     private static final String FXML = "HelpWindow.fxml";
+    private static final String AVAILABLECOMMANDSPATH = "/docs/AvailableCommands.txt";
 
     @FXML
-    private Button copyButton;
-
-    @FXML
-    private Label helpMessage;
+    private TextArea helpContent;
 
     /**
-     * Creates a new HelpWindow.
+     * Creates a HelpWindow using the given Stage as the root.
      *
-     * @param root Stage to use as the root of the HelpWindow.
+     * @param root The Stage to use as the root of the HelpWindow.
      */
     public HelpWindow(Stage root) {
         super(FXML, root);
-        helpMessage.setText(HELP_MESSAGE);
+        loadHelpContent();
     }
 
     /**
-     * Creates a new HelpWindow.
+     * Creates a HelpWindow with a new Stage.
      */
     public HelpWindow() {
         this(new Stage());
     }
 
     /**
+     * Loads the Available Commands text file into the TextArea.
+     * If the file is not found or an error occurs, an error message is displayed.
+     */
+    private void loadHelpContent() {
+        helpContent.getStylesheets().add(getClass().getResource("/view/HelpWindow.css").toExternalForm());
+
+        try (InputStream input = getClass().getResourceAsStream(AVAILABLECOMMANDSPATH)) {
+            if (input == null) {
+                helpContent.setText("Available Commands file not found");
+                return;
+            }
+
+            // Read the raw text file
+            String helpText = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+
+            // Set the raw text directly into the TextArea
+            helpContent.setText(helpText);
+
+            // Make the TextArea read-only and wrap text
+            helpContent.setEditable(false);
+            helpContent.setWrapText(true);
+
+        } catch (IOException e) {
+            helpContent.setText("Error loading Available Commands file.");
+        }
+    }
+
+    /**
      * Shows the help window.
-     * @throws IllegalStateException
-     *     <ul>
-     *         <li>
-     *             if this method is called on a thread other than the JavaFX Application Thread.
-     *         </li>
-     *         <li>
-     *             if this method is called during animation or layout processing.
-     *         </li>
-     *         <li>
-     *             if this method is called on the primary stage.
-     *         </li>
-     *         <li>
-     *             if {@code dialogStage} is already showing.
-     *         </li>
-     *     </ul>
      */
     public void show() {
-        logger.fine("Showing help page about the application.");
+        logger.fine("Showing help page.");
         getRoot().show();
         getRoot().centerOnScreen();
     }
 
-    /**
-     * Returns true if the help window is currently being shown.
-     */
     public boolean isShowing() {
         return getRoot().isShowing();
     }
 
-    /**
-     * Hides the help window.
-     */
     public void hide() {
         getRoot().hide();
     }
 
-    /**
-     * Focuses on the help window.
-     */
     public void focus() {
         getRoot().requestFocus();
-    }
-
-    /**
-     * Copies the URL to the user guide to the clipboard.
-     */
-    @FXML
-    private void copyUrl() {
-        final Clipboard clipboard = Clipboard.getSystemClipboard();
-        final ClipboardContent url = new ClipboardContent();
-        url.putString(USERGUIDE_URL);
-        clipboard.setContent(url);
     }
 }

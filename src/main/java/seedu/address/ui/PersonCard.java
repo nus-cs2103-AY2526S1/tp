@@ -10,7 +10,7 @@ import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
 
 /**
- * An UI component that displays information of a {@code Person}.
+ * A UI component that displays information of a {@code Person}.
  */
 public class PersonCard extends UiPart<Region> {
 
@@ -33,6 +33,8 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label id;
     @FXML
+    private Label identityNumber;
+    @FXML
     private Label phone;
     @FXML
     private Label address;
@@ -40,6 +42,12 @@ public class PersonCard extends UiPart<Region> {
     private Label email;
     @FXML
     private FlowPane tags;
+    @FXML
+    private Label gender;
+    @FXML
+    private Label dateOfBirthAndAge;
+    @FXML
+    private Label emergencyContact;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -47,11 +55,17 @@ public class PersonCard extends UiPart<Region> {
     public PersonCard(Person person, int displayedIndex) {
         super(FXML);
         this.person = person;
+
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
+        identityNumber.setText("Identity Number: " + person.getIdentityNumber().identityNumber);
+        gender.setText("Gender: " + person.getGender().gender);
+        dateOfBirthAndAge.setText("Date of Birth: " + person.getDateOfBirth().toString()
+                + " (" + person.getDateOfBirth().calculateAge() + " yrs old)");
+        phone.setText("Phone Number: " + person.getPhone().value);
+        address.setText("Home Address: " + person.getAddress().value);
+        email.setText("Email Address: " + person.getEmail().value);
+        emergencyContact.setText("Emergency Contact: " + person.getEmergencyContact().toString());
         person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
                 .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));

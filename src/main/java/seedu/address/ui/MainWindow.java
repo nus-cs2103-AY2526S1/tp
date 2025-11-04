@@ -5,6 +5,7 @@ import java.util.logging.Logger;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
@@ -24,6 +25,8 @@ import seedu.address.logic.parser.exceptions.ParseException;
 public class MainWindow extends UiPart<Stage> {
 
     private static final String FXML = "MainWindow.fxml";
+    private static final String THEMES_PATH = "/view/";
+    private static String currentTheme = "dark"; // Default theme
 
     private final Logger logger = LogsCenter.getLogger(getClass());
 
@@ -32,8 +35,10 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private PersonViewPanel personViewPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private AppointmentListPanel appointmentListPanel;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -50,6 +55,15 @@ public class MainWindow extends UiPart<Stage> {
     @FXML
     private StackPane statusbarPlaceholder;
 
+    @FXML
+    private StackPane detailsPanelPlaceholder;
+
+    @FXML
+    private SplitPane mainSplitPane;
+
+    @FXML
+    private StackPane appointmentListPanelPlaceholder;
+
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
      */
@@ -62,6 +76,8 @@ public class MainWindow extends UiPart<Stage> {
 
         // Configure the UI
         setWindowDefaultSize(logic.getGuiSettings());
+
+        setTheme("/view/dark.css");
 
         setAccelerators();
 
@@ -110,17 +126,39 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
+        assert personListPanelPlaceholder != null : "personListPanelPlaceholder' was not added";
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
+        assert resultDisplayPlaceholder != null : "resultDisplayPlaceholder' was not added";
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
+        assert statusbarPlaceholder != null : "statusbarPlaceholder' was not added";
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
+        assert commandBoxPlaceholder != null : "commandBoxPlaceholder' was not added";
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        appointmentListPanel =
+                new AppointmentListPanel(logic.getUpcomingAppointmentList(), logic.getPastAppointmentList());
+        appointmentListPanelPlaceholder.getChildren().add(appointmentListPanel.getRoot());
+
+        personViewPanel = new PersonViewPanel(logic.getViewedPerson(), logic.getViewedPersonUpcomingAppointmentList(),
+                logic.getViewedPersonPastAppointmentList());
+        detailsPanelPlaceholder.getChildren().add(personViewPanel.getRoot());
+
+        mainSplitPane.getDividers().get(0).positionProperty()
+                .addListener((obs, oldVal, newVal) -> {
+                    mainSplitPane.setDividerPosition(0, 0.33);
+                });
+
+        mainSplitPane.getDividers().get(1).positionProperty()
+                .addListener((obs, oldVal, newVal) -> {
+                    mainSplitPane.setDividerPosition(1, 0.66);
+                });
     }
 
     /**
@@ -140,6 +178,7 @@ public class MainWindow extends UiPart<Stage> {
      */
     @FXML
     public void handleHelp() {
+        logger.fine("Handling help.");
         if (!helpWindow.isShowing()) {
             helpWindow.show();
         } else {
@@ -156,6 +195,7 @@ public class MainWindow extends UiPart<Stage> {
      */
     @FXML
     private void handleExit() {
+        logger.fine("Handling exit.");
         GuiSettings guiSettings = new GuiSettings(primaryStage.getWidth(), primaryStage.getHeight(),
                 (int) primaryStage.getX(), (int) primaryStage.getY());
         logic.setGuiSettings(guiSettings);
@@ -163,8 +203,14 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
-    public PersonListPanel getPersonListPanel() {
-        return personListPanel;
+    /**
+     * Sets the theme of the application.
+     * @param themePath The path to the CSS file.
+     */
+    private void setTheme(String themePath) {
+        primaryStage.getScene().getStylesheets().clear();
+        primaryStage.getScene().getStylesheets().add(
+                getClass().getResource(themePath).toExternalForm());
     }
 
     /**
@@ -178,13 +224,15 @@ public class MainWindow extends UiPart<Stage> {
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
 
-            if (commandResult.isShowHelp()) {
+            if (commandResult.isHelp()) {
                 handleHelp();
             }
 
             if (commandResult.isExit()) {
                 handleExit();
             }
+
+            commandResult.getThemePath().ifPresent(this::setTheme);
 
             return commandResult;
         } catch (CommandException | ParseException e) {

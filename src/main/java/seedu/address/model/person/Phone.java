@@ -11,8 +11,10 @@ public class Phone {
 
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Phone entries should contain at least consecutive 2 digits. "
+                    + "They may include '+', spaces, dashes, parentheses, or short notes "
+                    + "(e.g. +65 9123 4567 (Office), 1234 5678 (HP)).";
+    public static final String VALIDATION_REGEX = ".*\\d{2,}.*";
     public final String value;
 
     /**
