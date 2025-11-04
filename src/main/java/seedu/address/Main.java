@@ -13,6 +13,7 @@ import seedu.address.commons.core.LogsCenter;
  *
  *     Error: JavaFX runtime components are missing, and are required to run this application
  *
+ *
  * The reason is that MainApp extends Application. In that case, the
  * LauncherHelper will check for the javafx.graphics module to be present
  * as a named module. We don't use JavaFX via the module system so it can't
@@ -34,6 +35,7 @@ public class Main {
         // The warning however, can be safely ignored. Thus, the following log informs
         // the user (if looking at the log output) that the said warning appearing in the log
         // can be ignored.
+
 
         logger.warning("The warning about Unsupported JavaFX configuration below (if any) can be ignored.");
         Application.launch(MainApp.class, args);

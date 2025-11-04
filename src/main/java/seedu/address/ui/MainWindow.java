@@ -2,10 +2,9 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
-import javafx.event.ActionEvent;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.TextInputControl;
+import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
@@ -16,6 +15,7 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.Person;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -33,13 +33,15 @@ public class MainWindow extends UiPart<Stage> {
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
     private ResultDisplay resultDisplay;
+    private CommandBox commandBox;
     private HelpWindow helpWindow;
 
     @FXML
     private StackPane commandBoxPlaceholder;
 
+
     @FXML
-    private MenuItem helpMenuItem;
+    private javafx.scene.control.Button helpButton;
 
     @FXML
     private StackPane personListPanelPlaceholder;
@@ -49,6 +51,14 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane statusbarPlaceholder;
+
+    @FXML
+    private StackPane detailedViewPlaceholder;
+
+    @FXML
+    private javafx.scene.control.SplitPane splitPane;
+
+    private DetailedView detailedView;
 
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
@@ -73,16 +83,14 @@ public class MainWindow extends UiPart<Stage> {
     }
 
     private void setAccelerators() {
-        setAccelerator(helpMenuItem, KeyCombination.valueOf("F1"));
+        setAcceleratorForButton(helpButton, KeyCombination.valueOf("F1"));
     }
 
     /**
-     * Sets the accelerator of a MenuItem.
+     * Sets the accelerator for a Button.
      * @param keyCombination the KeyCombination value of the accelerator
      */
-    private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
-        menuItem.setAccelerator(keyCombination);
-
+    private void setAcceleratorForButton(javafx.scene.control.Button button, KeyCombination keyCombination) {
         /*
          * TODO: the code below can be removed once the bug reported here
          * https://bugs.openjdk.java.net/browse/JDK-8131666
@@ -99,8 +107,8 @@ public class MainWindow extends UiPart<Stage> {
          * in CommandBox or ResultDisplay.
          */
         getRoot().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-            if (event.getTarget() instanceof TextInputControl && keyCombination.match(event)) {
-                menuItem.getOnAction().handle(new ActionEvent());
+            if (keyCombination.match(event)) {
+                button.fire();
                 event.consume();
             }
         });
@@ -110,7 +118,7 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+        personListPanel = new PersonListPanel(logic.getFilteredPersonList(), this);
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
@@ -119,8 +127,146 @@ public class MainWindow extends UiPart<Stage> {
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
-        CommandBox commandBox = new CommandBox(this::executeCommand);
+        detailedView = new DetailedView();
+        detailedViewPlaceholder.getChildren().add(detailedView.getRoot());
+
+        commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        // Set up global keyboard handlers for the window
+        setupGlobalKeyHandlers();
+
+        // Give initial focus to person list for keyboard navigation
+        Platform.runLater(() -> {
+            personListPanel.requestFocus();
+        });
+    }
+
+    /**
+     * Sets up global keyboard shortcuts for the entire window.
+     */
+    private void setupGlobalKeyHandlers() {
+        // Add event filter to catch keys at window level
+        primaryStage.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            KeyCode keyCode = event.getCode();
+
+            // Handle UP/DOWN arrows from anywhere
+            if (keyCode == KeyCode.UP || keyCode == KeyCode.DOWN) {
+                focusPersonListSmart(keyCode);
+                // Don't consume if already in person list - let it navigate
+                if (!personListPanel.isFocused()) {
+                    event.consume();
+                }
+                return;
+            }
+
+            // If command box already has focus, do nothing for typing keys
+            if (commandBox.isFocused()) {
+                return;
+            }
+
+            // Don't intercept other navigation keys or Enter
+            if (isNavigationKey(keyCode) || keyCode == KeyCode.ENTER) {
+                return;
+            }
+
+            // For typing keys, focus command box and insert the character
+            if (isTypingKey(keyCode)) {
+                // IMPORTANT: Consume event first to prevent duplicate input
+                event.consume();
+                // Then handle the key insertion asynchronously
+                Platform.runLater(() -> focusCommandBoxWithKey(event));
+            }
+        });
+    }
+
+    /**
+     * Checks if the key is a navigation key.
+     */
+    private boolean isNavigationKey(KeyCode keyCode) {
+        switch (keyCode) {
+        case UP:
+        case DOWN:
+        case HOME:
+        case END:
+        case PAGE_UP:
+        case PAGE_DOWN:
+        case LEFT:
+        case RIGHT:
+        case TAB:
+            return true;
+        default:
+            return false;
+        }
+    }
+
+    /**
+     * Checks if the key is a typing key.
+     */
+    private boolean isTypingKey(KeyCode keyCode) {
+        return keyCode.isLetterKey()
+                || keyCode.isDigitKey()
+                || keyCode == KeyCode.SPACE
+                || keyCode == KeyCode.SLASH
+                || keyCode == KeyCode.MINUS
+                || keyCode == KeyCode.BACK_SPACE
+                || keyCode == KeyCode.DELETE
+                || keyCode == KeyCode.CONTROL;
+    }
+
+    /**
+     * Focuses on the command box for user input.
+     */
+    public void focusCommandBox() {
+        if (commandBox != null) {
+            commandBox.requestFocus();
+        }
+    }
+
+    /**
+     * Focuses on the command box and inserts the character from the key event.
+     */
+    public void focusCommandBoxWithKey(KeyEvent event) {
+        if (commandBox != null) {
+            commandBox.requestFocus();
+            // Position caret at end to ensure characters are appended to the end
+            commandBox.positionCaretAtEnd();
+            // Insert the character that was typed
+            String text = event.getText();
+            if (text != null && !text.isEmpty()) {
+                commandBox.appendText(text);
+            } else if (event.getCode() == KeyCode.BACK_SPACE) {
+                commandBox.handleBackspace();
+            } else if (event.getCode() == KeyCode.DELETE) {
+                commandBox.handleDelete();
+            }
+        }
+    }
+
+    /**
+     * Focuses on the person list panel and selects the first item.
+     */
+    public void focusPersonList() {
+        if (personListPanel != null) {
+            personListPanel.requestFocusAndSelectFirst();
+        }
+    }
+
+    /**
+     * Smart navigation for UP/DOWN arrows.
+     * If a person is already selected, just focus the list (allowing relative navigation).
+     * If no person is selected, focus and select the first person.
+     */
+    public void focusPersonListSmart(KeyCode keyCode) {
+        if (personListPanel != null) {
+            if (personListPanel.hasSelection()) {
+                // There's already a selection, just focus and let normal navigation work
+                personListPanel.requestFocus();
+            } else {
+                // No selection, select first item
+                personListPanel.requestFocusAndSelectFirst();
+            }
+        }
     }
 
     /**
@@ -130,9 +276,18 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.setHeight(guiSettings.getWindowHeight());
         primaryStage.setWidth(guiSettings.getWindowWidth());
         if (guiSettings.getWindowCoordinates() != null) {
-            primaryStage.setX(guiSettings.getWindowCoordinates().getX());
-            primaryStage.setY(guiSettings.getWindowCoordinates().getY());
+            double x = guiSettings.getWindowCoordinates().getX();
+            double y = guiSettings.getWindowCoordinates().getY();
+            if (isWithinScreenBounds(x, y)) {
+                primaryStage.setX(x);
+                primaryStage.setY(y);
+            }
         }
+    }
+
+    private boolean isWithinScreenBounds(double x, double y) {
+        return javafx.stage.Screen.getScreens().stream()
+                .anyMatch(screen -> screen.getBounds().contains(x, y));
     }
 
     /**
@@ -149,6 +304,21 @@ public class MainWindow extends UiPart<Stage> {
 
     void show() {
         primaryStage.show();
+        Platform.runLater(() -> {
+            splitPane.setDividerPositions(0.30);
+        });
+
+        // Lock the divider at 30% position - prevents reset on window resize
+        if (!splitPane.getDividers().isEmpty()) {
+            splitPane.getDividers().get(0).positionProperty().addListener((observable,
+                    oldValue, newValue) -> {
+                        // Only reset if it drifts too far from 0.30
+                        if (Math.abs(newValue.doubleValue() - 0.30) > 0.01) {
+                            splitPane.setDividerPositions(0.30);
+                        }
+                    }
+            );
+        }
     }
 
     /**
@@ -185,12 +355,26 @@ public class MainWindow extends UiPart<Stage> {
             if (commandResult.isExit()) {
                 handleExit();
             }
-
+            updateDetailedView(personListPanel.getSelectedPerson());
+            Platform.runLater(() -> {
+                personListPanel.requestFocus();
+            });
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);
             resultDisplay.setFeedbackToUser(e.getMessage());
+            // Return focus to person list even on error
+            Platform.runLater(() -> {
+                personListPanel.requestFocus();
+            });
             throw e;
         }
+    }
+
+    /**
+     * Updates the detailed view with the selected person's information.
+     */
+    public void updateDetailedView(Person person) {
+        detailedView.setPerson(person);
     }
 }

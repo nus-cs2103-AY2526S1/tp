@@ -1,10 +1,13 @@
 package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
+import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
@@ -12,7 +15,11 @@ import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Payment;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Session;
+import seedu.address.model.person.StudyYear;
+import seedu.address.model.tag.SessionTag;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -20,6 +27,7 @@ import seedu.address.model.tag.Tag;
  */
 public class ParserUtil {
 
+    public static final String MESSAGE_INVALID_DURATION = "Duration is not an unsigned integer";
     public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
 
     /**
@@ -36,18 +44,47 @@ public class ParserUtil {
     }
 
     /**
+     * Parses {@code duration} into an {@code Integer} and returns it. Leading and trailing whitespaces will be
+     * trimmed.
+     * @throws ParseException if the specified duration is invalid (not non-zero unsigned integer).
+     */
+    public static int parseDuration(String duration) throws ParseException {
+        String trimmedDuration = duration.trim();
+        if (!StringUtil.isUnsignedInteger(trimmedDuration)) {
+            throw new ParseException(MESSAGE_INVALID_DURATION);
+        }
+        return Integer.parseInt(trimmedDuration);
+    }
+
+    /**
      * Parses a {@code String name} into a {@code Name}.
      * Leading and trailing whitespaces will be trimmed.
+     * Duplicate whitespaces are removed
      *
      * @throws ParseException if the given {@code name} is invalid.
      */
     public static Name parseName(String name) throws ParseException {
         requireNonNull(name);
-        String trimmedName = name.trim();
+        String trimmedName = name.trim().replaceAll("\\s+", " ");
         if (!Name.isValidName(trimmedName)) {
             throw new ParseException(Name.MESSAGE_CONSTRAINTS);
         }
         return new Name(trimmedName);
+    }
+
+    /**
+     * Parses a {@code String studyYear} into a {@code StudyYear}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code studyYear} is invalid.
+     */
+    public static StudyYear parseStudyYear(String studyYear) throws ParseException {
+        requireNonNull(studyYear);
+        String trimmedStudyYear = studyYear.trim();
+        if (!StudyYear.isValidStudyYear(trimmedStudyYear)) {
+            throw new ParseException(StudyYear.MESSAGE_CONSTRAINTS);
+        }
+        return new StudyYear(trimmedStudyYear);
     }
 
     /**
@@ -68,12 +105,13 @@ public class ParserUtil {
     /**
      * Parses a {@code String address} into an {@code Address}.
      * Leading and trailing whitespaces will be trimmed.
+     * Duplicate whitespaces are removed
      *
      * @throws ParseException if the given {@code address} is invalid.
      */
     public static Address parseAddress(String address) throws ParseException {
         requireNonNull(address);
-        String trimmedAddress = address.trim();
+        String trimmedAddress = address.trim().replaceAll("\\s+", " ");
         if (!Address.isValidAddress(trimmedAddress)) {
             throw new ParseException(Address.MESSAGE_CONSTRAINTS);
         }
@@ -120,5 +158,95 @@ public class ParserUtil {
             tagSet.add(parseTag(tagName));
         }
         return tagSet;
+    }
+
+    /**
+     * Parses {@code day}, {@code start}, {@code end} into a {@code Session}.
+     */
+    public static Tag parseSessionTag(String day, String start, String end) throws ParseException {
+        requireAllNonNull(day, start, end);
+        String trimmedDay = day.trim();
+        trimmedDay = trimmedDay.toUpperCase();
+        String trimmedStart = start.trim();
+        String trimmedEnd = end.trim();
+
+        try {
+            Session.validateSessionTime(trimmedDay, trimmedStart, trimmedEnd);
+        } catch (IllegalArgumentException e) {
+            throw new ParseException(e.getMessage());
+        }
+
+        Session session = new Session(trimmedDay, trimmedStart, trimmedEnd);
+
+        return new SessionTag(session.toString(), session);
+    }
+
+    /**
+     * Parses a {@code String status} and validates it as a payment status.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code status} is invalid.
+     */
+    public static String parsePaymentStatus(String status) throws ParseException {
+        requireNonNull(status);
+        String trimmedStatus = status.trim();
+        if (trimmedStatus.isEmpty() || !Payment.isValidStatus(trimmedStatus)) {
+            throw new ParseException(Payment.MESSAGE_CONSTRAINTS_STATUS);
+        }
+        return trimmedStatus;
+    }
+
+    /**
+     * Parses a {@code String day} into a billing start day integer.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code day} is invalid.
+     */
+    public static int parseBillingDay(String day) throws ParseException {
+        requireNonNull(day);
+        String trimmedDay = day.trim();
+        if (trimmedDay.isEmpty()) {
+            throw new ParseException(Payment.MESSAGE_CONSTRAINTS_DAY);
+        }
+
+        int billingDay;
+        try {
+            billingDay = Integer.parseInt(trimmedDay);
+        } catch (NumberFormatException e) {
+            throw new ParseException(Payment.MESSAGE_CONSTRAINTS_DAY);
+        }
+
+        if (!Payment.isValidBillingDay(billingDay)) {
+            throw new ParseException(Payment.MESSAGE_CONSTRAINTS_DAY);
+        }
+
+        return billingDay;
+    }
+
+    /**
+     * Parses a {@code String tagStr} into a {@code Session}.
+     * Expected format: "DAY START-END" (e.g., "MON 0900-1100").
+     *
+     * @throws ParseException if the given {@code tagStr} is invalid.
+     */
+    public static Session parseSessionStr(String tagStr) throws ParseException {
+        requireNonNull(tagStr);
+        Pattern sessionTagFormat = Pattern.compile(
+                "(?<dayOfWeek>[A-Z]{3})\\s(?<start>\\d{4})\\s*-\\s*(?<end>\\d{4})");
+        Matcher matcher = sessionTagFormat.matcher(tagStr);
+        if (!matcher.matches()) {
+            throw new ParseException(Session.MESSAGE_INVALID_CONSTRAINTS);
+        }
+        String dayOfWeek = matcher.group("dayOfWeek");
+        String start = matcher.group("start");
+        String end = matcher.group("end");
+
+        try {
+            Session.validateSessionTime(dayOfWeek, start, end);
+        } catch (IllegalArgumentException e) {
+            throw new ParseException(e.getMessage());
+        }
+        return new Session(dayOfWeek, start, end);
+
     }
 }

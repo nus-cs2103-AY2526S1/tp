@@ -1,59 +1,61 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
+
+
 
 ## Project team
 
-### John Doe
+### Zheng Ting
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/mackerelsoup.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/mackerelsoup)]
 
-* Role: Project Advisor
+* Role: In charge of logic
+* Responsibilities: Add & Free command logic
 
-### Jane Doe
+=======
+## Project team
 
-<img src="images/johndoe.png" width="200px">
+### Zavier
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/zaviercsj.png" width="200px">
 
-* Role: Team Lead
+[[github](https://github.com/ZavierCSJ)]
+
+* Role: Deliverables and deadlines
+* Responsibilities: Edit command logic
+
+### Zirui
+
+<img src="images/yzr456.png" width="200px">
+
+[[github](https://github.com/yzr456)]
+
+* Role: In charge of code quality & logic
+* Responsibilities: Command parsing, Subject, & Payment command logic
+
+### Yeo Kai Bin
+
+<img src="images/kbyeo.png" width="200px">
+
+[[github](https://github.com/kbyeo)]
+
+* Role: Scheduling and tracking
 * Responsibilities: UI
 
-### Johnny Doe
+### Jin Seng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/teejinseng.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/TeeJinSeng)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Testing
+* Responsibilities: Session command logic
 
-### Jean Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: UI

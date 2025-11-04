@@ -5,6 +5,7 @@ import java.util.logging.Logger;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import seedu.address.MainApp;
@@ -24,12 +25,14 @@ public class UiManager implements Ui {
 
     private Logic logic;
     private MainWindow mainWindow;
+    private boolean hasFileLoadError;
 
     /**
      * Creates a {@code UiManager} with the given {@code Logic}.
      */
-    public UiManager(Logic logic) {
+    public UiManager(Logic logic, boolean hasFileLoadError) {
         this.logic = logic;
+        this.hasFileLoadError = hasFileLoadError;
     }
 
     @Override
@@ -43,6 +46,12 @@ public class UiManager implements Ui {
             mainWindow = new MainWindow(primaryStage, logic);
             mainWindow.show(); //This should be called before creating other UI parts
             mainWindow.fillInnerParts();
+
+            if (hasFileLoadError) {
+                showAlertDialogAndWait(AlertType.WARNING, "File Load Error", "",
+                        "An error was encountered while loading the data file, "
+                        + "the app will be initialised with an empty address book.");
+            }
 
         } catch (Throwable e) {
             logger.severe(StringUtil.getDetails(e));
@@ -71,6 +80,15 @@ public class UiManager implements Ui {
         alert.setHeaderText(headerText);
         alert.setContentText(contentText);
         alert.getDialogPane().setId(ALERT_DIALOG_PANE_FIELD_ID);
+        alert.getDialogPane().setPrefWidth(500);
+        alert.getDialogPane().setMinHeight(150);
+        Platform.runLater(() -> {
+            Label contentLabel = (Label) alert.getDialogPane().lookup(".content.label");
+            if (contentLabel != null) {
+                contentLabel.setWrapText(true);
+                contentLabel.setPrefWidth(450);
+            }
+        });
         alert.showAndWait();
     }
 

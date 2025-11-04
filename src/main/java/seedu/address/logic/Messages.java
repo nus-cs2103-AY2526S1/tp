@@ -12,12 +12,18 @@ import seedu.address.model.person.Person;
  */
 public class Messages {
 
-    public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
-    public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
-    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command.";
+    public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! "
+            + "Ensure that your input follows this format: \n%1$s";
+    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "Invalid index number "
+            + "provided. Index must be a single positive integer within the contact list range.\n";
+    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d contact(s) found for search %2$s";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
+    public static final String MESSAGE_MISSING_INDEX = "The index field cannot be blank. "
+            + "Ensure that your input follows this format: \n%1$s";
+    public static final String MESSAGE_MISSING_PREFIX =
+            "Missing or invalid prefix(s) for parameter(s). Ensure that your input follows this format: \n%1$s";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -37,12 +43,18 @@ public class Messages {
     public static String format(Person person) {
         final StringBuilder builder = new StringBuilder();
         builder.append(person.getName())
+                .append("; Study Year: ")
+                .append(person.getStudyYear())
                 .append("; Phone: ")
                 .append(person.getPhone())
                 .append("; Email: ")
                 .append(person.getEmail())
                 .append("; Address: ")
                 .append(person.getAddress())
+                .append("; Payment Status: ")
+                .append(person.getPayment())
+                .append("; Billing Start: ")
+                .append(person.getPayment().getBillingStartDayDescription())
                 .append("; Tags: ");
         person.getTags().forEach(builder::append);
         return builder.toString();

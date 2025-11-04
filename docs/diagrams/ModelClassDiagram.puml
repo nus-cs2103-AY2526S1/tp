@@ -11,6 +11,7 @@ Class "<<interface>>\nModel" as Model
 Class AddressBook
 Class ModelManager
 Class UserPrefs
+Class WeeklySessions
 
 Class UniquePersonList
 Class Person
@@ -19,6 +20,30 @@ Class Email
 Class Name
 Class Phone
 Class Tag
+Class StudyYear
+Class Session
+Class Payment
+Class SessionTag
+
+enum Subject {
+    MATH
+    ENG
+    SCI
+    PHY
+    CHEM
+    BIO
+    HIST
+    GEOG
+    LIT
+    CHI
+    MALAY
+    TAMIL
+    POA
+    ECONS
+    ART
+    MUSIC
+    COMSCI
+}
 
 Class I #FFFFFF
 }
@@ -36,12 +61,20 @@ ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
 AddressBook *--> "1" UniquePersonList
+AddressBook *--> "1" WeeklySessions
 UniquePersonList --> "~* all" Person
+WeeklySessions --> "*" Session
 Person *--> Name
 Person *--> Phone
 Person *--> Email
 Person *--> Address
 Person *--> "*" Tag
+Person *--> StudyYear
+Person *--> Payment
+SessionTag --|> Tag
+SessionTag *--> Session
+
+Tag ..> Subject
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I

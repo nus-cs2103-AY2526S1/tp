@@ -4,6 +4,7 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -12,6 +13,7 @@ import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Session;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -109,6 +111,45 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+    }
+
+    @Override
+    public boolean hasContact(Person p) {
+        requireNonNull(p);
+        return addressBook.hasContact(p);
+    }
+
+    @Override
+    public boolean hasContactExcluding(Person person, Person personToExclude) {
+        requireNonNull(person);
+        requireNonNull(personToExclude);
+        return addressBook.hasContactExcluding(person, personToExclude);
+    }
+
+    //=========== WeeklySessions =================================================================================
+    @Override
+    public void addSession(Session session) {
+        addressBook.addSession(session);
+    }
+
+    @Override
+    public void removeSession(Session session) {
+        addressBook.removeSession(session);
+    }
+
+    @Override
+    public Optional<Session> getOverlappingSession(Session session) {
+        return addressBook.getOverlappingSessions(session);
+    }
+
+    @Override
+    public WeeklySessions getWeeklySessions() {
+        return addressBook.getWeeklySessions();
+    }
+
+    @Override
+    public String getEarliestFreeTime(int duration) {
+        return addressBook.getEarliestFreeTime(duration);
     }
 
     //=========== Filtered Person List Accessors =============================================================

@@ -1,11 +1,13 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Session;
 
 /**
  * The API of the Model component.
@@ -84,4 +86,38 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    boolean hasContact(Person p);
+
+    /**
+     * Returns true if a person with the same contact details (phone or email) exists in the address book,
+     * excluding the specified person.
+     */
+    boolean hasContactExcluding(Person person, Person personToExclude);
+
+    //=========== WeeklySessions Operations ======================================================
+
+
+    /**
+     * Adds the given session to the weekly sessions.
+     * The session must not overlap with any existing session.
+     */
+    void addSession(Session session);
+
+    /**
+     * Deletes the given session from the weekly sessions.
+     * The session must exist in the weekly sessions.
+     */
+    void removeSession(Session session);
+
+    Optional<Session> getOverlappingSession(Session session);
+
+
+
+    /**
+     * Returns the weekly sessions.
+     */
+    WeeklySessions getWeeklySessions();
+
+    String getEarliestFreeTime(int duration);
 }
