@@ -1,11 +1,14 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
+import javafx.util.Pair;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.Person;
+import seedu.address.model.reminder.Reminder;
 
 /**
  * The API of the Model component.
@@ -57,6 +60,8 @@ public interface Model {
      */
     boolean hasPerson(Person person);
 
+    boolean hasArchivedPerson(Person person);
+
     /**
      * Deletes the given person.
      * The person must exist in the address book.
@@ -76,12 +81,66 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
+    /**
+     * Sorts the persons list according to the {@code comparator}.
+     *
+     * @param comparator the comparator to use for sorting.
+     */
+    void sortPersons(Comparator<Person> comparator);
+
+
+    /**
+     * Adds a general reminder to the general reminder list
+     * @param person the person that is linked to the reminder
+     * @param target the reminder to be added
+     */
+    public void addGeneralReminder(Person person, Reminder target);
+
+    /**
+     * Deletes a reminder to the general list of reminders
+     * @param target the reminder to be deleted
+     */
+    void deleteGeneralReminder(Person person, Reminder target);
+
+    boolean isViewingArchivedList();
+
+    void setViewingArchivedList(boolean viewing);
+
+    Predicate<Person> getCurrentFilter();
+
+    void setCurrentFilter(Predicate<Person> predicate);
+
+    void setToArchiveList();
+
+    void setToActiveList();
+
+    void setToGeneralList();
+
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();
+
+    ObservableList<Person> getArchivedPersonList();
+
+    /**
+     * Returns the list of general reminders
+     */
+    ObservableList<Pair<Person, Reminder>> getGeneralReminderList();
+
+    /**
+     * Clears the entire list of general reminders
+     */
+    void clearGeneralReminderList();
+
+    /**
+     * Edits GeneralReminderList to use the new Person instead of the Person before edit
+     */
+    void editPersonGeneralReminderList(Person toEdit, Person editedPerson);
 
     /**
      * Updates the filter of the filtered person list to filter by the given {@code predicate}.
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    void refreshFilteredPersonList();
 }

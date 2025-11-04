@@ -3,6 +3,7 @@
 skinparam arrowThickness 1.1
 skinparam arrowColor UI_COLOR_T4
 skinparam classBackgroundColor UI_COLOR
+skinparam classAttributeFontSize 40
 
 package UI <<Rectangle>>{
 Class "<<interface>>\nUi" as Ui
@@ -15,6 +16,8 @@ Class PersonListPanel
 Class PersonCard
 Class StatusBarFooter
 Class CommandBox
+Class GeneralReminderListPanel
+Class ReminderCard
 }
 
 package Model <<Rectangle>> {
@@ -35,8 +38,11 @@ MainWindow *-down-> "1" ResultDisplay
 MainWindow *-down-> "1" PersonListPanel
 MainWindow *-down-> "1" StatusBarFooter
 MainWindow --> "0..1" HelpWindow
+MainWindow *-down-> "1" GeneralReminderListPanel
 
 PersonListPanel -down-> "*" PersonCard
+
+GeneralReminderListPanel -down-> "*" ReminderCard
 
 MainWindow -left-|> UiPart
 
@@ -46,8 +52,10 @@ PersonListPanel --|> UiPart
 PersonCard --|> UiPart
 StatusBarFooter --|> UiPart
 HelpWindow --|> UiPart
+GeneralReminderListPanel --|> UiPart
 
 PersonCard ..> Model
+ReminderCard ..> Model
 UiManager -right-> Logic
 MainWindow -left-> Logic
 

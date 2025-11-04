@@ -10,11 +10,13 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
 import javafx.collections.ObservableList;
+import javafx.util.Pair;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
@@ -23,6 +25,7 @@ import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.person.Person;
+import seedu.address.model.reminder.Reminder;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -139,6 +142,11 @@ public class AddCommandTest {
         }
 
         @Override
+        public boolean hasArchivedPerson(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void deletePerson(Person target) {
             throw new AssertionError("This method should not be called.");
         }
@@ -149,13 +157,88 @@ public class AddCommandTest {
         }
 
         @Override
+        public void sortPersons(Comparator<Person> comparator) {
+            throw new AssertionError("This method should not be called.");
+        };
+
+        @Override
+        public void addGeneralReminder(Person person, Reminder target) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteGeneralReminder(Person person, Reminder target) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean isViewingArchivedList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setViewingArchivedList(boolean viewing) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Predicate<Person> getCurrentFilter() {
+            return p -> true;
+        }
+
+        @Override
+        public void setCurrentFilter(Predicate<Person> predicate) {
+            // do nothing
+        }
+
+        @Override
+        public void setToActiveList() {
+            // do nothing
+        }
+
+        @Override
+        public void setToArchiveList() {
+            // do nothing
+        }
+
+        @Override
+        public void setToGeneralList() {
+            // do nothing
+        }
+
+        @Override
         public ObservableList<Person> getFilteredPersonList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<Person> getArchivedPersonList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<Pair<Person, Reminder>> getGeneralReminderList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void clearGeneralReminderList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void editPersonGeneralReminderList(Person toEdit, Person editedPerson) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void refreshFilteredPersonList() {
+            // do nothing
         }
     }
 
@@ -174,6 +257,11 @@ public class AddCommandTest {
         public boolean hasPerson(Person person) {
             requireNonNull(person);
             return this.person.isSamePerson(person);
+        }
+
+        @Override
+        public void refreshFilteredPersonList() {
+            // do nothing
         }
     }
 
