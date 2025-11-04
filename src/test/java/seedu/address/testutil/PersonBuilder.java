@@ -1,40 +1,70 @@
 package seedu.address.testutil;
 
+import java.lang.reflect.Field;
 import java.util.HashSet;
 import java.util.Set;
 
+import seedu.address.logic.parser.AddCommandParser;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.GitHubUsername;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Salary;
 import seedu.address.model.tag.Tag;
+import seedu.address.model.team.Team;
+import seedu.address.model.team.TeamName;
 import seedu.address.model.util.SampleDataUtil;
 
 /**
  * A utility class to help with building Person objects.
  */
 public class PersonBuilder {
-
     public static final String DEFAULT_NAME = "Amy Bee";
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_GITHUBUSERNAME = "@amybee01";
+    public static final double DEFAULT_SALARY = 0.00;
+    public static final Team DEFAULT_TEAM = new Team("T9999", new TeamName("DEFAULTTEAM"));
+    public static final Tag DEFAULT_TAG = new Tag("friends");
 
+    private String id;
     private Name name;
     private Phone phone;
     private Email email;
     private Address address;
+    private GitHubUsername gitHubUsername;
+    private Salary salary;
+    private Set<String> teamIds;
     private Set<Tag> tags;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
      */
     public PersonBuilder() {
+        Field field;
+        try {
+            field = AddCommandParser.class.getDeclaredField("nextId");
+        } catch (NoSuchFieldException e) {
+            throw new RuntimeException(e);
+        }
+
+        field.setAccessible(true);
+        try {
+            id = String.format("E%04d", field.getLong(null));
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+
         name = new Name(DEFAULT_NAME);
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
+        gitHubUsername = new GitHubUsername(DEFAULT_GITHUBUSERNAME);
+        salary = new Salary(DEFAULT_SALARY);
+        teamIds = new HashSet<>();
         tags = new HashSet<>();
     }
 
@@ -42,11 +72,70 @@ public class PersonBuilder {
      * Initializes the PersonBuilder with the data of {@code personToCopy}.
      */
     public PersonBuilder(Person personToCopy) {
-        name = personToCopy.getName();
-        phone = personToCopy.getPhone();
-        email = personToCopy.getEmail();
-        address = personToCopy.getAddress();
-        tags = new HashSet<>(personToCopy.getTags());
+        Field field;
+        try {
+            field = AddCommandParser.class.getDeclaredField("nextId");
+        } catch (NoSuchFieldException e) {
+            throw new RuntimeException(e);
+        }
+
+        field.setAccessible(true);
+        try {
+            id = String.format("E%04d", field.getLong(null));
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+
+        name = personToCopy.name();
+        phone = personToCopy.phone();
+        email = personToCopy.email();
+        address = personToCopy.address();
+        gitHubUsername = personToCopy.gitHubUsername();
+        salary = personToCopy.salary();
+        teamIds = new HashSet<>(personToCopy.teamIds());
+        tags = new HashSet<>(personToCopy.tags());
+    }
+
+    /**
+     * Initializes the PersonBuilder with the data of {@code personToCopy}.
+     */
+    public PersonBuilder(Person personToCopy, boolean retainsId) {
+        Field field;
+        try {
+            field = AddCommandParser.class.getDeclaredField("nextId");
+        } catch (NoSuchFieldException e) {
+            throw new RuntimeException(e);
+        }
+
+        field.setAccessible(true);
+        try {
+            id = String.format("E%04d", field.getLong(null));
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+
+        if (retainsId) {
+            id = personToCopy.id();
+        }
+
+        name = personToCopy.name();
+        phone = personToCopy.phone();
+        email = personToCopy.email();
+        address = personToCopy.address();
+        gitHubUsername = personToCopy.gitHubUsername();
+        salary = personToCopy.salary();
+        teamIds = new HashSet<>(personToCopy.teamIds());
+        tags = new HashSet<>(personToCopy.tags());
+    }
+
+    /**
+     * Sets the {@code Id} of the {@code Person} that we are building.
+     * @param id The id to set.
+     * @return The PersonBuilder object.
+     */
+    public PersonBuilder withId(long id) {
+        this.id = String.format("E%04d", id);
+        return this;
     }
 
     /**
@@ -62,6 +151,22 @@ public class PersonBuilder {
      */
     public PersonBuilder withTags(String ... tags) {
         this.tags = SampleDataUtil.getTagSet(tags);
+        return this;
+    }
+
+    /**
+     * Clears the list of {@code tags} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withoutTags() {
+        this.tags.clear();
+        return this;
+    }
+
+    /**
+     * Adds the default {@code tag} to the list of {@code tags} of the {@code Person} that we are building to null.
+     */
+    public PersonBuilder addDefaultTag() {
+        this.tags.add(DEFAULT_TAG);
         return this;
     }
 
@@ -89,8 +194,31 @@ public class PersonBuilder {
         return this;
     }
 
-    public Person build() {
-        return new Person(name, phone, email, address, tags);
+    /**
+     * Sets the {@code GitHubUsername} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withGitHubUsername(String gitHubUsername) {
+        this.gitHubUsername = new GitHubUsername(gitHubUsername);
+        return this;
     }
 
+    /**
+     * Sets the {@code Salary} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withSalary(double salary) {
+        this.salary = new Salary(salary);
+        return this;
+    }
+
+    /**
+     * Parses the {@code teamIds} into a {@code Set<String>} and set it to the {@code Person} that we are building.
+     */
+    public PersonBuilder withTeamIds(String ... teamIds) {
+        this.teamIds = SampleDataUtil.getTeamIdSet(teamIds);
+        return this;
+    }
+
+    public Person build() {
+        return new Person(id, name, phone, email, address, gitHubUsername, teamIds, tags, salary);
+    }
 }

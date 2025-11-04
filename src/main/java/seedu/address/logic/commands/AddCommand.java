@@ -3,9 +3,12 @@ package seedu.address.logic.commands;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_GITHUB;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
@@ -22,20 +25,20 @@ public class AddCommand extends Command {
 
     public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a person to the address book. "
             + "Parameters: "
-            + PREFIX_NAME + "NAME "
-            + PREFIX_PHONE + "PHONE "
-            + PREFIX_EMAIL + "EMAIL "
-            + PREFIX_ADDRESS + "ADDRESS "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + PREFIX_NAME + " NAME "
+            + PREFIX_PHONE + " PHONE "
+            + PREFIX_EMAIL + " EMAIL "
+            + PREFIX_ADDRESS + " ADDRESS "
+            + "[" + PREFIX_GITHUB + " GITHUB_USERNAME]\n"
             + "Example: " + COMMAND_WORD + " "
-            + PREFIX_NAME + "John Doe "
-            + PREFIX_PHONE + "98765432 "
-            + PREFIX_EMAIL + "johnd@example.com "
-            + PREFIX_ADDRESS + "311, Clementi Ave 2, #02-25 "
-            + PREFIX_TAG + "friends "
-            + PREFIX_TAG + "owesMoney";
+            + PREFIX_NAME + " John Doe "
+            + PREFIX_PHONE + " 98765432 "
+            + PREFIX_EMAIL + " johnd@example.com "
+            + PREFIX_ADDRESS + " 311, Clementi Ave 2, #02-25 "
+            + PREFIX_GITHUB + " @johndoe123 ";
 
-    public static final String MESSAGE_SUCCESS = "New person added: %1$s";
+
+    public static final String MESSAGE_SUCCESS = "New person added:\n%1$s";
     public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book";
 
     private final Person toAdd;
@@ -55,9 +58,23 @@ public class AddCommand extends Command {
         if (model.hasPerson(toAdd)) {
             throw new CommandException(MESSAGE_DUPLICATE_PERSON);
         }
+        Set<Long> usedIds = model.getAddressBook().getPersonList().stream().map(Person::id)
+                .map(id -> Long.parseLong(id.substring(1))).collect(Collectors.toSet());
 
-        model.addPerson(toAdd);
+        long newId = findNextAvailableId(usedIds);
+        Person personWithId = new Person(String.format("E%04d", newId), toAdd.name(), toAdd.phone(),
+                toAdd.email(), toAdd.address(), toAdd.gitHubUsername(), toAdd.tags());
+        model.addPerson(personWithId);
         return new CommandResult(String.format(MESSAGE_SUCCESS, Messages.format(toAdd)));
+    }
+
+    /**
+     * Finds the next available ID that doesn't exist in the addressbook.
+     * Scans sequentially from 1 until a gap is found.
+     */
+    public static long findNextAvailableId(Set<Long> usedIds) {
+        return java.util.stream.LongStream.iterate(1, id -> id + 1)
+                .filter(id -> !usedIds.contains(id)).findFirst().getAsLong();
     }
 
     @Override

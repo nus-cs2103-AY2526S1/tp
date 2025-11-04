@@ -7,28 +7,26 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  * Represents a Person's name in the address book.
  * Guarantees: immutable; is valid as declared in {@link #isValidName(String)}
  */
-public class Name {
+public record Name(String fullName) {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names should only contain alphanumeric characters with a single space between words, and it should be "
+                    + "1-50 characters long.";
 
     /*
      * The first character of the address must not be a whitespace,
      * otherwise " " (a blank string) becomes a valid input.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
-
-    public final String fullName;
+    public static final String VALIDATION_REGEX = "^(?=.{1,50}$)[\\p{Alnum}]+( [\\p{Alnum}]+)*$";
 
     /**
      * Constructs a {@code Name}.
      *
-     * @param name A valid name.
+     * @param fullName A valid name.
      */
-    public Name(String name) {
-        requireNonNull(name);
-        checkArgument(isValidName(name), MESSAGE_CONSTRAINTS);
-        fullName = name;
+    public Name {
+        requireNonNull(fullName);
+        checkArgument(isValidName(fullName), MESSAGE_CONSTRAINTS);
     }
 
     /**
@@ -37,31 +35,4 @@ public class Name {
     public static boolean isValidName(String test) {
         return test.matches(VALIDATION_REGEX);
     }
-
-
-    @Override
-    public String toString() {
-        return fullName;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (other == this) {
-            return true;
-        }
-
-        // instanceof handles nulls
-        if (!(other instanceof Name)) {
-            return false;
-        }
-
-        Name otherName = (Name) other;
-        return fullName.equals(otherName.fullName);
-    }
-
-    @Override
-    public int hashCode() {
-        return fullName.hashCode();
-    }
-
 }

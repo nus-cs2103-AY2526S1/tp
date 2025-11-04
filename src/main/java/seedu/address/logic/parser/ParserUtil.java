@@ -2,6 +2,9 @@ package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -11,6 +14,7 @@ import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.GitHubUsername;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
@@ -96,6 +100,21 @@ public class ParserUtil {
     }
 
     /**
+     * Parses a {@code String gitHubUsername} into an {@code GitHubUsername}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code gitHubUsername} is invalid.
+     */
+    public static GitHubUsername parseGitHubUsername(String gitHubUsername) throws ParseException {
+        requireNonNull(gitHubUsername);
+        String trimmedUsername = gitHubUsername.trim();
+        if (!GitHubUsername.isValidGitHubUsername(trimmedUsername)) {
+            throw new ParseException(GitHubUsername.MESSAGE_CONSTRAINTS);
+        }
+        return new GitHubUsername(trimmedUsername);
+    }
+
+    /**
      * Parses a {@code String tag} into a {@code Tag}.
      * Leading and trailing whitespaces will be trimmed.
      *
@@ -120,5 +139,21 @@ public class ParserUtil {
             tagSet.add(parseTag(tagName));
         }
         return tagSet;
+    }
+
+    /**
+     * Parses a {@code String fileName} inclusive of '.json' into an {@code Path}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code fileName} is invalid.
+     */
+    public static Path parseFileName(String fileName) throws ParseException {
+        requireNonNull(fileName);
+        String trimmedPath = fileName.trim();
+        Path filePath = Paths.get("data", trimmedPath);
+        if (!Files.exists(filePath)) {
+            throw new ParseException("File does not exist");
+        }
+        return filePath;
     }
 }

@@ -4,14 +4,19 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.model.audit.AuditLog;
 import seedu.address.model.person.Person;
+import seedu.address.model.team.Subteams;
+import seedu.address.model.team.Team;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -22,6 +27,7 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final SortedList<Person> sortedPersons;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,6 +40,9 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        sortedPersons = new SortedList<>(filteredPersons);
+        // Set the address book reference in Subteams static class
+        Subteams.setAddressBook(this.addressBook);
     }
 
     public ModelManager() {
@@ -94,6 +103,18 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public boolean hasTeam(Team team) {
+        requireNonNull(team);
+        return addressBook.hasTeam(team);
+    }
+
+    @Override
+    public boolean hasTeamWithId(String teamId) {
+        requireNonNull(teamId);
+        return (addressBook.getTeamById(teamId) != null);
+    }
+
+    @Override
     public void deletePerson(Person target) {
         addressBook.removePerson(target);
     }
@@ -105,10 +126,30 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public void addTeam(Team team) {
+        requireNonNull(team);
+        addressBook.addTeam(team);
+    }
+
+    @Override
+    public boolean setSubteam(String parentTeamId, String subteamId) {
+        requireAllNonNull(parentTeamId, subteamId);
+        Team parentTeam = addressBook.getTeamById(parentTeamId);
+        Team subteam = addressBook.getTeamById(subteamId);
+        return addressBook.setSubteam(parentTeam, subteam);
+    }
+
+    @Override
     public void setPerson(Person target, Person editedPerson) {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+    }
+
+    @Override
+    public Person find(Predicate<Person> predicate) {
+        requireNonNull(predicate);
+        return addressBook.getPersonList().stream().filter(predicate).findFirst().orElse(null);
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -119,7 +160,7 @@ public class ModelManager implements Model {
      */
     @Override
     public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+        return sortedPersons;
     }
 
     @Override
@@ -135,14 +176,51 @@ public class ModelManager implements Model {
         }
 
         // instanceof handles nulls
-        if (!(other instanceof ModelManager)) {
+        if (!(other instanceof ModelManager otherModelManager)) {
             return false;
         }
 
-        ModelManager otherModelManager = (ModelManager) other;
+        boolean isSameAddressBook = addressBook.equals(otherModelManager.addressBook);
+        boolean isSameUserPrefs = userPrefs.equals(otherModelManager.userPrefs);
+        boolean isSameFilteredPersons = filteredPersons.equals(otherModelManager.filteredPersons);
+
         return addressBook.equals(otherModelManager.addressBook)
                 && userPrefs.equals(otherModelManager.userPrefs)
                 && filteredPersons.equals(otherModelManager.filteredPersons);
     }
 
+    //=========== Audit Log Entry  =============================================================
+    @Override
+    public void addAuditEntry(String action, String details) {
+        addressBook.addAuditEntry(action, details);
+    }
+
+    @Override
+    public AuditLog getAuditLog() {
+        return addressBook.getAuditLog();
+    }
+
+    //=========== Organization Hierarchy Accessors =============================================================
+    @Override
+    public String getOrganizationHierarchyString() {
+        return addressBook.getOrganizationHierarchyString();
+    }
+
+    @Override
+    public void removeTeam(Team team) {
+        requireNonNull(team);
+        addressBook.removeTeam(team);
+    }
+
+    @Override
+    public void sortPersons(Comparator<Person> comparator) {
+        requireNonNull(comparator);
+        sortedPersons.setComparator(comparator);
+    }
+
+    @Override
+    public void setTeam(Team target, Team editedTeam) {
+        requireAllNonNull(target, editedTeam);
+        addressBook.setTeam(target, editedTeam);
+    }
 }

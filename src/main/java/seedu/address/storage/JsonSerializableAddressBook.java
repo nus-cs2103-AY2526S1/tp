@@ -2,7 +2,6 @@ package seedu.address.storage;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -11,7 +10,9 @@ import com.fasterxml.jackson.annotation.JsonRootName;
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.audit.AuditLogEntry;
 import seedu.address.model.person.Person;
+import seedu.address.model.team.Team;
 
 /**
  * An Immutable AddressBook that is serializable to JSON format.
@@ -19,16 +20,26 @@ import seedu.address.model.person.Person;
 @JsonRootName(value = "addressbook")
 class JsonSerializableAddressBook {
 
-    public static final String MESSAGE_DUPLICATE_PERSON = "Persons list contains duplicate person(s).";
-
     private final List<JsonAdaptedPerson> persons = new ArrayList<>();
+    private final List<JsonAdaptedTeam> teams = new ArrayList<>();
+
+    @JsonProperty("auditLog")
+    private final List<JsonAdaptedAuditLogEntry> auditLogEntries = new ArrayList<>();
 
     /**
      * Constructs a {@code JsonSerializableAddressBook} with the given persons.
      */
     @JsonCreator
-    public JsonSerializableAddressBook(@JsonProperty("persons") List<JsonAdaptedPerson> persons) {
+    public JsonSerializableAddressBook(@JsonProperty("persons") List<JsonAdaptedPerson> persons,
+                                       @JsonProperty("teams") List<JsonAdaptedTeam> teams,
+                                       @JsonProperty("auditLog") List<JsonAdaptedAuditLogEntry> auditLogEntries) {
         this.persons.addAll(persons);
+        if (teams != null) {
+            this.teams.addAll(teams);
+        }
+        if (auditLogEntries != null) {
+            this.auditLogEntries.addAll(auditLogEntries);
+        }
     }
 
     /**
@@ -37,7 +48,10 @@ class JsonSerializableAddressBook {
      * @param source future changes to this will not affect the created {@code JsonSerializableAddressBook}.
      */
     public JsonSerializableAddressBook(ReadOnlyAddressBook source) {
-        persons.addAll(source.getPersonList().stream().map(JsonAdaptedPerson::new).collect(Collectors.toList()));
+        persons.addAll(source.getPersonList().stream().map(JsonAdaptedPerson::new).toList());
+        teams.addAll(source.getTeamList().stream().map(JsonAdaptedTeam::new).toList());
+        auditLogEntries.addAll(source.getAuditLog().getEntries().stream()
+                .map(JsonAdaptedAuditLogEntry::new).toList());
     }
 
     /**
@@ -49,10 +63,15 @@ class JsonSerializableAddressBook {
         AddressBook addressBook = new AddressBook();
         for (JsonAdaptedPerson jsonAdaptedPerson : persons) {
             Person person = jsonAdaptedPerson.toModelType();
-            if (addressBook.hasPerson(person)) {
-                throw new IllegalValueException(MESSAGE_DUPLICATE_PERSON);
-            }
             addressBook.addPerson(person);
+        }
+        for (JsonAdaptedTeam jsonAdaptedTeam : teams) {
+            Team team = jsonAdaptedTeam.toModelType();
+            addressBook.addTeam(team);
+        }
+        for (JsonAdaptedAuditLogEntry jsonAdaptedEntry : auditLogEntries) {
+            AuditLogEntry entry = jsonAdaptedEntry.toModelType();
+            addressBook.getAuditLog().addEntry(entry.getAction(), entry.getDetails(), entry.getTimestamp());
         }
         return addressBook;
     }

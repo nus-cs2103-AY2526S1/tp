@@ -4,6 +4,8 @@ import java.util.Comparator;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -31,7 +33,9 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label name;
     @FXML
-    private Label id;
+    private Label listIndex;
+    @FXML
+    private Label employeeId;
     @FXML
     private Label phone;
     @FXML
@@ -39,7 +43,21 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label email;
     @FXML
+    private Label gitHubUsername;
+    @FXML
+    private Label salary;
+    @FXML
     private FlowPane tags;
+    @FXML
+    private ImageView phoneIcon;
+    @FXML
+    private ImageView addrIcon;
+    @FXML
+    private ImageView emailIcon;
+    @FXML
+    private ImageView gitHubIcon;
+    @FXML
+    private ImageView salaryIcon;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -47,13 +65,21 @@ public class PersonCard extends UiPart<Region> {
     public PersonCard(Person person, int displayedIndex) {
         super(FXML);
         this.person = person;
-        id.setText(displayedIndex + ". ");
-        name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
-        person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+        listIndex.setText(displayedIndex + ". ");
+        name.setText(person.name().fullName());
+        employeeId.setText(person.id());
+        phone.setText(person.phone().value());
+        address.setText(person.address().value());
+        gitHubUsername.setText(person.gitHubUsername().value());
+        email.setText(person.email().value());
+        salary.setText(String.valueOf(person.salary()));
+        phoneIcon.setImage(new Image(getClass().getResourceAsStream("/images/phone_icon.png")));
+        addrIcon.setImage(new Image(getClass().getResourceAsStream("/images/addr_icon.png")));
+        emailIcon.setImage(new Image(getClass().getResourceAsStream("/images/email_icon.png")));
+        gitHubIcon.setImage(new Image(getClass().getResourceAsStream("/images/github_icon.png")));
+        salaryIcon.setImage(new Image(getClass().getResourceAsStream("/images/salary_icon.png")));
+        person.tags().stream()
+              .sorted(Comparator.comparing(tag -> tag.tagName))
+              .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
     }
 }
