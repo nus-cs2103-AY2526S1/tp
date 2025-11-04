@@ -1,0 +1,198 @@
+package seedu.address.ui;
+
+import java.util.Comparator;
+import java.util.stream.Collectors;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
+import seedu.address.model.person.Person;
+import seedu.address.model.person.PersonType;
+
+/**
+ * A UI component that displays the details of a selected {@link Person}.
+ */
+public class PersonDetailsPanel extends UiPart<Region> {
+    private static final String FXML = "PersonDetailsPanel.fxml";
+
+    @FXML
+    private Label name;
+    @FXML
+    private Label phone;
+    @FXML
+    private Label email;
+    @FXML
+    private Label address;
+    @FXML
+    private Label type;
+    @FXML
+    private Label weddingDate;
+    @FXML
+    private Label price;
+    @FXML
+    private Label budget;
+    @FXML
+    private Label tagsLine;
+    @FXML
+    private Label linkedPersonsLine;
+
+    /**
+     * Creates a new details panel bound to the given {@link Person}.
+     * <p>
+     * If {@code person} is {@code null}, the panel enters an empty state (no
+     * selection).
+     *
+     * @param person The initial person to display; may be {@code null} to show the
+     *               empty state.
+     */
+    public PersonDetailsPanel(Person person) {
+        super(FXML);
+        setPerson(person);
+    }
+
+    private static String fmtPhone(String raw) {
+        return raw;
+    }
+
+    private static String fmtDate(Person p) {
+        return p.getWeddingDate()
+                .map(d -> d.toString())
+                .orElse("—");
+    }
+
+    /**
+     * Updates the panel to display the given {@link Person}.
+     * <p>
+     * Passing {@code null} resets the panel to an empty state.
+     *
+     * @param person The person to display; may be {@code null}.
+     */
+    public void setPerson(Person person) {
+        if (person == null) {
+            name.setText("No contact selected");
+            phone.setText("");
+            email.setText("");
+            address.setText("");
+            type.setText("");
+            weddingDate.setText("");
+            if (price != null) {
+                price.setText("");
+                price.setVisible(false);
+                price.setManaged(false);
+            }
+            if (budget != null) {
+                budget.setText("");
+                budget.setVisible(false);
+                budget.setManaged(false);
+            }
+            if (tagsLine != null) {
+                tagsLine.setText("");
+                tagsLine.setVisible(false);
+                tagsLine.setManaged(false);
+            }
+            if (linkedPersonsLine != null) {
+                linkedPersonsLine.setText("");
+                linkedPersonsLine.setVisible(false);
+                linkedPersonsLine.setManaged(false);
+            }
+            return;
+        }
+
+        name.setText(DisplayFormat.nameAndPartner(person));
+        phone.setText("Phone: " + person.getPhone().value);
+        email.setText("Email: " + person.getEmail().value);
+        address.setText("Address: " + person.getAddress().value);
+        String typeText = person.getType().display();
+        type.setText("Type: " + typeText);
+
+        if (person.getType() == PersonType.VENDOR) {
+            weddingDate.setVisible(false);
+            weddingDate.setManaged(false);
+        } else {
+            String wdText = person.getWeddingDate().isPresent()
+                    ? person.getWeddingDate().get().toString()
+                    : "-";
+            weddingDate.setText("Wedding: " + wdText);
+            weddingDate.setVisible(true);
+            weddingDate.setManaged(true);
+        }
+
+        // Display price only for vendors with price
+        if (person.getPrice().isPresent()) {
+            price.setText("Price: " + person.getPrice().get().toString());
+            price.setVisible(true);
+            price.setManaged(true);
+        } else {
+            price.setText("");
+            price.setVisible(false);
+            price.setManaged(false);
+        }
+
+        // Display budget only for clients with budget
+        if (person.getBudget().isPresent()) {
+            budget.setText("Budget: " + person.getBudget().get().toString());
+            budget.setVisible(true);
+            budget.setManaged(true);
+        } else {
+            budget.setText("");
+            budget.setVisible(false);
+            budget.setManaged(false);
+        }
+
+        // Display categories only for vendors
+        if (person.getType() == PersonType.CLIENT || person.getCategories().isEmpty()) {
+            tagsLine.setText("");
+            tagsLine.setVisible(false);
+            tagsLine.setManaged(false); // remove its layout space
+        } else {
+            String categoriesCsv = person.getCategories().stream()
+                    .sorted(Comparator.comparing(c -> c.categoryName))
+                    .map(c -> c.categoryName)
+                    .collect(Collectors.joining(", "));
+            tagsLine.setText("Category: " + categoriesCsv);
+            tagsLine.setVisible(true);
+            tagsLine.setManaged(true);
+        }
+
+        // Display linked persons with their type (CLIENT/VENDOR) and categories
+        if (person.getLinkedPersons().isEmpty()) {
+            linkedPersonsLine.setText("");
+            linkedPersonsLine.setVisible(false);
+            linkedPersonsLine.setManaged(false);
+        } else {
+            String linkedPersonsText = person.getLinkedPersons().stream()
+                    .sorted(Comparator.comparing(p -> p.getName().fullName))
+                    .map(p -> {
+                        // Prefix = wedding date when the selected person is a VENDOR and the linked is
+                        // a CLIENT
+                        String prefix = null;
+                        if (person.getType() == PersonType.VENDOR && p.getType() == PersonType.CLIENT) {
+                            prefix = fmtDate(p);
+                        } else {
+                            // Use the first category if present, preserving original casing; otherwise use type
+                            prefix = p.getCategories().stream()
+                                    .sorted(Comparator.comparing(c -> c.categoryName))
+                                    .findFirst()
+                                    .map(c -> c.categoryName)
+                                    .orElse(p.getType().display());
+                        }
+                        String displayName = (p.getType() == PersonType.CLIENT)
+                                ? DisplayFormat.nameAndPartner(p)
+                                : p.getName().fullName;
+                        String namePhone = displayName + " (" + fmtPhone(p.getPhone().value) + ")";
+                        return prefix != null ? "• " + prefix + ": " + namePhone : "• " + namePhone;
+                    })
+                    .collect(Collectors.joining("\n"));
+
+            // Determine if linked persons are vendors or clients
+            String label = person.getLinkedPersons().stream()
+                    .findFirst()
+                    .map(p -> p.getType().display() + "(s)")
+                    .orElse("Linked");
+
+            linkedPersonsLine.setText(label + ":\n" + linkedPersonsText);
+            linkedPersonsLine.setVisible(true);
+            linkedPersonsLine.setManaged(true);
+        }
+    }
+}

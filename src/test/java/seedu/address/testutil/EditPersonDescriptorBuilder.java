@@ -5,12 +5,17 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
+import seedu.address.model.category.Category;
+import seedu.address.model.date.WeddingDate;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Budget;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Partner;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.PersonType;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.person.Price;
 
 /**
  * A utility class to help with building EditPersonDescriptor objects.
@@ -36,7 +41,13 @@ public class EditPersonDescriptorBuilder {
         descriptor.setPhone(person.getPhone());
         descriptor.setEmail(person.getEmail());
         descriptor.setAddress(person.getAddress());
-        descriptor.setTags(person.getTags());
+        descriptor.setWeddingDate(person.getWeddingDate().orElse(null));
+        descriptor.setPrice(person.getPrice().orElse(null));
+        descriptor.setBudget(person.getBudget().orElse(null));
+        descriptor.setPartner(person.getPartner().orElse(null));
+        if (person.getType() == PersonType.VENDOR) {
+            descriptor.setCategories(person.getCategories());
+        }
     }
 
     /**
@@ -72,12 +83,48 @@ public class EditPersonDescriptorBuilder {
     }
 
     /**
-     * Parses the {@code tags} into a {@code Set<Tag>} and set it to the {@code EditPersonDescriptor}
+     * Sets the {@code WeddingDate} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withWeddingDate(String weddingDate) {
+        descriptor.setWeddingDate(WeddingDate.parse(weddingDate));
+        return this;
+    }
+
+    /**
+     * Sets the {@code Price} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withPrice(String price) {
+        descriptor.setPrice(new Price(price));
+        return this;
+    }
+
+    /**
+     * Sets the {@code Budget} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withBudget(String budget) {
+        descriptor.setBudget(new Budget(budget));
+        return this;
+    }
+
+    /** Sets the {@code Partner}. */
+    public EditPersonDescriptorBuilder withPartner(String partnerName) {
+        descriptor.setPartner(partnerName == null ? null : new Partner(partnerName));
+        return this;
+    }
+
+    /** Explicitly clears partner (useful when switching to VENDOR). */
+    public EditPersonDescriptorBuilder withoutPartner() {
+        descriptor.setPartner(null);
+        return this;
+    }
+
+    /**
+     * Parses the {@code categories} into a {@code Set<Category>} and set it to the {@code EditPersonDescriptor}
      * that we are building.
      */
-    public EditPersonDescriptorBuilder withTags(String... tags) {
-        Set<Tag> tagSet = Stream.of(tags).map(Tag::new).collect(Collectors.toSet());
-        descriptor.setTags(tagSet);
+    public EditPersonDescriptorBuilder withTags(String... categories) {
+        Set<Category> categorySet = Stream.of(categories).map(Category::new).collect(Collectors.toSet());
+        descriptor.setCategories(categorySet);
         return this;
     }
 

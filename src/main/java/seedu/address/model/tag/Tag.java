@@ -5,12 +5,16 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 
 /**
  * Represents a Tag in the address book.
- * Guarantees: immutable; name is valid as declared in {@link #isValidTagName(String)}
+ * Guarantees: immutable; name is valid as declared in
+ * {@link #isValidTagName(String)}
  */
 public class Tag {
 
-    public static final String MESSAGE_CONSTRAINTS = "Tags names should be alphanumeric";
-    public static final String VALIDATION_REGEX = "\\p{Alnum}+";
+    public static final String MESSAGE_CONSTRAINTS =
+            "Categories must be at most 30 characters, start with an alphanumeric character, and can "
+            + "contain spaces, hyphens, ampersands, periods, apostrophes, slashes, and parentheses. "
+            + "Enter a blank category to remove a category.";
+    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} \\-&.'/()\u0020]+";
 
     public final String tagName;
 
@@ -29,7 +33,8 @@ public class Tag {
      * Returns true if a given string is a valid tag name.
      */
     public static boolean isValidTagName(String test) {
-        return test.matches(VALIDATION_REGEX);
+        requireNonNull(test);
+        return test.length() >= 2 && test.length() <= 30 && test.matches(VALIDATION_REGEX);
     }
 
     @Override

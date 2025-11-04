@@ -29,6 +29,7 @@ public class EditPersonDescriptorTest {
 
         // null -> returns false
         assertFalse(DESC_AMY.equals(null));
+        assertFalse(DESC_AMY.equals(null));
 
         // different types -> returns false
         assertFalse(DESC_AMY.equals(5));
@@ -64,8 +65,12 @@ public class EditPersonDescriptorTest {
                 + editPersonDescriptor.getName().orElse(null) + ", phone="
                 + editPersonDescriptor.getPhone().orElse(null) + ", email="
                 + editPersonDescriptor.getEmail().orElse(null) + ", address="
-                + editPersonDescriptor.getAddress().orElse(null) + ", tags="
-                + editPersonDescriptor.getTags().orElse(null) + "}";
+                + editPersonDescriptor.getAddress().orElse(null) + ", weddingDate="
+                + editPersonDescriptor.getWeddingDate().orElse(null) + ", price="
+                + editPersonDescriptor.getPrice().orElse(null) + ", budget="
+                + editPersonDescriptor.getBudget().orElse(null) + ", partner="
+                + editPersonDescriptor.getBudget().orElse(null) + ", categories="
+                + editPersonDescriptor.getCategories().orElse(null) + "}";
         assertEquals(expected, editPersonDescriptor.toString());
     }
 }

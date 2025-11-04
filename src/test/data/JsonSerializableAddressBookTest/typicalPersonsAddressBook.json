@@ -1,46 +1,81 @@
 {
   "_comment": "AddressBook save file which contains the same Person values as in TypicalPersons#getTypicalAddressBook()",
   "persons" : [ {
-    "name" : "Alice Pauline",
-    "phone" : "94351253",
-    "email" : "alice@example.com",
-    "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "name": "Alice Pauline",
+    "phone": "94351253",
+    "email": "alice@example.com",
+    "address": "123, Jurong West Ave 6, #08-111",
+    "weddingDate": "01-01-2024",
+    "type": "client",
+    "price": null,
+    "budget": "5000-10000",
+    "partner": "Aaron Tan",
+    "tags": []
   }, {
-    "name" : "Benson Meier",
-    "phone" : "98765432",
-    "email" : "johnd@example.com",
-    "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "name": "Benson Meier",
+    "phone": "98765432",
+    "email": "johnd@example.com",
+    "address": "311, Clementi Ave 2, #02-25",
+    "weddingDate": "02-02-2024",
+    "type": "client",
+    "price": null,
+    "budget": "6000-12000",
+    "partner": "Beatrice Lim",
+    "tags": []
   }, {
-    "name" : "Carl Kurz",
-    "phone" : "95352563",
-    "email" : "heinz@example.com",
-    "address" : "wall street",
-    "tags" : [ ]
+    "name": "Carl Kurz",
+    "phone": "95352563",
+    "email": "heinz@example.com",
+    "address": "wall street",
+    "weddingDate": null,
+    "type": "vendor",
+    "price": "800-1500",
+    "budget": null,
+    "partner": null,
+    "tags": []
   }, {
-    "name" : "Daniel Meier",
-    "phone" : "87652533",
-    "email" : "cornelia@example.com",
-    "address" : "10th street",
-    "tags" : [ "friends" ]
+    "name": "Daniel Meier",
+    "phone": "87652533",
+    "email": "cornelia@example.com",
+    "address": "10th street",
+    "weddingDate": null,
+    "type": "vendor",
+    "price": "1200-2000",
+    "budget": null,
+    "partner": null,
+    "tags": ["friends"]
   }, {
-    "name" : "Elle Meyer",
-    "phone" : "9482224",
-    "email" : "werner@example.com",
-    "address" : "michegan ave",
-    "tags" : [ ]
+    "name": "Elle Meyer",
+    "phone": "94822241",
+    "email": "werner@example.com",
+    "address": "michegan ave",
+    "weddingDate": null,
+    "type": "vendor",
+    "price": "500-900",
+    "budget": null,
+    "partner": null,
+    "tags": []
   }, {
-    "name" : "Fiona Kunz",
-    "phone" : "9482427",
-    "email" : "lydia@example.com",
-    "address" : "little tokyo",
-    "tags" : [ ]
+    "name": "Fiona Kunz",
+    "phone": "94824271",
+    "email": "lydia@example.com",
+    "address": "little tokyo",
+    "weddingDate": null,
+    "type": "vendor",
+    "price": "700-1100",
+    "budget": null,
+    "partner": null,
+    "tags": []
   }, {
-    "name" : "George Best",
-    "phone" : "9482442",
-    "email" : "anna@example.com",
-    "address" : "4th street",
-    "tags" : [ ]
+    "name": "George Best",
+    "phone": "94824421",
+    "email": "anna@example.com",
+    "address": "4th street",
+    "weddingDate": null,
+    "type": "vendor",
+    "price": "900-1300",
+    "budget": null,
+    "partner": null,
+    "tags": []
   } ]
 }

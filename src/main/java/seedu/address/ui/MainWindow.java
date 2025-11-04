@@ -2,12 +2,9 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.TextInputControl;
-import javafx.scene.input.KeyCombination;
-import javafx.scene.input.KeyEvent;
+import javafx.scene.control.SplitPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
@@ -16,6 +13,7 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.Person;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -30,10 +28,11 @@ public class MainWindow extends UiPart<Stage> {
     private Stage primaryStage;
     private Logic logic;
 
-    // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private PersonDetailsPanel personDetailsPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private Person currentlySelectedPerson;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -50,6 +49,12 @@ public class MainWindow extends UiPart<Stage> {
     @FXML
     private StackPane statusbarPlaceholder;
 
+    @FXML
+    private StackPane personDetailsPlaceholder;
+
+    @FXML
+    private SplitPane splitPane;
+
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
      */
@@ -63,55 +68,44 @@ public class MainWindow extends UiPart<Stage> {
         // Configure the UI
         setWindowDefaultSize(logic.getGuiSettings());
 
-        setAccelerators();
-
         helpWindow = new HelpWindow();
+    }
+
+
+    @FXML
+    private void initialize() {
+        final double min = 0.40;
+        final double max = 0.60;
+        SplitPane.Divider d = splitPane.getDividers().get(0);
+
+        d.positionProperty().addListener((obs, oldV, newV) -> {
+            double v = newV.doubleValue();
+            if (v < min) {
+                d.setPosition(min);
+            } else if (v > max) {
+                d.setPosition(max);
+            }
+        });
+
+        d.setPosition(Math.max(min, Math.min(max, 0.40)));
     }
 
     public Stage getPrimaryStage() {
         return primaryStage;
     }
 
-    private void setAccelerators() {
-        setAccelerator(helpMenuItem, KeyCombination.valueOf("F1"));
-    }
-
-    /**
-     * Sets the accelerator of a MenuItem.
-     * @param keyCombination the KeyCombination value of the accelerator
-     */
-    private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
-        menuItem.setAccelerator(keyCombination);
-
-        /*
-         * TODO: the code below can be removed once the bug reported here
-         * https://bugs.openjdk.java.net/browse/JDK-8131666
-         * is fixed in later version of SDK.
-         *
-         * According to the bug report, TextInputControl (TextField, TextArea) will
-         * consume function-key events. Because CommandBox contains a TextField, and
-         * ResultDisplay contains a TextArea, thus some accelerators (e.g F1) will
-         * not work when the focus is in them because the key event is consumed by
-         * the TextInputControl(s).
-         *
-         * For now, we add following event filter to capture such key events and open
-         * help window purposely so to support accelerators even when focus is
-         * in CommandBox or ResultDisplay.
-         */
-        getRoot().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
-            if (event.getTarget() instanceof TextInputControl && keyCombination.match(event)) {
-                menuItem.getOnAction().handle(new ActionEvent());
-                event.consume();
-            }
-        });
-    }
-
     /**
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+        personListPanel = new PersonListPanel(
+                logic.getFilteredPersonList(),
+                this::onPersonSelected
+        );
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+
+        personDetailsPanel = new PersonDetailsPanel(null);
+        personDetailsPlaceholder.getChildren().add(personDetailsPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -121,6 +115,11 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+    }
+
+    private void onPersonSelected(Person person) {
+        currentlySelectedPerson = person;
+        personDetailsPanel.setPerson(person);
     }
 
     /**
@@ -186,11 +185,41 @@ public class MainWindow extends UiPart<Stage> {
                 handleExit();
             }
 
+            // Refresh the details panel if a person is currently selected
+            refreshDetailsPanel();
+
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);
             resultDisplay.setFeedbackToUser(e.getMessage());
             throw e;
+        }
+    }
+
+    /**
+     * Refreshes the person details panel to show the latest data of the currently selected person.
+     * This ensures that any changes made through commands (edit, link, unlink, etc.) are immediately
+     * reflected in the details panel.
+     */
+    private void refreshDetailsPanel() {
+        if (currentlySelectedPerson == null) {
+            return;
+        }
+
+        // Find the updated person object in the filtered list by matching phone number (unique identifier)
+        Person updatedPerson = logic.getFilteredPersonList().stream()
+                .filter(p -> p.getPhone().equals(currentlySelectedPerson.getPhone()))
+                .findFirst()
+                .orElse(null);
+
+        // Update the details panel with the refreshed person data
+        if (updatedPerson != null) {
+            currentlySelectedPerson = updatedPerson;
+            personDetailsPanel.setPerson(updatedPerson);
+        } else {
+            // Person was deleted, clear the details panel
+            currentlySelectedPerson = null;
+            personDetailsPanel.setPerson(null);
         }
     }
 }

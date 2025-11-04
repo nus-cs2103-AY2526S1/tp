@@ -1,7 +1,11 @@
 package seedu.address.storage;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -12,6 +16,7 @@ import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.PersonType;
 
 /**
  * An Immutable AddressBook that is serializable to JSON format.
@@ -19,7 +24,8 @@ import seedu.address.model.person.Person;
 @JsonRootName(value = "addressbook")
 class JsonSerializableAddressBook {
 
-    public static final String MESSAGE_DUPLICATE_PERSON = "Persons list contains duplicate person(s).";
+    public static final String MESSAGE_DUPLICATE_PERSON =
+            "Persons list contains duplicate person(s) (same phone number).";
 
     private final List<JsonAdaptedPerson> persons = new ArrayList<>();
 
@@ -34,7 +40,8 @@ class JsonSerializableAddressBook {
     /**
      * Converts a given {@code ReadOnlyAddressBook} into this class for Jackson use.
      *
-     * @param source future changes to this will not affect the created {@code JsonSerializableAddressBook}.
+     * @param source future changes to this will not affect the created
+     *               {@code JsonSerializableAddressBook}.
      */
     public JsonSerializableAddressBook(ReadOnlyAddressBook source) {
         persons.addAll(source.getPersonList().stream().map(JsonAdaptedPerson::new).collect(Collectors.toList()));
@@ -47,13 +54,71 @@ class JsonSerializableAddressBook {
      */
     public AddressBook toModelType() throws IllegalValueException {
         AddressBook addressBook = new AddressBook();
+
+        // First pass: Load all persons without links
+        Map<String, Person> personByPhone = new HashMap<>();
+        Map<Person, List<String>> personToLinkedPhones = new HashMap<>();
+
         for (JsonAdaptedPerson jsonAdaptedPerson : persons) {
             Person person = jsonAdaptedPerson.toModelType();
             if (addressBook.hasPerson(person)) {
                 throw new IllegalValueException(MESSAGE_DUPLICATE_PERSON);
             }
             addressBook.addPerson(person);
+            personByPhone.put(person.getPhone().value, person);
+            personToLinkedPhones.put(person, jsonAdaptedPerson.getLinkedPersonPhones());
         }
+
+        // Second pass: Resolve and add links
+        for (Map.Entry<Person, List<String>> entry : personToLinkedPhones.entrySet()) {
+            Person person = entry.getKey();
+            List<String> linkedPhones = entry.getValue();
+
+            if (!linkedPhones.isEmpty()) {
+                Set<Person> linkedPersons = new HashSet<>();
+                for (String linkedPhone : linkedPhones) {
+                    Person linkedPerson = personByPhone.get(linkedPhone);
+                    if (linkedPerson != null) {
+                        linkedPersons.add(linkedPerson);
+                    }
+                    // Silently ignore if linked person doesn't exist (data integrity issue)
+                }
+
+                if (!linkedPersons.isEmpty()) {
+                    // Create updated person with links
+                    Person updatedPerson;
+                    if (person.getType() == PersonType.CLIENT) {
+                        // For clients, use constructor with wedding date and budget
+                        updatedPerson = new Person(
+                                person.getName(),
+                                person.getPhone(),
+                                person.getEmail(),
+                                person.getAddress(),
+                                person.getWeddingDate().orElse(null),
+                                person.getType(),
+                                person.getCategories(),
+                                linkedPersons,
+                                person.getPrice().orElse(null),
+                                person.getBudget().orElse(null),
+                                person.getPartner()
+                        );
+                    } else {
+                        // For vendors, use constructor without wedding date
+                        updatedPerson = new Person(
+                                person.getName(),
+                                person.getPhone(),
+                                person.getEmail(),
+                                person.getAddress(),
+                                person.getType(),
+                                person.getCategories(),
+                                linkedPersons,
+                                person.getPrice().orElse(null));
+                    }
+                    addressBook.setPerson(person, updatedPerson);
+                }
+            }
+        }
+
         return addressBook;
     }
 
