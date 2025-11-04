@@ -1,0 +1,4 @@
+coverage:
+  ignore:
+    - "src/main/java/seedu/address/ui/**"
+    - "src/main/java/seedu/address/legacy_ui/**"

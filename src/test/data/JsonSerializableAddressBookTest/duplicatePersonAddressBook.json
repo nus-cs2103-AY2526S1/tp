@@ -4,11 +4,18 @@
     "phone": "94351253",
     "email": "alice@example.com",
     "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "studentClass": "K1A",
+    "birthday": "15-03-2021",
+    "note": "",
+    "tags": [ "student" ]
   }, {
     "name": "Alice Pauline",
     "phone": "94351253",
     "email": "pauline@example.com",
-    "address": "4th street"
+    "address": "456, Clementi Ave 3, #02-25",
+    "studentClass": "K1B",
+    "birthday": "24-12-2021",
+    "note": "",
+    "tags": [ "student" ]
   } ]
 }

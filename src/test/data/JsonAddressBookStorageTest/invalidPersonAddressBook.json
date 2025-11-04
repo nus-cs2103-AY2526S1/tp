@@ -1,8 +1,12 @@
 {
   "persons": [ {
     "name": "Person with invalid name field: Ha!ns Mu@ster",
-    "phone": "9482424",
+    "phone": "94824249",
     "email": "hans@example.com",
-    "address": "4th street"
+    "address": "123, Main Street",
+    "studentClass": "K1A",
+    "birthday": "18-11-1997",
+    "note": "",
+    "tags": [ ]
   } ]
 }

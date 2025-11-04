@@ -16,6 +16,7 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.Person;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -34,6 +35,7 @@ public class MainWindow extends UiPart<Stage> {
     private PersonListPanel personListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private ViewWindow viewWindow;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -66,6 +68,7 @@ public class MainWindow extends UiPart<Stage> {
         setAccelerators();
 
         helpWindow = new HelpWindow();
+        viewWindow = new ViewWindow();
     }
 
     public Stage getPrimaryStage() {
@@ -121,6 +124,22 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        autoShowReminders();
+    }
+
+    /**
+     * Automatically shows reminders by executing the Remind command.
+     */
+    private void autoShowReminders() {
+        try {
+            // Execute Remind Command and display result in result display
+            CommandResult commandResult = logic.execute("remind");
+            resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+        } catch (CommandException | ParseException e) {
+            // Silently fail - don't show error if remind command fails on startup
+            logger.info("No reminders to show on startup: " + e.getMessage());
+        }
     }
 
     /**
@@ -147,6 +166,28 @@ public class MainWindow extends UiPart<Stage> {
         }
     }
 
+    /**
+     * Opens the View window or focuses on it if it's already opened.
+     */
+    @FXML
+    public void handleView() {
+        if (!viewWindow.isShowing()) {
+            viewWindow.show();
+        } else {
+            viewWindow.focus();
+        }
+    }
+
+    /**
+     * Closes the View window if it's opened.
+     */
+    @FXML
+    public void handleCloseView() {
+        if (viewWindow.isShowing()) {
+            viewWindow.hide();
+        }
+    }
+
     void show() {
         primaryStage.show();
     }
@@ -160,6 +201,7 @@ public class MainWindow extends UiPart<Stage> {
                 (int) primaryStage.getX(), (int) primaryStage.getY());
         logic.setGuiSettings(guiSettings);
         helpWindow.hide();
+        viewWindow.hide();
         primaryStage.hide();
     }
 
@@ -174,6 +216,7 @@ public class MainWindow extends UiPart<Stage> {
      */
     private CommandResult executeCommand(String commandText) throws CommandException, ParseException {
         try {
+            resultDisplay.clear();
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
@@ -182,8 +225,22 @@ public class MainWindow extends UiPart<Stage> {
                 handleHelp();
             }
 
+            if (commandResult.isShowView()) {
+                handleView();
+            } else {
+                handleCloseView();
+            }
+
             if (commandResult.isExit()) {
                 handleExit();
+            }
+
+            // Handle view command - show detailed dialog
+            if (commandResult.isShowPerson()) {
+                Person personToView = commandResult.getPersonToView();
+                if (personToView != null) {
+                    viewWindow.show(personToView); // Update the existing window
+                }
             }
 
             return commandResult;

@@ -1,10 +1,13 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.commons.core.index.Index;
 import seedu.address.model.person.Person;
 
 /**
@@ -76,6 +79,16 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
+    /**
+     * Sets the currently selected person for detailed view.
+     */
+    void setSelectedPerson(Person person);
+
+    /**
+     * Returns the currently selected person for detailed view.
+     */
+    Person getSelectedPerson();
+
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();
 
@@ -84,4 +97,22 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Sort the person list by the given {@code comparator}.
+     */
+    void sortFilteredPersonList(Comparator<Person> comparator);
+
+    /**
+     * Retrieve the list of favourites when model is launched.
+     */
+    ArrayList<Index> retrieveInitialFavList();
+
+    /**
+     * Refine the filtered list further (cumulatively) based on new predicate.
+     *
+     * @param newPredicate The new predicate condition to filter list based on.
+     */
+    void updateFilteredPersonListCumulative(Predicate<Person> newPredicate);
+
 }

@@ -10,13 +10,16 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names should only contain alphabetic characters, spaces, hyphens, and apostrophes.\n"
+            + "Names must contain at least 2 alphabetic characters, cannot consist only of punctuation, "
+            + "should not have consecutive punctuation (e.g., 'Mary-Jane' is valid, 'Mary--Jane' is invalid), "
+            + "and must have more letters than punctuation marks (e.g., 'O'Connor' is valid, 'a'a'' is invalid).";
 
     /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+     * The name must contain only letters, spaces, hyphens, and apostrophes.
+     * It should not be empty after trimming.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "^[\\p{L}\\s\\-']+$";
 
     public final String fullName;
 
@@ -27,15 +30,72 @@ public class Name {
      */
     public Name(String name) {
         requireNonNull(name);
-        checkArgument(isValidName(name), MESSAGE_CONSTRAINTS);
-        fullName = name;
+        String normalizedName = normalizeName(name);
+        checkArgument(isValidName(normalizedName), MESSAGE_CONSTRAINTS);
+        fullName = normalizedName;
+    }
+
+    /**
+     * Normalizes the name by trimming spaces and collapsing multiple spaces into one.
+     */
+    private static String normalizeName(String name) {
+        return name.trim().replaceAll("\\s+", " ");
     }
 
     /**
      * Returns true if a given string is a valid name.
      */
     public static boolean isValidName(String test) {
-        return test.matches(VALIDATION_REGEX);
+        if (test == null) {
+            throw new NullPointerException();
+        }
+
+        if (test.trim().isEmpty()) {
+            return false;
+        }
+
+        String trimmed = test.trim();
+
+        // Check basic character set
+        if (!trimmed.matches(VALIDATION_REGEX)) {
+            return false;
+        }
+
+        // Check for sufficient alphabetic content (at least 2 letters)
+        long letterCount = trimmed.chars()
+            .filter(Character::isLetter)
+            .count();
+        if (letterCount < 2) {
+            return false;
+        }
+
+        // Check for excessive consecutive punctuation (more than 1 consecutive hyphens or apostrophes)
+        if (trimmed.matches(".*[-']{2,}.*")) {
+            return false;
+        }
+
+        // Check that name doesn't consist only of punctuation and spaces
+        String withoutPunctuation = trimmed.replaceAll("[\\s\\-']+", "");
+        if (withoutPunctuation.isEmpty()) {
+            return false;
+        }
+
+        // Check for excessive punctuation - ratio of punctuation to letters should not exceed 1:1
+        long punctuationCount = trimmed.chars()
+            .filter(ch -> ch == '-' || ch == '\'')
+            .count();
+        if (punctuationCount >= letterCount) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Returns the normalized name for case-insensitive comparison.
+     */
+    public String getNormalizedName() {
+        return fullName.toLowerCase();
     }
 
 
@@ -56,12 +116,12 @@ public class Name {
         }
 
         Name otherName = (Name) other;
-        return fullName.equals(otherName.fullName);
+        return getNormalizedName().equals(otherName.getNormalizedName());
     }
 
     @Override
     public int hashCode() {
-        return fullName.hashCode();
+        return getNormalizedName().hashCode();
     }
 
 }

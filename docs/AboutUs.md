@@ -1,59 +1,55 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Deepa Malika
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/deepa-m1.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/deepa-m1)][[Project Contributions](team/deepa-m1.md)]
 
-* Role: Project Advisor
+* **Role**: Software Developer
+* **Responsibilities**: Eagle-eyed PR reviewer (and part-time grammar police)
 
-### Jane Doe
+### Theresia
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/theresiaong.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/theresiaong)] [[Project Contributions](team/theresiaong.md)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* **Role**: Software Developer and UI Designer
+* **Responsibilities**: Ensuring each member have their daily dose of duck related insights!
 
-### Johnny Doe
+### Wong Wei Feng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/hypovolemic.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/Hypovolemic)]
 
-* Role: Developer
-* Responsibilities: Data
+* **Role**: Developer
+* **Responsibilities**: Becoming one of the girlies
 
-### Jean Doe
+### Yang Yatong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yalasoo.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/yalasoo)] [[Project Contributions](team/yalasoo.md)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+* **Role**: Developer
+* **Responsibilities**: Pop-up windows be popping like soda pop in my nightmares
 
-### James Doe
+### Zeng Jing
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/zjaoyuki.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/zjaoyuki)] [[Project Contributions](team/zjaoyuki.md)]
 
-* Role: Developer
-* Responsibilities: UI
+* **Role**: Developer
+* **Responsibilities**: Turning caffeine into code and bugs into features since Epoch

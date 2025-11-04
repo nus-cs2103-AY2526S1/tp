@@ -4,13 +4,18 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.core.index.Index;
 import seedu.address.model.person.Person;
 
 /**
@@ -18,6 +23,7 @@ import seedu.address.model.person.Person;
  */
 public class ModelManager implements Model {
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
+    private final ObjectProperty<Person> selectedPerson = new SimpleObjectProperty<>();
 
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
@@ -107,8 +113,41 @@ public class ModelManager implements Model {
     @Override
     public void setPerson(Person target, Person editedPerson) {
         requireAllNonNull(target, editedPerson);
-
         addressBook.setPerson(target, editedPerson);
+    }
+
+    @Override
+    public void setSelectedPerson(Person person) {
+        requireNonNull(person);
+        selectedPerson.set(person);
+    }
+
+    @Override
+    public Person getSelectedPerson() {
+        return selectedPerson.get();
+    }
+
+    /**
+     * Returns an observable of the selected person for UI binding
+     */
+    public ObjectProperty<Person> selectedPersonProperty() {
+        return selectedPerson;
+    }
+
+    /**
+     * Adds those with a favourite indication upon launching model.
+     *
+     * @return ArrayList List of indexes from filtered list which has favourite property.
+     */
+    public ArrayList<Index> retrieveInitialFavList() {
+        ArrayList<Index> favInitialList = new ArrayList<>();
+        for (Person p: filteredPersons) {
+            if (p.getIsFavBoolean()) {
+                Index indexToInclude = Index.fromZeroBased(filteredPersons.indexOf(p));
+                favInitialList.add(indexToInclude);
+            }
+        }
+        return favInitialList;
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -126,6 +165,25 @@ public class ModelManager implements Model {
     public void updateFilteredPersonList(Predicate<Person> predicate) {
         requireNonNull(predicate);
         filteredPersons.setPredicate(predicate);
+    }
+
+    @Override
+    public void updateFilteredPersonListCumulative(Predicate<Person> newPredicate) {
+        requireNonNull(newPredicate);
+        Predicate<Person> originalPredicate = (Predicate<Person>) filteredPersons.getPredicate();
+        Predicate<Person> combinedPredicate;
+        if (originalPredicate == null) {
+            combinedPredicate = newPredicate;
+        } else {
+            combinedPredicate = originalPredicate.and(newPredicate);
+        }
+        filteredPersons.setPredicate(combinedPredicate);
+    }
+
+    @Override
+    public void sortFilteredPersonList(Comparator<Person> comparator) {
+        requireNonNull(comparator);
+        addressBook.sortPersons(comparator);
     }
 
     @Override

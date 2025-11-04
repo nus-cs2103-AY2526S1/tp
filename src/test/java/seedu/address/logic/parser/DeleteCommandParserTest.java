@@ -5,9 +5,15 @@ import static seedu.address.logic.parser.CommandParserTestUtil.assertParseFailur
 import static seedu.address.logic.parser.CommandParserTestUtil.assertParseSuccess;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.commands.DeleteCommand;
+import seedu.address.model.person.Name;
+import seedu.address.ui.DeletePopupHandler;
+import seedu.address.ui.InfoPopupHandler;
+import seedu.address.ui.TestDeletePopupHandler;
+import seedu.address.ui.TestInfoInfoPopupHandler;
 
 /**
  * As we are only doing white-box testing, our test cases do not cover path variations
@@ -18,15 +24,44 @@ import seedu.address.logic.commands.DeleteCommand;
  */
 public class DeleteCommandParserTest {
 
-    private DeleteCommandParser parser = new DeleteCommandParser();
+    private InfoPopupHandler testInfoHandler;
+    private DeletePopupHandler testDeleteHandler;
+    private DeleteCommandParser parser;
+
+    @BeforeEach
+    public void setUp() {
+        testInfoHandler = new TestInfoInfoPopupHandler();
+        testDeleteHandler = new TestDeletePopupHandler();
+        parser = new DeleteCommandParser(testInfoHandler, testDeleteHandler);
+    }
 
     @Test
     public void parse_validArgs_returnsDeleteCommand() {
-        assertParseSuccess(parser, "1", new DeleteCommand(INDEX_FIRST_PERSON));
+        DeleteCommand expectedCommand =
+                new DeleteCommand(INDEX_FIRST_PERSON, testInfoHandler, testDeleteHandler);
+        assertParseSuccess(parser, "1", expectedCommand);
     }
 
     @Test
     public void parse_invalidArgs_throwsParseException() {
         assertParseFailure(parser, "a", String.format(MESSAGE_INVALID_COMMAND_FORMAT, DeleteCommand.MESSAGE_USAGE));
+    }
+
+    @Test
+    public void parse_validName_returnsDeleteCommand() {
+        DeleteCommand expectedCommand =
+                new DeleteCommand("Alice Pauline", testInfoHandler, testDeleteHandler);
+        assertParseSuccess(parser, "n/Alice Pauline", expectedCommand);
+    }
+
+    @Test
+    public void parse_emptyName_throwsParseException() {
+        assertParseFailure(parser, "n/", String.format(MESSAGE_INVALID_COMMAND_FORMAT, DeleteCommand.MESSAGE_USAGE));
+    }
+
+    @Test
+    public void parse_invalidName_throwsParseException() {
+        assertParseFailure(parser, "n/A@", Name.MESSAGE_CONSTRAINTS);
+        assertParseFailure(parser, "n/A-", Name.MESSAGE_CONSTRAINTS);
     }
 }

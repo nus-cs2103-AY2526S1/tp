@@ -9,10 +9,12 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Phone {
 
-
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Phone numbers must be exactly 8 digits starting with 6 (landline), 8 or 9 (mobile). "
+            + "Examples: 61234567, 81234567, 91234567. Spaces and dashes are allowed but ignored.";
+
+    public static final String VALIDATION_REGEX = "^[689]\\d{7}$";
+
     public final String value;
 
     /**
@@ -22,15 +24,24 @@ public class Phone {
      */
     public Phone(String phone) {
         requireNonNull(phone);
-        checkArgument(isValidPhone(phone), MESSAGE_CONSTRAINTS);
-        value = phone;
+        String normalizedPhone = normalizePhone(phone);
+        checkArgument(isValidPhone(normalizedPhone), MESSAGE_CONSTRAINTS);
+        value = normalizedPhone;
+    }
+
+    /**
+     * Normalizes the phone number by removing spaces and dashes.
+     */
+    private static String normalizePhone(String phone) {
+        return phone.replaceAll("[\\s-]", "");
     }
 
     /**
      * Returns true if a given string is a valid phone number.
      */
     public static boolean isValidPhone(String test) {
-        return test.matches(VALIDATION_REGEX);
+        String normalized = normalizePhone(test);
+        return normalized.matches(VALIDATION_REGEX);
     }
 
     @Override
