@@ -1,11 +1,11 @@
 
 .error {
-    -fx-text-fill: #d06651 !important; /* The error class should always override the default text-fill style */
+    -fx-text-fill: #f70d1a !important; /* The error class should always override the default text-fill style */
 }
 
 .list-cell:empty {
     /* Empty cells will not have alternating colours */
-    -fx-background: #383838;
+    -fx-background: #f4f9fd;
 }
 
 .tag-selector {
@@ -18,3 +18,5 @@
 .tooltip-text {
     -fx-text-fill: white;
 }
+
+

@@ -5,42 +5,119 @@
     "phone" : "94351253",
     "email" : "alice@example.com",
     "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "tags" : [ ],
+    "lessons": [
+      {
+        "subject": "Math",
+        "level": "3",
+        "day": "3",
+        "startTime": "09:00",
+        "endTime": "11:00",
+        "rate": "0.00",
+        "address": "123, Jurong West Ave 6, #08-111"
+      }
+    ]
   }, {
     "name" : "Benson Meier",
     "phone" : "98765432",
     "email" : "johnd@example.com",
     "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "tags" : [ ],
+    "lessons": [
+      {
+        "subject": "Physics",
+        "level": "1",
+        "day": "1",
+        "startTime": "10:00",
+        "endTime": "11:30",
+        "rate": "0.00",
+        "address": "311, Clementi Ave 2, #02-25"
+      }
+    ]
   }, {
     "name" : "Carl Kurz",
     "phone" : "95352563",
     "email" : "heinz@example.com",
     "address" : "wall street",
-    "tags" : [ ]
+    "tags" : [ ],
+    "lessons": [
+      {
+        "subject": "English",
+        "level": "4",
+        "day": "4",
+        "startTime": "09:30",
+        "endTime": "11:00",
+        "rate": "0.00",
+        "address": "wall street"
+      }
+    ]
   }, {
     "name" : "Daniel Meier",
     "phone" : "87652533",
     "email" : "cornelia@example.com",
     "address" : "10th street",
-    "tags" : [ "friends" ]
+    "tags" : [ ],
+    "lessons": [
+      {
+        "subject": "Chemistry",
+        "level": "2",
+        "day": "2",
+        "startTime": "19:30",
+        "endTime": "21:00",
+        "rate": "0.00",
+        "address": "10th street"
+      }
+    ]
   }, {
     "name" : "Elle Meyer",
     "phone" : "9482224",
     "email" : "werner@example.com",
     "address" : "michegan ave",
-    "tags" : [ ]
+    "tags" : [ ],
+    "lessons": [
+      {
+        "subject": "English",
+        "level": "1",
+        "day": "1",
+        "startTime": "12:30",
+        "endTime": "14:00",
+        "rate": "0.00",
+        "address": "michegan ave"
+      }
+    ]
   }, {
     "name" : "Fiona Kunz",
     "phone" : "9482427",
     "email" : "lydia@example.com",
     "address" : "little tokyo",
-    "tags" : [ ]
+    "tags" : [ ],
+    "lessons": [
+      {
+        "subject": "History",
+        "level": "3",
+        "day": "3",
+        "startTime": "16:30",
+        "endTime": "18:00",
+        "rate": "0.00",
+        "address": "little tokyo"
+      }
+    ]
   }, {
     "name" : "George Best",
     "phone" : "9482442",
     "email" : "anna@example.com",
     "address" : "4th street",
-    "tags" : [ ]
+    "tags" : [ ],
+    "lessons": [
+      {
+        "subject": "Geography",
+        "level": "3",
+        "day": "5",
+        "startTime": "19:30",
+        "endTime": "21:00",
+        "rate": "0.00",
+        "address": "4th street"
+      }
+    ]
   } ]
 }
