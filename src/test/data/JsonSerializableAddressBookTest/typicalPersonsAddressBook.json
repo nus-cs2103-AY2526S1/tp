@@ -4,43 +4,50 @@
     "name" : "Alice Pauline",
     "phone" : "94351253",
     "email" : "alice@example.com",
-    "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "birthday" : "2001-09-11",
+    "tags" : [ "friends" ],
+    "clientId" : "A"
   }, {
     "name" : "Benson Meier",
     "phone" : "98765432",
     "email" : "johnd@example.com",
-    "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "birthday" : "1998-07-01",
+    "tags" : [ "owesMoney", "friends" ],
+    "clientId" : "B"
   }, {
     "name" : "Carl Kurz",
     "phone" : "95352563",
     "email" : "heinz@example.com",
-    "address" : "wall street",
-    "tags" : [ ]
+    "birthday" : "2000-03-22",
+    "tags" : [ ],
+    "clientId" : "C"
   }, {
     "name" : "Daniel Meier",
     "phone" : "87652533",
     "email" : "cornelia@example.com",
-    "address" : "10th street",
-    "tags" : [ "friends" ]
+    "birthday" : "1996-10-31",
+    "tags" : [ "friends" ],
+    "clientId" : "D"
   }, {
     "name" : "Elle Meyer",
     "phone" : "9482224",
     "email" : "werner@example.com",
-    "address" : "michegan ave",
-    "tags" : [ ]
+    "birthday" : "1997-11-25",
+    "tags" : [ ],
+    "clientId" : "E"
   }, {
     "name" : "Fiona Kunz",
     "phone" : "9482427",
     "email" : "lydia@example.com",
-    "address" : "little tokyo",
-    "tags" : [ ]
+    "birthday" : "2004-02-15",
+    "tags" : [ ],
+    "clientId" : "F"
   }, {
     "name" : "George Best",
     "phone" : "9482442",
     "email" : "anna@example.com",
-    "address" : "4th street",
-    "tags" : [ ]
+    "birthday" : "1991-12-17",
+    "tags" : [ ],
+    "clientId" : "G"
   } ]
 }

@@ -14,12 +14,14 @@ Class JsonUserPrefsStorage
 Class "<<interface>>\nStorage" as Storage
 Class StorageManager
 
-package "AddressBook Storage" #F4F6F6{
-Class "<<interface>>\nAddressBookStorage" as AddressBookStorage
-Class JsonAddressBookStorage
-Class JsonSerializableAddressBook
-Class JsonAdaptedPerson
-Class JsonAdaptedTag
+package "InsuraBook Storage" #F4F6F6{
+Class "<<interface>>\nInsuraBookStorage" as InsuraBookStorage
+Class JsonInsuraBookStorage
+Class JsonSerializableInsuraBook
+Class JsonAdaptedClient
+Class JsonAdaptedPolicyType
+Class JsonAdaptedPolicy
+Class JsonAdaptedClaim
 }
 
 }
@@ -29,15 +31,17 @@ HiddenOutside ..> Storage
 
 StorageManager .up.|> Storage
 StorageManager -up-> "1" UserPrefsStorage
-StorageManager -up-> "1" AddressBookStorage
+StorageManager -up-> "1" InsuraBookStorage
 
 Storage -left-|> UserPrefsStorage
-Storage -right-|> AddressBookStorage
+Storage -right-|> InsuraBookStorage
 
 JsonUserPrefsStorage .up.|> UserPrefsStorage
-JsonAddressBookStorage .up.|> AddressBookStorage
-JsonAddressBookStorage ..> JsonSerializableAddressBook
-JsonSerializableAddressBook --> "*" JsonAdaptedPerson
-JsonAdaptedPerson --> "*" JsonAdaptedTag
+JsonInsuraBookStorage .up.|> InsuraBookStorage
+JsonInsuraBookStorage ..> JsonSerializableInsuraBook
+JsonSerializableInsuraBook --> "*" JsonAdaptedClient
+JsonSerializableInsuraBook --> "*" JsonAdaptedPolicyType
+JsonAdaptedClient --> "*" JsonAdaptedPolicy
+JsonAdaptedPolicy --> "*" JsonAdaptedClaim
 
 @enduml

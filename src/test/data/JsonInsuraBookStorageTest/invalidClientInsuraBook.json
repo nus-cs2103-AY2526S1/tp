@@ -1,0 +1,9 @@
+{
+  "persons": [ {
+    "name": "Person with invalid name field: Ha!ns Mu@ster",
+    "phone": "9482424",
+    "email": "hans@example.com",
+    "birthday": "1999-01-01",
+    "clientId": "A"
+  } ]
+}
