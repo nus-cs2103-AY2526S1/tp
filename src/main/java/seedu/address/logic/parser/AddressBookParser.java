@@ -14,10 +14,14 @@ import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.ExitCommand;
+import seedu.address.logic.commands.FindByTagCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.PairCommand;
+import seedu.address.logic.commands.UnpairCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.EntryType;
 
 /**
  * Parses user input.
@@ -53,8 +57,11 @@ public class AddressBookParser {
 
         switch (commandWord) {
 
-        case AddCommand.COMMAND_WORD:
-            return new AddCommandParser().parse(arguments);
+        case AddCommand.COMMAND_WORD_STUDENT:
+            return new AddCommandParser(EntryType.STUDENT, AddCommand.MESSAGE_USAGE_STUDENT).parse(arguments);
+
+        case AddCommand.COMMAND_WORD_VOLUNTEER:
+            return new AddCommandParser(EntryType.VOLUNTEER, AddCommand.MESSAGE_USAGE_VOLUNTEER).parse(arguments);
 
         case EditCommand.COMMAND_WORD:
             return new EditCommandParser().parse(arguments);
@@ -68,6 +75,9 @@ public class AddressBookParser {
         case FindCommand.COMMAND_WORD:
             return new FindCommandParser().parse(arguments);
 
+        case FindByTagCommand.COMMAND_WORD:
+            return new FindByTagCommandParser().parse(arguments);
+
         case ListCommand.COMMAND_WORD:
             return new ListCommand();
 
@@ -75,7 +85,18 @@ public class AddressBookParser {
             return new ExitCommand();
 
         case HelpCommand.COMMAND_WORD:
-            return new HelpCommand();
+            String trimmedArgs = arguments == null ? "" : arguments.trim();
+            if (trimmedArgs.isEmpty()) {
+                return new HelpCommand();
+            } else {
+                return new HelpCommand(trimmedArgs);
+            }
+
+        case PairCommand.COMMAND_WORD:
+            return new PairCommandParser().parse(arguments);
+
+        case UnpairCommand.COMMAND_WORD:
+            return new UnpairCommandParser().parse(arguments);
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);

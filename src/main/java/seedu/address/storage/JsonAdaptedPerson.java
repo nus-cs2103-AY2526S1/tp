@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -15,6 +14,8 @@ import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Student;
+import seedu.address.model.person.Volunteer;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -23,11 +24,15 @@ import seedu.address.model.tag.Tag;
 class JsonAdaptedPerson {
 
     public static final String MISSING_FIELD_MESSAGE_FORMAT = "Person's %s field is missing!";
+    private static final String UNSUPPORTED_TYPE_MESSAGE = "Unsupported or missing entry type: "
+            + "%s (expected 'student' or 'volunteer')";
+
 
     private final String name;
     private final String phone;
     private final String email;
     private final String address;
+    private final String type;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
 
     /**
@@ -35,12 +40,15 @@ class JsonAdaptedPerson {
      */
     @JsonCreator
     public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
-            @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+                             @JsonProperty("email") String email, @JsonProperty("address") String address,
+                             @JsonProperty("tags") List<JsonAdaptedTag> tags,
+                             @JsonProperty("type") String type) {
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.type = type;
+
         if (tags != null) {
             this.tags.addAll(tags);
         }
@@ -56,7 +64,15 @@ class JsonAdaptedPerson {
         address = source.getAddress().value;
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
-                .collect(Collectors.toList()));
+                .toList());
+
+        if (source instanceof Student) {
+            type = "student";
+        } else if (source instanceof Volunteer) {
+            type = "volunteer";
+        } else {
+            type = "person";
+        }
     }
 
     /**
@@ -102,8 +118,45 @@ class JsonAdaptedPerson {
         }
         final Address modelAddress = new Address(address);
 
-        final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
-    }
+        if (type == null || type.isBlank()) {
+            throw new IllegalValueException(String.format(UNSUPPORTED_TYPE_MESSAGE, type));
+        }
 
+        final Set<Tag> modelTags = new HashSet<>(personTags);
+        final List<Person> modelPairings = new ArrayList<>();
+
+        final String normalized = (type == null || type.isBlank())
+                ? "person"
+                : type.trim().toLowerCase();
+
+        switch (normalized) {
+        case "student":
+            return new Student.StudentBuilder()
+                    .name(modelName)
+                    .phone(modelPhone)
+                    .email(modelEmail)
+                    .address(modelAddress)
+                    .tags(modelTags)
+                    .build();
+        case "volunteer":
+            return new Volunteer.VolunteerBuilder()
+                    .name(modelName)
+                    .phone(modelPhone)
+                    .email(modelEmail)
+                    .address(modelAddress)
+                    .tags(modelTags)
+                    .build();
+        // optionally allow "person"
+        case "person":
+            return new Person.PersonBuilder()
+                    .name(modelName)
+                    .phone(modelPhone)
+                    .email(modelEmail)
+                    .address(modelAddress)
+                    .tags(modelTags)
+                    .build();
+        default:
+            throw new IllegalValueException(String.format(UNSUPPORTED_TYPE_MESSAGE, type));
+        }
+    }
 }

@@ -3,100 +3,124 @@ package seedu.address.ui;
 import java.util.logging.Logger;
 
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.input.Clipboard;
-import javafx.scene.input.ClipboardContent;
+import javafx.scene.control.TextArea;
 import javafx.stage.Stage;
 import seedu.address.commons.core.LogsCenter;
 
 /**
- * Controller for a help page
+ * Controller for the Help window that displays the User Guide in a scrollable WebView.
  */
 public class HelpWindow extends UiPart<Stage> {
 
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
-    public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
-
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
     private static final String FXML = "HelpWindow.fxml";
+    private static final String USER_GUIDE_URL =
+            "https://ay2526s1-cs2103t-f10-1.github.io/tp/UserGuide.html";
 
     @FXML
-    private Button copyButton;
-
-    @FXML
-    private Label helpMessage;
+    private TextArea summaryArea;
 
     /**
-     * Creates a new HelpWindow.
-     *
-     * @param root Stage to use as the root of the HelpWindow.
+     * Creates a new HelpWindow using the given stage.
      */
     public HelpWindow(Stage root) {
         super(FXML, root);
-        helpMessage.setText(HELP_MESSAGE);
+        loadUserGuide();
     }
 
     /**
-     * Creates a new HelpWindow.
+     * Creates a new HelpWindow with a new stage.
      */
     public HelpWindow() {
         this(new Stage());
     }
 
     /**
-     * Shows the help window.
-     * @throws IllegalStateException
-     *     <ul>
-     *         <li>
-     *             if this method is called on a thread other than the JavaFX Application Thread.
-     *         </li>
-     *         <li>
-     *             if this method is called during animation or layout processing.
-     *         </li>
-     *         <li>
-     *             if this method is called on the primary stage.
-     *         </li>
-     *         <li>
-     *             if {@code dialogStage} is already showing.
-     *         </li>
-     *     </ul>
+     * Shows the Help window and centers it on the screen.
      */
     public void show() {
-        logger.fine("Showing help page about the application.");
-        getRoot().show();
-        getRoot().centerOnScreen();
+        Stage root = getRoot();
+        if (root.isIconified()) {
+            root.setIconified(false);
+        }
+        if (!root.isShowing()) {
+            root.setResizable(true);
+            root.show();
+            root.centerOnScreen();
+        }
+        root.toFront();
+        root.requestFocus();
     }
 
-    /**
-     * Returns true if the help window is currently being shown.
-     */
     public boolean isShowing() {
         return getRoot().isShowing();
     }
 
-    /**
-     * Hides the help window.
-     */
     public void hide() {
         getRoot().hide();
     }
 
     /**
-     * Focuses on the help window.
+     * Brings the main application window to the front and requests focus.
+     * <p>
+     * If the window is currently minimized (iconified), this method restores it
+     * before bringing it to the front and setting the keyboard focus.
      */
     public void focus() {
-        getRoot().requestFocus();
+        Stage root = getRoot();
+        if (root.isIconified()) {
+            root.setIconified(false);
+        }
+        root.toFront();
+        root.requestFocus();
     }
 
     /**
-     * Copies the URL to the user guide to the clipboard.
+     * Loads the online User Guide into the WebView.
+     * If loading fails, shows a fallback message.
      */
-    @FXML
-    private void copyUrl() {
-        final Clipboard clipboard = Clipboard.getSystemClipboard();
-        final ClipboardContent url = new ClipboardContent();
-        url.putString(USERGUIDE_URL);
-        clipboard.setContent(url);
+    private void loadUserGuide() {
+        try {
+            summaryArea.setText("Opening User Guide...\n\n"
+                    + "You can visit the following link manually:\n"
+                    + USER_GUIDE_URL);
+        } catch (Exception e) {
+            logger.warning("Failed to load User Guide: " + e.getMessage());
+            String fallbackText = "Unable to load User Guide.\n"
+                    + "Please check your internet connection or visit manually:\n"
+                    + USER_GUIDE_URL;
+            summaryArea.setText(fallbackText);
+        }
+    }
+
+    /**
+     * Loads a formatted summary (used for `help` command output).
+     */
+    public void loadSummaryText(String summary) {
+        if (summary == null || summary.isBlank()) {
+            summaryArea.setText("No help content available.");
+            return;
+        }
+
+        String plainText = summary
+                .replaceAll("(?i)<br\\s*/?>", "\n")
+                .replaceAll("(?i)</tr>", "\n")
+                .replaceAll("(?i)</td>", "  ") // small spacing for columns
+                .replaceAll("(?i)</p>", "\n\n")
+                .replaceAll("(?i)<li>", " - ")
+                .replaceAll("(?i)</li>", "\n")
+                .replaceAll("&nbsp;", " ");
+
+        plainText = plainText.replaceAll("<[^>]*>", "");
+
+        plainText = plainText.replaceAll("(?i)View full guide", "").trim();
+
+        plainText = plainText.replaceAll("(?i)(?<=')Add", "\nAdd");
+
+        plainText = plainText.replaceAll("(?m)^[ \\t]*\\r?\\n", "\n").replaceAll("\n{3,}", "\n\n");
+
+        plainText += "\n\nView full guide at:\n" + USER_GUIDE_URL;
+
+        summaryArea.setText(plainText.trim());
     }
 }

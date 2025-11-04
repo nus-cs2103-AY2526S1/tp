@@ -9,7 +9,6 @@ import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import java.util.Set;
 
 import seedu.address.logic.commands.AddCommand;
-import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.model.person.Person;
 import seedu.address.model.tag.Tag;
 
@@ -19,10 +18,17 @@ import seedu.address.model.tag.Tag;
 public class PersonUtil {
 
     /**
-     * Returns an add command string for adding the {@code person}.
+     * Returns an add command string for adding the {@code student}.
      */
-    public static String getAddCommand(Person person) {
-        return AddCommand.COMMAND_WORD + " " + getPersonDetails(person);
+    public static String getAddCommandStudent(Person person) {
+        return AddCommand.COMMAND_WORD_STUDENT + " " + getPersonDetails(person);
+    }
+
+    /**
+     * Returns an add command string for adding the {@code volunteer}.
+     */
+    public static String getAddCommandVolunteer(Person person) {
+        return AddCommand.COMMAND_WORD_VOLUNTEER + " " + getPersonDetails(person);
     }
 
     /**
@@ -43,14 +49,23 @@ public class PersonUtil {
     /**
      * Returns the part of command string for the given {@code EditPersonDescriptor}'s details.
      */
-    public static String getEditPersonDescriptorDetails(EditPersonDescriptor descriptor) {
+    public static String getEditPersonDescriptorDetails(Person.PersonBuilder descriptor) {
         StringBuilder sb = new StringBuilder();
-        descriptor.getName().ifPresent(name -> sb.append(PREFIX_NAME).append(name.fullName).append(" "));
-        descriptor.getPhone().ifPresent(phone -> sb.append(PREFIX_PHONE).append(phone.value).append(" "));
-        descriptor.getEmail().ifPresent(email -> sb.append(PREFIX_EMAIL).append(email.value).append(" "));
-        descriptor.getAddress().ifPresent(address -> sb.append(PREFIX_ADDRESS).append(address.value).append(" "));
-        if (descriptor.getTags().isPresent()) {
-            Set<Tag> tags = descriptor.getTags().get();
+        if (descriptor.getName() != null) {
+            sb.append(PREFIX_NAME).append(descriptor.getName().fullName).append(" ");
+        }
+        if (descriptor.getPhone() != null) {
+            sb.append(PREFIX_PHONE).append(descriptor.getPhone().value).append(" ");
+        }
+
+        if (descriptor.getEmail() != null) {
+            sb.append(PREFIX_EMAIL).append(descriptor.getEmail().value).append(" ");
+        }
+        if (descriptor.getAddress() != null) {
+            sb.append(PREFIX_ADDRESS).append(descriptor.getAddress().value).append(" ");
+        }
+        if (descriptor.getTags() != null) {
+            Set<Tag> tags = descriptor.getTags();
             if (tags.isEmpty()) {
                 sb.append(PREFIX_TAG);
             } else {

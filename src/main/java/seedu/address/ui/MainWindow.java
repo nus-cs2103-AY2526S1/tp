@@ -14,6 +14,7 @@ import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 
@@ -110,7 +111,8 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+        //@@author
+        personListPanel = new PersonListPanel(logic.getAddressBook(), logic.getProcessedPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
@@ -138,14 +140,35 @@ public class MainWindow extends UiPart<Stage> {
     /**
      * Opens the help window or focuses on it if it's already opened.
      */
+    //@@author LABDHH
     @FXML
     public void handleHelp() {
+        if (helpWindow.isShowing()) {
+            helpWindow.focus();
+            resultDisplay.setFeedbackToUser(seedu.address.logic.commands.HelpCommand.MESSAGE_ALREADY_OPEN);
+            return;
+        }
+        HelpCommand helpCommand = new HelpCommand();
+        handleHelp(helpCommand.getFullHelpHtml());
+        resultDisplay.setFeedbackToUser(HelpCommand.SHOWING_HELP_MESSAGE);
+    }
+
+    /**
+     * Opens the help window and displays the given message.
+     * If the help window is already open, brings it to focus instead.
+     *
+     * @param message The help message to display in the help window.
+     */
+    public void handleHelp(String message) {
         if (!helpWindow.isShowing()) {
             helpWindow.show();
+
         } else {
             helpWindow.focus();
         }
+        helpWindow.loadSummaryText(message);
     }
+    //@@author
 
     void show() {
         primaryStage.show();
@@ -179,7 +202,14 @@ public class MainWindow extends UiPart<Stage> {
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
 
             if (commandResult.isShowHelp()) {
-                handleHelp();
+                //@@author LABDHH
+                String helpText = commandResult.getHelpContent();
+                // fallback if helpContent was not set
+                if (helpText == null || helpText.isBlank()) {
+                    helpText = commandResult.getFeedbackToUser();
+                }
+                handleHelp(helpText);
+                //@@author
             }
 
             if (commandResult.isExit()) {

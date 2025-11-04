@@ -12,7 +12,7 @@ import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.UserPrefs;
 import seedu.address.model.person.Person;
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.model.person.Student;
 
 /**
  * Contains integration tests (interaction with the Model) for {@code AddCommand}.
@@ -28,21 +28,34 @@ public class AddCommandIntegrationTest {
 
     @Test
     public void execute_newPerson_success() {
-        Person validPerson = new PersonBuilder().build();
+        // Build a Student (or Volunteer) for the new “typed-only” add flow
+        Person validEntry = asStudent(new Person.PersonBuilder().name("new").build());
 
         Model expectedModel = new ModelManager(model.getAddressBook(), new UserPrefs());
-        expectedModel.addPerson(validPerson);
+        expectedModel.addPerson(validEntry);
 
-        assertCommandSuccess(new AddCommand(validPerson), model,
-                String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
-                expectedModel);
+        String expectedMessage = String.format("New %s added: %s",
+                noun(validEntry), Messages.format(validEntry));
+
+        assertCommandSuccess(new AddCommand(validEntry), model, expectedMessage, expectedModel);
     }
 
     @Test
     public void execute_duplicatePerson_throwsCommandException() {
-        Person personInList = model.getAddressBook().getPersonList().get(0);
-        assertCommandFailure(new AddCommand(personInList), model,
-                AddCommand.MESSAGE_DUPLICATE_PERSON);
+        // Assumes TypicalPersons now returns only Student/Volunteer instances
+        Person entryInList = model.getAddressBook().getPersonList().get(0);
+        assertCommandFailure(new AddCommand(entryInList), model, AddCommand.MESSAGE_DUPLICATE_PERSON);
     }
 
+    // ---- helpers ----
+
+    /** Convert a Person fixture to a Student with identical core fields (adjust ctor if yours differs). */
+    private static Student asStudent(Person p) {
+        return Student.toBuilder(p).build();
+    }
+
+    /** Returns "student" if Student, otherwise "volunteer". */
+    private static String noun(Person p) {
+        return (p instanceof Student) ? "student" : "volunteer";
+    }
 }

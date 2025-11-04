@@ -7,22 +7,36 @@ import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 
-import java.util.Set;
 import java.util.stream.Stream;
 
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
+import seedu.address.model.person.EntryType;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.person.Student;
+import seedu.address.model.person.Volunteer;
 
 /**
  * Parses input arguments and creates a new AddCommand object
  */
 public class AddCommandParser implements Parser<AddCommand> {
+
+
+    private final EntryType fixedType;
+    private final String messageUsage;
+
+    /**
+     * Constructs a parser that always produces an {@link AddCommand} for the given type.
+     *
+     * @param fixedType the concrete entry type to create (must be {@link EntryType#STUDENT}
+     *                  or {@link EntryType#VOLUNTEER})
+     * @param messageUsage the usage string to surface on invalid input (e.g., the addstu/addvol usage text)
+     */
+    public AddCommandParser(EntryType fixedType, String messageUsage) {
+        this.fixedType = java.util.Objects.requireNonNull(fixedType);
+        this.messageUsage = java.util.Objects.requireNonNull(messageUsage);
+    }
 
     /**
      * Parses the given {@code String} of arguments in the context of the AddCommand
@@ -33,21 +47,41 @@ public class AddCommandParser implements Parser<AddCommand> {
         ArgumentMultimap argMultimap =
                 ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG);
 
-        if (!arePrefixesPresent(argMultimap, PREFIX_NAME, PREFIX_ADDRESS, PREFIX_PHONE, PREFIX_EMAIL)
+        if (!arePrefixesPresent(argMultimap, PREFIX_NAME)
                 || !argMultimap.getPreamble().isEmpty()) {
-            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, AddCommand.MESSAGE_USAGE));
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, messageUsage));
         }
 
         argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS);
         Name name = ParserUtil.parseName(argMultimap.getValue(PREFIX_NAME).get());
-        Phone phone = ParserUtil.parsePhone(argMultimap.getValue(PREFIX_PHONE).get());
-        Email email = ParserUtil.parseEmail(argMultimap.getValue(PREFIX_EMAIL).get());
-        Address address = ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get());
-        Set<Tag> tagList = ParserUtil.parseTags(argMultimap.getAllValues(PREFIX_TAG));
 
-        Person person = new Person(name, phone, email, address, tagList);
+        Person.PersonBuilder builder;
+        switch (fixedType) {
+        case STUDENT:
+            builder = new Student.StudentBuilder().name(name);
+            break;
+        case VOLUNTEER:
+            builder = new Volunteer.VolunteerBuilder().name(name);
+            break;
+        default:
+            // Should never happen since we removed PERSON
+            throw new ParseException("Unsupported type: " + fixedType);
+        }
 
-        return new AddCommand(person);
+        if (argMultimap.getValue(PREFIX_PHONE).isPresent()) { // phone
+            builder.phone(ParserUtil.parsePhone(argMultimap.getValue(PREFIX_PHONE).get()));
+        }
+
+        if (argMultimap.getValue(PREFIX_EMAIL).isPresent()) { // email
+            builder.email(ParserUtil.parseEmail(argMultimap.getValue(PREFIX_EMAIL).get()));
+        }
+
+        if (argMultimap.getValue(PREFIX_ADDRESS).isPresent()) { // address
+            builder.address(ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get()));
+        }
+
+        builder.tags(ParserUtil.parseTags(argMultimap.getAllValues(PREFIX_TAG))); // tagList
+        return new AddCommand(builder.build());
     }
 
     /**
