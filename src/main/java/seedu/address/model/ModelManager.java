@@ -2,26 +2,33 @@ package seedu.address.model;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
+import static seedu.address.model.Comparators.PIN_COMPARATOR;
+import static seedu.address.model.Comparators.TIMESTAMP_COMPARATOR;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.person.Person;
 
 /**
  * Represents the in-memory model of the address book data.
  */
 public class ModelManager implements Model {
-    private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
+    public static final String MESSAGE_MAX_PINNED_PERSONS_REACHED = "You can only pin a maximum of 3 contacts.";
 
+    private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final SortedList<Person> sortedPersons;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -33,7 +40,13 @@ public class ModelManager implements Model {
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
-        filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        // Wrap the base list in the SortedList
+        sortedPersons = new SortedList<>(this.addressBook.getPersonList());
+
+        // Set the comparator on the SortedList
+        sortedPersons.setComparator(PIN_COMPARATOR.thenComparing(TIMESTAMP_COMPARATOR));
+
+        filteredPersons = new FilteredList<>(sortedPersons);
     }
 
     public ModelManager() {
@@ -102,6 +115,7 @@ public class ModelManager implements Model {
     public void addPerson(Person person) {
         addressBook.addPerson(person);
         updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+        updateSortedPersonList(PIN_COMPARATOR.thenComparing(TIMESTAMP_COMPARATOR));
     }
 
     @Override
@@ -109,6 +123,37 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+    }
+
+    //=========== Pin Contact Methods ========================================================================
+
+    @Override
+    public void pinPerson(Person personToPin) throws CommandException {
+        long pinnedCount = addressBook.getPersonList().stream().filter(Person::isPinned).count();
+        if (pinnedCount >= 3 && !personToPin.isPinned()) {
+            throw new CommandException(MESSAGE_MAX_PINNED_PERSONS_REACHED);
+        }
+
+        Person pinnedPerson = personToPin.pin();
+        setPerson(personToPin, pinnedPerson);
+        updatePersonListSort(); // Re-sort the list
+    }
+
+    @Override
+    public void unpinPerson(Person personToUnpin) {
+        Person unpinnedPerson = personToUnpin.unpin();
+        setPerson(personToUnpin, unpinnedPerson);
+        updatePersonListSort(); // Re-sort the list
+    }
+
+    /**
+     * Refreshes sortedList after a pin status of {@code Person} changes.
+     */
+    @Override
+    public void updatePersonListSort() {
+        // This forces the SortedList to re-evaluate its order
+        sortedPersons.setComparator(null);
+        sortedPersons.setComparator(PIN_COMPARATOR);
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -145,4 +190,18 @@ public class ModelManager implements Model {
                 && filteredPersons.equals(otherModelManager.filteredPersons);
     }
 
+    @Override
+    public ObservableList<Person> getSortedPersonList() {
+        return sortedPersons;
+    }
+
+    /**
+     * Updates the sorting criteria of a sortedList entirely.
+     */
+    @Override
+    public void updateSortedPersonList(Comparator<Person> comparator) {
+        requireNonNull(comparator);
+        sortedPersons.setComparator(null);
+        sortedPersons.setComparator(comparator);
+    }
 }

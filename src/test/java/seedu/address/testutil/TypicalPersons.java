@@ -25,11 +25,12 @@ public class TypicalPersons {
 
     public static final Person ALICE = new PersonBuilder().withName("Alice Pauline")
             .withAddress("123, Jurong West Ave 6, #08-111").withEmail("alice@example.com")
-            .withPhone("94351253")
+            .withPhone("94351253").withNote("Prefers Zoom meetings")
             .withTags("friends").build();
     public static final Person BENSON = new PersonBuilder().withName("Benson Meier")
             .withAddress("311, Clementi Ave 2, #02-25")
             .withEmail("johnd@example.com").withPhone("98765432")
+            .withNote("Prefers in person meetings")
             .withTags("owesMoney", "friends").build();
     public static final Person CARL = new PersonBuilder().withName("Carl Kurz").withPhone("95352563")
             .withEmail("heinz@example.com").withAddress("wall street").build();
@@ -57,7 +58,8 @@ public class TypicalPersons {
 
     public static final String KEYWORD_MATCHING_MEIER = "Meier"; // A keyword that matches MEIER
 
-    private TypicalPersons() {} // prevents instantiation
+    private TypicalPersons() {
+    } // prevents instantiation
 
     /**
      * Returns an {@code AddressBook} with all the typical persons.
@@ -70,7 +72,38 @@ public class TypicalPersons {
         return ab;
     }
 
+    public static AddressBook getTypicalAddressBookUnsorted() {
+        AddressBook ab = getTypicalAddressBook();
+        ab.addPerson(AMY);
+        return ab;
+    }
+
     public static List<Person> getTypicalPersons() {
         return new ArrayList<>(Arrays.asList(ALICE, BENSON, CARL, DANIEL, ELLE, FIONA, GEORGE));
+    }
+
+    /**
+     * Returns an {@code AddressBook} with some persons pinned and in a jumbled order.
+     */
+    public static AddressBook getTypicalAddressBookWithPins() {
+        AddressBook ab = new AddressBook();
+
+        // Pinned persons
+        Person benson = new PersonBuilder(BENSON).withPin().build();
+        Person elle = new PersonBuilder(ELLE).withPin().build();
+
+        //Unpinned persons
+        Person alice = new PersonBuilder(ALICE).build();
+        Person carl = new PersonBuilder(CARL).build();
+        Person daniel = new PersonBuilder(DANIEL).build();
+
+        // Add to address book in jumbled order
+        ab.addPerson(alice);
+        ab.addPerson(benson);
+        ab.addPerson(carl);
+        ab.addPerson(elle);
+        ab.addPerson(daniel);
+
+        return ab;
     }
 }
