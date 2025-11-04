@@ -1,14 +1,24 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
 import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.logic.commands.DeleteContactCommand.MESSAGE_CONTACT_NOT_FOUND;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROPERTY_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROPERTY_BATHROOM;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROPERTY_BEDROOM;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROPERTY_FLOOR_AREA;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROPERTY_OWNER;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROPERTY_POSTAL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROPERTY_PRICE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROPERTY_STATUS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROPERTY_TYPE;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.AMY;
+import static seedu.address.testutil.TypicalContacts.AMY;
+import static seedu.address.testutil.TypicalProperties.PROPERTY_ALPHA;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
@@ -18,24 +28,41 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AddContactCommand;
+import seedu.address.logic.commands.AddPropertyCommand;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
+import seedu.address.model.PropertyBook;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.ReadOnlyPropertyBook;
 import seedu.address.model.UserPrefs;
-import seedu.address.model.person.Person;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.property.Property;
 import seedu.address.storage.JsonAddressBookStorage;
+import seedu.address.storage.JsonPropertyBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.StorageManager;
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.ContactBuilderUtil;
+import seedu.address.testutil.PropertyBuilderUtil;
 
 public class LogicManagerTest {
     private static final IOException DUMMY_IO_EXCEPTION = new IOException("dummy IO exception");
     private static final IOException DUMMY_AD_EXCEPTION = new AccessDeniedException("dummy access denied exception");
+    private static final String ADD_PROPERTY_COMMAND = String.join(" ",
+            AddPropertyCommand.COMMAND_WORD,
+            " " + PREFIX_PROPERTY_ADDRESS + "123 Main St 5",
+            " " + PREFIX_PROPERTY_POSTAL + "123456",
+            " " + PREFIX_PROPERTY_PRICE + "500000",
+            " " + PREFIX_PROPERTY_TYPE + "HDB",
+            " " + PREFIX_PROPERTY_STATUS + "unavailable",
+            " " + PREFIX_PROPERTY_BEDROOM + "3",
+            " " + PREFIX_PROPERTY_BATHROOM + "2",
+            " " + PREFIX_PROPERTY_FLOOR_AREA + "120",
+            " " + PREFIX_PROPERTY_OWNER + "owner123");
 
     @TempDir
     public Path temporaryFolder;
@@ -47,8 +74,10 @@ public class LogicManagerTest {
     public void setUp() {
         JsonAddressBookStorage addressBookStorage =
                 new JsonAddressBookStorage(temporaryFolder.resolve("addressBook.json"));
+        JsonPropertyBookStorage propertyBookStorage =
+                new JsonPropertyBookStorage(temporaryFolder.resolve("propertyBook.json"));
         JsonUserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(temporaryFolder.resolve("userPrefs.json"));
-        StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        StorageManager storage = new StorageManager(addressBookStorage, propertyBookStorage, userPrefsStorage);
         logic = new LogicManager(model, storage);
     }
 
@@ -59,9 +88,9 @@ public class LogicManagerTest {
     }
 
     @Test
-    public void execute_commandExecutionError_throwsCommandException() {
-        String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+    public void execute_commandExecutionError_throwsParseException() {
+        String deleteCommand = "deletecontact 9";
+        assertCommandException(deleteCommand, String.format(MESSAGE_CONTACT_NOT_FOUND, 9));
     }
 
     @Test
@@ -83,8 +112,8 @@ public class LogicManagerTest {
     }
 
     @Test
-    public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
-        assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    public void getFilteredContactList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredContactList().remove(0));
     }
 
     /**
@@ -123,7 +152,8 @@ public class LogicManagerTest {
      */
     private void assertCommandFailure(String inputCommand, Class<? extends Throwable> expectedException,
             String expectedMessage) {
-        Model expectedModel = new ModelManager(model.getAddressBook(), new UserPrefs());
+        Model expectedModel = new ModelManager(model.getAddressBook(),
+                new PropertyBook(model.getPropertyBook()), new UserPrefs());
         assertCommandFailure(inputCommand, expectedException, expectedMessage, expectedModel);
     }
 
@@ -158,18 +188,47 @@ public class LogicManagerTest {
             }
         };
 
+        Path propertyPath = temporaryFolder.resolve("ExceptionPropertyBook.json");
+        JsonPropertyBookStorage propertyBookStorage = new JsonPropertyBookStorage(propertyPath);
         JsonUserPrefsStorage userPrefsStorage =
                 new JsonUserPrefsStorage(temporaryFolder.resolve("ExceptionUserPrefs.json"));
-        StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        StorageManager storage = new StorageManager(addressBookStorage, propertyBookStorage, userPrefsStorage);
 
         logic = new LogicManager(model, storage);
 
         // Triggers the saveAddressBook method by executing an add command
-        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
+        String addCommand = AddContactCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
                 + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
-        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
+        Contact expectedContact = new ContactBuilderUtil(AMY).build();
         ModelManager expectedModel = new ModelManager();
-        expectedModel.addPerson(expectedPerson);
+        expectedModel.addContact(expectedContact);
         assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);
+    }
+
+    private void assertPropertyCommandFailureForExceptionFromStorage(IOException e, String expectedMessage) {
+        Path addressPath = temporaryFolder.resolve("PropertyCommandAddressBook.json");
+        JsonAddressBookStorage addressBookStorage = new JsonAddressBookStorage(addressPath);
+
+        Path propertyPath = temporaryFolder.resolve("PropertyCommandPropertyBook.json");
+        JsonPropertyBookStorage propertyBookStorage = new JsonPropertyBookStorage(propertyPath) {
+            @Override
+            public void savePropertyBook(ReadOnlyPropertyBook propertyBook, Path filePath) throws IOException {
+                throw e;
+            }
+        };
+
+        Path prefsPath = temporaryFolder.resolve("PropertyCommandUserPrefs.json");
+        JsonUserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(prefsPath);
+        StorageManager storage = new StorageManager(addressBookStorage, propertyBookStorage, userPrefsStorage);
+
+        logic = new LogicManager(model, storage);
+
+        ModelManager expectedModel = new ModelManager();
+        expectedModel.addProperty(buildDefaultProperty());
+        assertCommandFailure(ADD_PROPERTY_COMMAND, CommandException.class, expectedMessage, expectedModel);
+    }
+
+    private Property buildDefaultProperty() {
+        return new PropertyBuilderUtil(PROPERTY_ALPHA).build();
     }
 }

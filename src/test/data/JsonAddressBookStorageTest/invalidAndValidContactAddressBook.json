@@ -1,0 +1,18 @@
+{
+  "contacts": [ {
+    "uuid": 1,
+    "name" : "Valid Contact",
+    "phone" : "9482442",
+    "email" : "anna@example.com",
+    "address" : "4th street",
+    "budgetMin" : "800000",
+    "budgetMax" : "1000000",
+    "notes" : "",
+    "status" : ""
+  }, {
+    "name": "Contact With Invalid Phone Field",
+    "phone": "948asdf2424",
+    "email": "hans@example.com",
+    "address": "4th street"
+  } ]
+}
