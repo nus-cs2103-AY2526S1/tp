@@ -3,6 +3,7 @@ package seedu.address.model.person;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 
@@ -37,7 +38,7 @@ public class UniquePersonList implements Iterable<Person> {
     }
 
     /**
-     * Adds a person to the list.
+     * Adds a contact to the list.
      * The person must not already exist in the list.
      */
     public void add(Person toAdd) {
@@ -146,5 +147,14 @@ public class UniquePersonList implements Iterable<Person> {
             }
         }
         return true;
+    }
+
+    /**
+     * Sorts the person list based on the comparator.
+     * @param comparator Comparator to sort the person list by.
+     */
+    public void sort(Comparator<Person> comparator) {
+        requireNonNull(comparator);
+        internalList.sort(comparator);
     }
 }

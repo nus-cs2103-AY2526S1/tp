@@ -2,8 +2,10 @@ package seedu.address.logic;
 
 import java.nio.file.Path;
 
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.commons.exceptions.EndOfCommandHistoryException;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
@@ -33,8 +35,11 @@ public interface Logic {
     /** Returns an unmodifiable view of the filtered list of persons */
     ObservableList<Person> getFilteredPersonList();
 
+    /** Returns an unmodifiable view of the Focus Person in detailed view */
+    SimpleObjectProperty<Person> getFocusedPerson();
+
     /**
-     * Returns the user prefs' address book file path.
+     * Returns the user prefs' contact book file path.
      */
     Path getAddressBookFilePath();
 
@@ -47,4 +52,20 @@ public interface Logic {
      * Set the user prefs' GUI settings.
      */
     void setGuiSettings(GuiSettings guiSettings);
+
+    /**
+     * Saves command into history
+     */
+    void saveNewCommand(String newCommand);
+
+    /**
+     * Returns the String of the previous command (relative to previous command index user is on)
+     */
+    String getPreviousCommand() throws EndOfCommandHistoryException;
+
+    /**
+     * Returns the String of the next command (relative to previous command index user is on)
+     */
+    String getNextCommand();
+
 }

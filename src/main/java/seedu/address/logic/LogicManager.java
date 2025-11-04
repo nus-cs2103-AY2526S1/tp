@@ -5,9 +5,11 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
 import java.util.logging.Logger;
 
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.exceptions.EndOfCommandHistoryException;
 import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
@@ -72,6 +74,11 @@ public class LogicManager implements Logic {
     }
 
     @Override
+    public SimpleObjectProperty<Person> getFocusedPerson() {
+        return model.getFocusedPerson();
+    }
+
+    @Override
     public Path getAddressBookFilePath() {
         return model.getAddressBookFilePath();
     }
@@ -84,5 +91,20 @@ public class LogicManager implements Logic {
     @Override
     public void setGuiSettings(GuiSettings guiSettings) {
         model.setGuiSettings(guiSettings);
+    }
+
+    @Override
+    public void saveNewCommand(String newCommand) {
+        model.saveNewCommand(newCommand);
+    }
+
+    @Override
+    public String getPreviousCommand() throws EndOfCommandHistoryException {
+        return model.getPreviousCommand();
+    }
+
+    @Override
+    public String getNextCommand() {
+        return model.getNextCommand();
     }
 }

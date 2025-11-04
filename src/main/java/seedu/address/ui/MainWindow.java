@@ -2,16 +2,20 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.exceptions.EndOfCommandHistoryException;
 import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
@@ -32,6 +36,7 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private PersonDetailPanel personDetailPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -45,10 +50,19 @@ public class MainWindow extends UiPart<Stage> {
     private StackPane personListPanelPlaceholder;
 
     @FXML
+    private StackPane personDetailPanelPlaceholder;
+
+    @FXML
     private StackPane resultDisplayPlaceholder;
 
     @FXML
     private StackPane statusbarPlaceholder;
+
+    @FXML
+    private SplitPane mainSplitpane;
+
+    @FXML
+    private AnchorPane detailsPane;
 
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
@@ -113,14 +127,26 @@ public class MainWindow extends UiPart<Stage> {
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
+        personDetailPanel = new PersonDetailPanel(logic.getFocusedPerson());
+        personDetailPanelPlaceholder.getChildren().add(personDetailPanel.getRoot());
+
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
-        CommandBox commandBox = new CommandBox(this::executeCommand);
+        CommandBox commandBox = new CommandBox(this::executeCommand, this::navigateCommandHistory);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        // Setting Split Pane divider position after hydration
+        mainSplitpane.setDividerPosition(0, 1.0);
+        mainSplitpane.getParent().layoutBoundsProperty()
+                .addListener((obs, oldBounds, newBounds) -> {
+                    if (!detailsPane.isVisible()) {
+                        Platform.runLater(() -> mainSplitpane.setDividerPosition(0, 1.0));
+                    }
+                });
     }
 
     /**
@@ -163,6 +189,27 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
+    @FXML
+    private void toggleDetailsPane() {
+        boolean isVisible = detailsPane.isVisible();
+        detailsPane.setVisible(!isVisible);
+        detailsPane.setManaged(false);
+
+        if (isVisible) {
+            mainSplitpane.setDividerPosition(0, 1.0);
+        } else {
+            mainSplitpane.setDividerPosition(0, 0.6);
+            detailsPane.setManaged(true);
+        }
+    }
+
+    @FXML
+    private void showDetailPane() {
+        detailsPane.setVisible(true);
+        mainSplitpane.setDividerPosition(0, 0.6);
+        detailsPane.setManaged(true);
+    }
+
     public PersonListPanel getPersonListPanel() {
         return personListPanel;
     }
@@ -173,10 +220,15 @@ public class MainWindow extends UiPart<Stage> {
      * @see seedu.address.logic.Logic#execute(String)
      */
     private CommandResult executeCommand(String commandText) throws CommandException, ParseException {
+
+
         try {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+
+            // Save valid command typed into history
+            logic.saveNewCommand(commandText);
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
@@ -186,11 +238,45 @@ public class MainWindow extends UiPart<Stage> {
                 handleExit();
             }
 
+            if (commandResult.isToggleDetail()) {
+                toggleDetailsPane();
+            }
+
+            if (commandResult.isShowDetail()) {
+                showDetailPane();
+            }
+
+
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);
             resultDisplay.setFeedbackToUser(e.getMessage());
             throw e;
         }
+
     }
+
+    /**
+     * Gets either previous or next command
+     * Previous (-1)
+     * Next (1)
+     * @return String of command in history
+     */
+    private String navigateCommandHistory(int historyDirection) {
+        String targetCommand = "";
+        try {
+            if (historyDirection == -1) {
+                targetCommand = logic.getPreviousCommand();
+            } else if (historyDirection == 1) {
+                targetCommand = logic.getNextCommand();
+            }
+            // Clear Feedback pane when valid history call
+            resultDisplay.setFeedbackToUser("");
+
+        } catch (EndOfCommandHistoryException e) {
+            resultDisplay.setFeedbackToUser(e.getMessage());
+        }
+        return targetCommand;
+    }
+
 }

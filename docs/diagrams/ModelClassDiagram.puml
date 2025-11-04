@@ -7,17 +7,21 @@ skinparam classBackgroundColor MODEL_COLOR
 Package Model as ModelPackage <<Rectangle>>{
 Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
 Class "<<interface>>\nReadOnlyUserPrefs" as ReadOnlyUserPrefs
+Class "<<interface>>\nReadOnlyCommandHistory" as ReadOnlyCommandHistory
+
 Class "<<interface>>\nModel" as Model
 Class AddressBook
 Class ModelManager
 Class UserPrefs
+Class CommandHistory
 
 Class UniquePersonList
 Class Person
-Class Address
+Class Company
 Class Email
 Class Name
 Class Phone
+Class Detail
 Class Tag
 
 Class I #FFFFFF
@@ -27,6 +31,8 @@ Class HiddenOutside #FFFFFF
 HiddenOutside ..> Model
 
 AddressBook .up.|> ReadOnlyAddressBook
+
+CommandHistory .Up.|> ReadOnlyCommandHistory
 
 ModelManager .up.|> Model
 Model .right.> ReadOnlyUserPrefs
@@ -40,15 +46,16 @@ UniquePersonList --> "~* all" Person
 Person *--> Name
 Person *--> Phone
 Person *--> Email
-Person *--> Address
+Person *--> Detail
+Person *--> Company
 Person *--> "*" Tag
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I
 
 Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+Phone -[hidden]right-> Company
+Company -[hidden]right-> Email
 
-ModelManager --> "~* filtered" Person
+ModelManager --> "~* filtered \n 1 focused" Person
 @enduml

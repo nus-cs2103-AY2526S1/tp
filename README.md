@@ -1,14 +1,47 @@
-[![CI Status](https://github.com/se-edu/addressbook-level3/workflows/Java%20CI/badge.svg)](https://github.com/se-edu/addressbook-level3/actions)
+# FastCard
+
+[![CI Status](https://github.com/AY2526S1-CS2103T-F11-4/tp/actions/workflows/gradle.yml/badge.svg)](https://github.com/AY2526S1-CS2103T-F11-4/tp/actions/workflows/gradle.yml)
+[![codecov](https://codecov.io/github/AY2526S1-CS2103T-F11-4/tp/graph/badge.svg?token=C7VKPW98S1)](https://codecov.io/github/AY2526S1-CS2103T-F11-4/tp)
 
 ![Ui](docs/images/Ui.png)
 
-* This is **a sample project for Software Engineering (SE) students**.<br>
-  Example usages:
-  * as a starting point of a course project (as opposed to writing everything from scratch)
-  * as a case study
-* The project simulates an ongoing software project for a desktop application (called _AddressBook_) used for managing contact details.
-  * It is **written in OOP fashion**. It provides a **reasonably well-written** code base **bigger** (around 6 KLoC) than what students usually write in beginner-level SE modules, without being overwhelmingly big.
-  * It comes with a **reasonable level of user and developer documentation**.
-* It is named `AddressBook Level 3` (`AB3` for short) because it was initially created as a part of a series of `AddressBook` projects (`Level 1`, `Level 2`, `Level 3` ...).
-* For the detailed documentation of this project, see the **[Address Book Product Website](https://se-education.org/addressbook-level3)**.
-* This project is a **part of the se-education.org** initiative. If you would like to contribute code to this project, see [se-education.org](https://se-education.org/#contributing-to-se-edu) for more info.
+**FastCard is a desktop application for managing your contact details.** While it has a Graphical User Interface (GUI), most of the user interactions occur using a Command Line Interface (CLI).
+
+* If you are interested in using FastCard, head over to the [_Quick Start_ section of the **User Guide**](https://ay2526s1-cs2103t-f11-4.github.io/tp/UserGuide.html#quick-start).
+* If you are interested about developing FastCard, the [**Developer Guide**](https://ay2526s1-cs2103t-f11-4.github.io/tp/DeveloperGuide.html) is a good place to start.
+
+---
+
+### Acknowledgement
+* This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org).
+* Libraries used: [JavaFX](https://openjfx.io/), [Jackson](https://github.com/FasterXML/jackson), [JUnit5](https://github.com/junit-team/junit5)
+
+---
+
+### 👥 Target User Profile
+
+Our primary users are **sales and procurement professionals** who interact with clients and suppliers on a regular basis. These individuals are responsible for building relationships, negotiating terms, and ensuring smooth business operations.
+
+They often deal with large volumes of contact information coming from multiple sources such as emails, phone calls, business cards, and in-person meetings. Managing this data manually can be **time-consuming, inconsistent, and prone to errors**, which creates barriers to effective follow-ups and decision-making.
+
+This tool is tailored for them by providing an **efficient, organized, and reliable way** to record, manage, and retrieve contact details, enabling smoother workflows and stronger business partnerships.
+
+---
+
+### 🎯 Value Proposition
+
+Our solution is designed for **sales and procurement professionals** who frequently interact with clients and suppliers. Managing contact information across multiple channels (emails, calls, business cards, and meetings) can be messy, time-consuming, and error-prone.
+
+With this tool, professionals can:
+
+* 📒 **Easily record and organize contacts** in one place, reducing the hassle of scattered information.
+* ⚡ **Save time during follow-ups** by quickly retrieving accurate details about clients or suppliers.
+* 🔗 **Strengthen business relationships** with structured records of interactions that improve communication and trust.
+* 📊 **Enable better decision-making** by maintaining a reliable database that supports sales tracking, supplier evaluations, and procurement planning.
+
+By streamlining the process of capturing and managing contact details, our product helps professionals stay efficient, avoid costly mistakes, and focus on building strong partnerships that drive business growth.
+
+---
+
+### Additional Information
+The full project documentation is accessible via [this link](https://docs.google.com/document/d/1PL5ROosZ31RnMzyO5RIzXduRayh0XTNKa8umx3QxE6o/edit?tab=t.uh6501x77o69#heading=h.4fjhq3bt0q05)

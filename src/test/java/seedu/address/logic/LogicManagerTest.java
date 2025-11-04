@@ -1,9 +1,10 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_INFO;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
-import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.COMPANY_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import seedu.address.commons.exceptions.EndOfCommandHistoryException;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.ListCommand;
@@ -46,7 +48,7 @@ public class LogicManagerTest {
     @BeforeEach
     public void setUp() {
         JsonAddressBookStorage addressBookStorage =
-                new JsonAddressBookStorage(temporaryFolder.resolve("addressBook.json"));
+                new JsonAddressBookStorage(temporaryFolder.resolve("fastcard.json"));
         JsonUserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(temporaryFolder.resolve("userPrefs.json"));
         StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
         logic = new LogicManager(model, storage);
@@ -60,8 +62,8 @@ public class LogicManagerTest {
 
     @Test
     public void execute_commandExecutionError_throwsCommandException() {
-        String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        String deleteCommand = "delete NONAME";
+        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_INFO);
     }
 
     @Test
@@ -85,6 +87,44 @@ public class LogicManagerTest {
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void getFocusedPerson_filteredList_returnsCorrectPerson() {
+        // Null Person Focused
+        Person focused = logic.getFocusedPerson().get();
+        assertNull(focused);
+    }
+
+    @Test
+    public void saveAndRetrieveCommandsFromHistory() {
+        // Save commands
+        logic.saveNewCommand("test3");
+        logic.saveNewCommand("test2");
+        logic.saveNewCommand("test1");
+        logic.saveNewCommand("test0");
+
+        for (int i = 0; i < 5; i++) {
+            try {
+                // Get the first 4 and assert commands are accurate
+                String command = logic.getPreviousCommand();
+                assertEquals("test" + i, command);
+            } catch (EndOfCommandHistoryException e) {
+                // Check out-of-bounds return proper error message
+                assertEquals("End of Command History reached", e.getMessage());
+            }
+        }
+
+        // Check get Next Features
+        for (int i = 3; i >= 0; i--) {
+            // Reverse direction and get the 4 commands again using NextCommand
+            String command = logic.getNextCommand();
+            assertEquals("test" + i, command);
+        }
+
+        // Check twice getting beyond latest command (Expect return empty string)
+        assertEquals("", logic.getNextCommand());
+        assertEquals("", logic.getNextCommand());
     }
 
     /**
@@ -166,7 +206,7 @@ public class LogicManagerTest {
 
         // Triggers the saveAddressBook method by executing an add command
         String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
+                + EMAIL_DESC_AMY + COMPANY_DESC_AMY;
         Person expectedPerson = new PersonBuilder(AMY).withTags().build();
         ModelManager expectedModel = new ModelManager();
         expectedModel.addPerson(expectedPerson);

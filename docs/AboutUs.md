@@ -1,59 +1,62 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Ooi Zheng Hao
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/zh22.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/zh22)]
+[[portfolio](team/zh22.md)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Documentation In-Charge
 
-### Jean Doe
+### Joel Chong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/joelchongg.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/joelchongg)]
+[[portfolio](team/joelchongg.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Undecided
+
+### Jiang Linghui
+
+<img src="images/stefuiii.png" width="200px">
+
+[[github](http://github.com/stefuiii)]
+[[portfolio](team/stefuiii.md)]
+
+* Role: Developer
+* Responsibilities: Undecided
+
+
+### Huang Yuyang
+
+<img src="images/fishee82oo.png" width="200px">
+
+[[github](http://github.com/fishee82oo)]
+[[portfolio](team/johndoe.md)]
+
+* Role: TBD
+* Responsibilities: TBD
+
+### Wang Ziwen
+
+<img src="images/ziwen510.png" width="200px">
+
+[[github](https://github.com/Ziwen510)]
+[[portfolio](team/ziwen.md)]
+
+* Role: Developer
+Responsibilities: Undecided
+
