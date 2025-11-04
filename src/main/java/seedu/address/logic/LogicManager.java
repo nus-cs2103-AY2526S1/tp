@@ -10,9 +10,12 @@ import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.ExportCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.logic.undo.UndoHistory;
+import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.person.Person;
@@ -48,7 +51,17 @@ public class LogicManager implements Logic {
 
         CommandResult commandResult;
         Command command = addressBookParser.parseCommand(commandText);
+
+        ReadOnlyAddressBook previousState = null;
+        if (command.isStateChanging()) {
+            previousState = new AddressBook(model.getAddressBook());
+        }
+
         commandResult = command.execute(model);
+
+        if (command.isStateChanging() && previousState != null) {
+            UndoHistory.recordState(previousState, determineUndoLabel(command));
+        }
 
         try {
             storage.saveAddressBook(model.getAddressBook());
@@ -59,6 +72,13 @@ public class LogicManager implements Logic {
         }
 
         return commandResult;
+    }
+
+    @Override
+    public CommandResult exportDisplayedContacts() throws CommandException {
+        logger.info("----------------[EXPORT CONTACTS VIA BUTTON]");
+        Command exportCommand = new ExportCommand();
+        return exportCommand.execute(model);
     }
 
     @Override
@@ -84,5 +104,18 @@ public class LogicManager implements Logic {
     @Override
     public void setGuiSettings(GuiSettings guiSettings) {
         model.setGuiSettings(guiSettings);
+    }
+
+    private String determineUndoLabel(Command command) {
+        String label = command.getUndoLabel();
+        if (label != null && !label.isBlank()) {
+            return label;
+        }
+
+        String simpleName = command.getClass().getSimpleName();
+        if (simpleName.endsWith("Command")) {
+            simpleName = simpleName.substring(0, simpleName.length() - "Command".length());
+        }
+        return simpleName.toLowerCase();
     }
 }

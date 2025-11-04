@@ -1,46 +1,60 @@
 {
-  "_comment": "AddressBook save file which contains the same Person values as in TypicalPersons#getTypicalAddressBook()",
-  "persons" : [ {
-    "name" : "Alice Pauline",
-    "phone" : "94351253",
-    "email" : "alice@example.com",
-    "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
-  }, {
-    "name" : "Benson Meier",
-    "phone" : "98765432",
-    "email" : "johnd@example.com",
-    "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
-  }, {
-    "name" : "Carl Kurz",
-    "phone" : "95352563",
-    "email" : "heinz@example.com",
-    "address" : "wall street",
-    "tags" : [ ]
-  }, {
-    "name" : "Daniel Meier",
-    "phone" : "87652533",
-    "email" : "cornelia@example.com",
-    "address" : "10th street",
-    "tags" : [ "friends" ]
-  }, {
-    "name" : "Elle Meyer",
-    "phone" : "9482224",
-    "email" : "werner@example.com",
-    "address" : "michegan ave",
-    "tags" : [ ]
-  }, {
-    "name" : "Fiona Kunz",
-    "phone" : "9482427",
-    "email" : "lydia@example.com",
-    "address" : "little tokyo",
-    "tags" : [ ]
-  }, {
-    "name" : "George Best",
-    "phone" : "9482442",
-    "email" : "anna@example.com",
-    "address" : "4th street",
-    "tags" : [ ]
-  } ]
+  "persons": [
+    {
+      "name": "Alice Pauline",
+      "phone": "94351253",
+      "email": "alice@example.com",
+      "type": "student",
+      "telegramUsername": "@alicep",
+      "session": "S1"
+    },
+    {
+      "name": "Benson Meier",
+      "phone": "98765432",
+      "email": "benson@example.com",
+      "type": "ta",
+      "telegramUsername": null,
+      "session": "S2"
+    },
+    {
+      "name": "Carl Kurz",
+      "phone": "95352563",
+      "email": "carl@example.com",
+      "type": "instructor",
+      "telegramUsername": null,
+      "session": null
+    },
+    {
+      "name": "Daniel Meier",
+      "phone": "87652533",
+      "email": "daniel@example.com",
+      "type": "staff",
+      "telegramUsername": null,
+      "session": null
+    },
+    {
+      "name": "Elle Meyer",
+      "phone": "94822242",
+      "email": "elle@example.com",
+      "type": "student",
+      "telegramUsername": null,
+      "session": "S3"
+    },
+    {
+      "name": "Fiona Kunz",
+      "phone": "94824270",
+      "email": "fiona@example.com",
+      "type": "instructor",
+      "telegramUsername": "@fionak",
+      "session": null
+    },
+    {
+      "name": "George Best",
+      "phone": "94824420",
+      "email": "george@example.com",
+      "type": "staff",
+      "telegramUsername": "@georgeBest",
+      "session": null
+    }
+  ]
 }

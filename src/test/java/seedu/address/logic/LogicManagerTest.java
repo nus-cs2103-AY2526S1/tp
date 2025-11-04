@@ -1,17 +1,24 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
-import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.SESSION_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.TELEGRAM_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.TYPE_DESC_STUDENT;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_SESSION_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TELEGRAM_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.AMY;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -20,9 +27,12 @@ import org.junit.jupiter.api.io.TempDir;
 
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.ExportCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.UndoCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.logic.undo.UndoHistory;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
@@ -32,6 +42,7 @@ import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.StorageManager;
 import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.PersonUtil;
 
 public class LogicManagerTest {
     private static final IOException DUMMY_IO_EXCEPTION = new IOException("dummy IO exception");
@@ -45,11 +56,13 @@ public class LogicManagerTest {
 
     @BeforeEach
     public void setUp() {
+        model = new ModelManager();
         JsonAddressBookStorage addressBookStorage =
                 new JsonAddressBookStorage(temporaryFolder.resolve("addressBook.json"));
         JsonUserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(temporaryFolder.resolve("userPrefs.json"));
         StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
         logic = new LogicManager(model, storage);
+        UndoHistory.clear();
     }
 
     @Test
@@ -65,9 +78,76 @@ public class LogicManagerTest {
     }
 
     @Test
+    public void exportDisplayedContacts_withContacts_success() throws Exception {
+        model.addPerson(new PersonBuilder().build());
+
+        CommandResult result = logic.exportDisplayedContacts();
+
+        assertTrue(result.getFeedbackToUser().startsWith("Exported 1 contact(s) to "));
+
+        String targetPathString = result.getFeedbackToUser()
+                .substring("Exported 1 contact(s) to ".length());
+        Path exportedPath = Path.of(targetPathString);
+        assertTrue(Files.exists(exportedPath));
+
+        Files.deleteIfExists(exportedPath);
+        Path parentDirectory = exportedPath.getParent();
+        if (parentDirectory != null && Files.exists(parentDirectory)) {
+            try (var stream = Files.list(parentDirectory)) {
+                if (!stream.findAny().isPresent()) {
+                    Files.delete(parentDirectory);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void exportDisplayedContacts_noContacts_throwsCommandException() {
+        assertThrows(CommandException.class, ExportCommand.MESSAGE_NO_CONTACTS, () ->
+                logic.exportDisplayedContacts());
+    }
+
+    @Test
     public void execute_validCommand_success() throws Exception {
         String listCommand = ListCommand.COMMAND_WORD;
         assertCommandSuccess(listCommand, ListCommand.MESSAGE_SUCCESS, model);
+    }
+
+    @Test
+    public void execute_listCommand_doesNotRecordUndoHistory() throws Exception {
+        UndoHistory.clear();
+        logic.execute(ListCommand.COMMAND_WORD);
+        assertFalse(UndoHistory.canUndo());
+    }
+
+    @Test
+    public void execute_addThenUndo_success() throws Exception {
+        UndoHistory.clear();
+        Person person = new PersonBuilder().build();
+        String addCommand = PersonUtil.getAddCommand(person);
+
+        logic.execute(addCommand);
+        assertTrue(UndoHistory.canUndo());
+
+        CommandResult undoResult = logic.execute(UndoCommand.COMMAND_WORD);
+        assertEquals(String.format(UndoCommand.MESSAGE_SUCCESS, AddCommand.COMMAND_WORD.toLowerCase()),
+                undoResult.getFeedbackToUser());
+        assertEquals(new ModelManager(), model);
+    }
+
+    @Test
+    public void execute_deleteAliasThenUndo_reportsAlias() throws Exception {
+        UndoHistory.clear();
+        Person person = new PersonBuilder().build();
+        logic.execute(PersonUtil.getAddCommand(person));
+
+        Model expectedAfterAdd = new ModelManager(model.getAddressBook(), new UserPrefs());
+
+        logic.execute("del 1");
+
+        CommandResult undoResult = logic.execute(UndoCommand.COMMAND_WORD);
+        assertEquals(String.format(UndoCommand.MESSAGE_SUCCESS, "del"), undoResult.getFeedbackToUser());
+        assertEquals(expectedAfterAdd, model);
     }
 
     @Test
@@ -166,8 +246,9 @@ public class LogicManagerTest {
 
         // Triggers the saveAddressBook method by executing an add command
         String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
-        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
+                + EMAIL_DESC_AMY + TYPE_DESC_STUDENT + SESSION_DESC_AMY + TELEGRAM_DESC_AMY;
+        Person expectedPerson = new PersonBuilder(AMY).withTelegram(VALID_TELEGRAM_AMY)
+                                                      .withSession(VALID_SESSION_AMY).build();
         ModelManager expectedModel = new ModelManager();
         expectedModel.addPerson(expectedPerson);
         assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);

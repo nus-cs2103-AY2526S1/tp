@@ -1,15 +1,14 @@
 package seedu.address.testutil;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Optional;
 
-import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
-import seedu.address.model.util.SampleDataUtil;
+import seedu.address.model.person.Session;
+import seedu.address.model.person.TelegramUsername;
+import seedu.address.model.person.Type;
 
 /**
  * A utility class to help with building Person objects.
@@ -19,13 +18,19 @@ public class PersonBuilder {
     public static final String DEFAULT_NAME = "Amy Bee";
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
-    public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_TYPE = "student";
+    public static final String DEFAULT_TELEGRAM = "@amybee";
+    public static final String DEFAULT_SESSION = "G1";
 
     private Name name;
     private Phone phone;
     private Email email;
-    private Address address;
-    private Set<Tag> tags;
+    private Type type;
+    private Optional<TelegramUsername> telegramUsername;
+    private Optional<Session> session;
+
+    // Skip automatic type/session adjustments? For AddCommand invalid tests
+    private boolean skipValidation = false;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
@@ -34,8 +39,9 @@ public class PersonBuilder {
         name = new Name(DEFAULT_NAME);
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
-        address = new Address(DEFAULT_ADDRESS);
-        tags = new HashSet<>();
+        type = new Type(DEFAULT_TYPE);
+        telegramUsername = Optional.of(new TelegramUsername(DEFAULT_TELEGRAM));
+        session = Optional.of(new Session(DEFAULT_SESSION));
     }
 
     /**
@@ -45,8 +51,17 @@ public class PersonBuilder {
         name = personToCopy.getName();
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
-        address = personToCopy.getAddress();
-        tags = new HashSet<>(personToCopy.getTags());
+        type = personToCopy.getType();
+        telegramUsername = personToCopy.getTelegramUsername();
+        session = personToCopy.getSession();
+    }
+
+    /**
+     * Skips type/session validation for AddCommand tests.
+     */
+    public PersonBuilder skipValidation() {
+        this.skipValidation = true;
+        return this;
     }
 
     /**
@@ -54,22 +69,6 @@ public class PersonBuilder {
      */
     public PersonBuilder withName(String name) {
         this.name = new Name(name);
-        return this;
-    }
-
-    /**
-     * Parses the {@code tags} into a {@code Set<Tag>} and set it to the {@code Person} that we are building.
-     */
-    public PersonBuilder withTags(String ... tags) {
-        this.tags = SampleDataUtil.getTagSet(tags);
-        return this;
-    }
-
-    /**
-     * Sets the {@code Address} of the {@code Person} that we are building.
-     */
-    public PersonBuilder withAddress(String address) {
-        this.address = new Address(address);
         return this;
     }
 
@@ -89,8 +88,54 @@ public class PersonBuilder {
         return this;
     }
 
-    public Person build() {
-        return new Person(name, phone, email, address, tags);
+    /**
+     * Sets the {@code Type} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withType(String type) {
+        this.type = new Type(type);
+        return this;
     }
 
+    /**
+     * Sets the {@code Telegram} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withTelegram(String telegram) {
+        if (telegram == null || telegram.isBlank()) {
+            this.telegramUsername = Optional.empty();
+        } else {
+            this.telegramUsername = Optional.of(new TelegramUsername(telegram));
+        }
+        return this;
+    }
+
+    /**
+     * Sets the {@code Session} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withSession(String session) {
+        if (session == null || session.isBlank()) {
+            this.session = Optional.empty();
+        } else {
+            this.session = Optional.of(new Session(session));
+        }
+        return this;
+    }
+
+    /**
+     * Builds a Person based on type/session constraints.
+     */
+    public Person build() {
+        if (!skipValidation) {
+            // Enforce valid storage rules
+            if (type.isInstructor() || type.isStaff()) {
+                return new Person(name, phone, email, type, telegramUsername.orElse(null), null);
+            }
+            if ((type.isStudent() || type.isTa()) && session.isEmpty()) {
+                return new Person(name, phone, email, type, telegramUsername.orElse(null),
+                        new Session(DEFAULT_SESSION));
+            }
+        }
+
+        // If skipValidation = true → build exactly what is set
+        return new Person(name, phone, email, type, telegramUsername.orElse(null), session.orElse(null));
+    }
 }
