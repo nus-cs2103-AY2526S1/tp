@@ -189,8 +189,16 @@ public class MainWindow extends UiPart<Stage> {
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);
-            resultDisplay.setFeedbackToUser(e.getMessage());
+            resultDisplay.setFeedbackToUser("Error: " + e.getMessage());
             throw e;
         }
+    }
+
+    /**
+     * Displays the string passed in on the result display.
+     * @param message
+     */
+    public void setResultDisplay(String message) {
+        resultDisplay.setFeedbackToUser(message);
     }
 }

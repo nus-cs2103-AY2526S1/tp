@@ -6,9 +6,10 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.tag.Category;
 
 /**
  * Represents a Person in the address book.
@@ -21,20 +22,22 @@ public class Person {
     private final Phone phone;
     private final Email email;
 
-    // Data fields
-    private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    // Additional attributes
+    private final Set<Category> categories = new HashSet<>();
+    private final Set<Skill> skills = new HashSet<>();
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email,
+                  Set<Category> categories, Set<Skill> skills) {
+        requireAllNonNull(name, phone, email, categories, skills);
         this.name = name;
         this.phone = phone;
         this.email = email;
-        this.address = address;
-        this.tags.addAll(tags);
+
+        this.categories.addAll(categories);
+        this.skills.addAll(skills);
     }
 
     public Name getName() {
@@ -49,16 +52,51 @@ public class Person {
         return email;
     }
 
-    public Address getAddress() {
-        return address;
+    /**
+     * Returns an immutable category set, which throws {@code UnsupportedOperationException}
+     * if modification is attempted.
+     */
+    public Set<Category> getCategories() {
+        return Collections.unmodifiableSet(categories);
     }
 
     /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
+     * Returns an immutable skills set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
      */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    public Set<Skill> getSkills() {
+        return Collections.unmodifiableSet(skills);
+    }
+
+    /**
+     * Returns a human-readable one-line summary of this person,
+     * including their categories and skills, suitable for confirmation dialogs.
+     */
+    public String toSummaryString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(name.fullName).append(" (");
+
+        // Join categories
+        if (!categories.isEmpty()) {
+            String categoryList = categories.stream()
+                    .map(Category::toString)
+                    .collect(Collectors.joining(", "));
+            sb.append("Categories: ").append(categoryList);
+        }
+
+        // Join skills
+        if (!skills.isEmpty()) {
+            if (!categories.isEmpty()) {
+                sb.append("; ");
+            }
+            String skillList = skills.stream()
+                    .map(Skill::toString)
+                    .collect(Collectors.joining(", "));
+            sb.append("Skills: ").append(skillList);
+        }
+
+        sb.append(")");
+        return sb.toString();
     }
 
     /**
@@ -70,8 +108,15 @@ public class Person {
             return true;
         }
 
-        return otherPerson != null
-                && otherPerson.getName().equals(getName());
+        if (otherPerson == null) {
+            return false;
+        }
+
+        boolean isSameName = otherPerson.getName().equals(getName());
+        boolean isSameEmail = otherPerson.getEmail().equals(getEmail());
+        boolean isSamePhoneNumber = otherPerson.getPhone().equals(getPhone());
+
+        return isSameName && isSameEmail && isSamePhoneNumber;
     }
 
     /**
@@ -84,7 +129,6 @@ public class Person {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof Person)) {
             return false;
         }
@@ -93,14 +137,14 @@ public class Person {
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && categories.equals(otherPerson.categories)
+                && skills.equals(otherPerson.skills);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, categories, skills);
     }
 
     @Override
@@ -109,9 +153,8 @@ public class Person {
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
-                .add("address", address)
-                .add("tags", tags)
+                .add("categories", categories)
+                .add("skills", skills)
                 .toString();
     }
-
 }

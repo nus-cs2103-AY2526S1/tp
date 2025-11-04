@@ -22,6 +22,7 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private Person toDeletePerson;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,6 +35,7 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        toDeletePerson = null;
     }
 
     public ModelManager() {
@@ -94,6 +96,21 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public void setPersonToDelete(Person target) {
+        toDeletePerson = target;
+    }
+
+    @Override
+    public Person getPersonToDelete() {
+        return toDeletePerson;
+    }
+
+    @Override
+    public boolean hasPersonToDelete() {
+        return toDeletePerson != null;
+    }
+
+    @Override
     public void deletePerson(Person target) {
         addressBook.removePerson(target);
     }
@@ -105,10 +122,10 @@ public class ModelManager implements Model {
     }
 
     @Override
-    public void setPerson(Person target, Person editedPerson) {
-        requireAllNonNull(target, editedPerson);
+    public void setPerson(Person target, Person updatedPerson) {
+        requireAllNonNull(target, updatedPerson);
 
-        addressBook.setPerson(target, editedPerson);
+        addressBook.setPerson(target, updatedPerson);
     }
 
     //=========== Filtered Person List Accessors =============================================================

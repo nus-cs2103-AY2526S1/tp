@@ -58,6 +58,23 @@ public interface Model {
     boolean hasPerson(Person person);
 
     /**
+     * Sets the given person to delete.
+     * The person must exist in the address book.
+     */
+    void setPersonToDelete(Person target);
+
+    /**
+     * Gets the given person to delete.
+     * There must be a person set to be deleted.
+     */
+    Person getPersonToDelete();
+
+    /**
+     * Returns true if there is a person to delete.
+     */
+    boolean hasPersonToDelete();
+
+    /**
      * Deletes the given person.
      * The person must exist in the address book.
      */
@@ -70,11 +87,11 @@ public interface Model {
     void addPerson(Person person);
 
     /**
-     * Replaces the given person {@code target} with {@code editedPerson}.
+     * Replaces the given person {@code target} with {@code updatedPerson}.
      * {@code target} must exist in the address book.
-     * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
+     * The person identity of {@code updatedPerson} must not be the same as another existing person in the address book.
      */
-    void setPerson(Person target, Person editedPerson);
+    void setPerson(Person target, Person updatedPerson);
 
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();
