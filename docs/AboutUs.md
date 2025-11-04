@@ -9,51 +9,51 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Pei En
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/pei3nn.png" width="200px">
 
 [[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
+[[github](https://github.com/pei3nn)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Project Advisor
 
-### Jane Doe
+### Isaac Toh
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/isaactoh.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/isaactoh)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Team Lead
 * Responsibilities: UI
 
-### Johnny Doe
+### coolprogrammer000
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/coolprogrammer000.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/coolprogrammer000/)] [[portfolio](team/johndoe.md)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Anshul
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/angmar2722.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/angmar2722)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Coding
 
-### James Doe
+### Dong Jun
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/dongjunnn.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/dongjunnn)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Coding

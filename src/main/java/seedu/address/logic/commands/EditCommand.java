@@ -2,10 +2,15 @@ package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DISCORD;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_INSTAGRAM;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_LINKEDIN;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PRIORITY;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_YOUTUBE;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
 import java.util.Collections;
@@ -22,10 +27,17 @@ import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Discord;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.Instagram;
+import seedu.address.model.person.LinkedIn;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Priority;
+import seedu.address.model.person.Socials;
+import seedu.address.model.person.YouTube;
+import seedu.address.model.project.Project;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -42,6 +54,11 @@ public class EditCommand extends Command {
             + "[" + PREFIX_NAME + "NAME] "
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
+            + "[" + PREFIX_PRIORITY + "PRIORITY] "
+            + "[" + PREFIX_DISCORD + "DISCORD_HANDLE] "
+            + "[" + PREFIX_LINKEDIN + "LINKEDIN_PROFILE] "
+            + "[" + PREFIX_INSTAGRAM + "INSTAGRAM_HANDLE] "
+            + "[" + PREFIX_YOUTUBE + "YOUTUBE_CHANNEL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
             + "[" + PREFIX_TAG + "TAG]...\n"
             + "Example: " + COMMAND_WORD + " 1 "
@@ -56,7 +73,7 @@ public class EditCommand extends Command {
     private final EditPersonDescriptor editPersonDescriptor;
 
     /**
-     * @param index of the person in the filtered person list to edit
+     * @param index                of the person in the filtered person list to edit
      * @param editPersonDescriptor details to edit the person with
      */
     public EditCommand(Index index, EditPersonDescriptor editPersonDescriptor) {
@@ -77,6 +94,7 @@ public class EditCommand extends Command {
         }
 
         Person personToEdit = lastShownList.get(index.getZeroBased());
+
         Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
 
         if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
@@ -84,6 +102,18 @@ public class EditCommand extends Command {
         }
 
         model.setPerson(personToEdit, editedPerson);
+
+        if (!personToEdit.equals(editedPerson)) {
+            List<Project> projectList = model.getFilteredProjectList();
+
+            for (Project project : projectList) {
+                if (project.getMembers().contains(personToEdit)) {
+                    Project updatedProject = project.updateMember(personToEdit, editedPerson);
+                    model.setProject(project, updatedProject);
+                }
+            }
+        }
+
         model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
         return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
     }
@@ -95,13 +125,27 @@ public class EditCommand extends Command {
     private static Person createEditedPerson(Person personToEdit, EditPersonDescriptor editPersonDescriptor) {
         assert personToEdit != null;
 
+        // Update fields if new values are provided; if null, keep existing values
         Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
+        Discord updatedDiscord = editPersonDescriptor.getDiscordHandle().orElse(personToEdit.getSocials().getDiscord());
+        LinkedIn updatedLinkedIn = editPersonDescriptor.getLinkedInProfile().orElse(personToEdit.getSocials()
+                .getLinkedIn());
+        Instagram updatedInstagram = editPersonDescriptor.getInstagramHandle().orElse(personToEdit.getSocials()
+                .getInstagram());
+        YouTube updatedYouTube = editPersonDescriptor.getYouTubeChannel().orElse(personToEdit.getSocials()
+                .getYouTube());
+        Socials updatedSocials = new Socials(updatedDiscord, updatedLinkedIn,
+                updatedInstagram, updatedYouTube);
+        assert updatedSocials != null;
+
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
+        Priority updatedPriority = editPersonDescriptor.getPriority().orElse(personToEdit.getPriority());
         Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        return new Person(updatedName, updatedPhone, updatedEmail, updatedSocials, updatedAddress, updatedPriority,
+                updatedTags);
     }
 
     @Override
@@ -129,17 +173,24 @@ public class EditCommand extends Command {
     }
 
     /**
-     * Stores the details to edit the person with. Each non-empty field value will replace the
+     * Stores the details to edit the person with. Each non-empty field value will
+     * replace the
      * corresponding field value of the person.
      */
     public static class EditPersonDescriptor {
         private Name name;
         private Phone phone;
         private Email email;
+        private Discord discordHandle;
+        private LinkedIn linkedInProfile;
+        private Instagram instagramHandle;
+        private YouTube youtubeChannel;
         private Address address;
+        private Priority priority;
         private Set<Tag> tags;
 
-        public EditPersonDescriptor() {}
+        public EditPersonDescriptor() {
+        }
 
         /**
          * Copy constructor.
@@ -149,7 +200,12 @@ public class EditCommand extends Command {
             setName(toCopy.name);
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
+            setDiscordHandle(toCopy.discordHandle);
+            setLinkedInProfile(toCopy.linkedInProfile);
+            setInstagramHandle(toCopy.instagramHandle);
+            setYouTubeChannel(toCopy.youtubeChannel);
             setAddress(toCopy.address);
+            setPriority(toCopy.priority);
             setTags(toCopy.tags);
         }
 
@@ -157,7 +213,8 @@ public class EditCommand extends Command {
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, discordHandle, linkedInProfile,
+                    instagramHandle, youtubeChannel, address, priority, tags);
         }
 
         public void setName(Name name) {
@@ -184,12 +241,52 @@ public class EditCommand extends Command {
             return Optional.ofNullable(email);
         }
 
+        public void setDiscordHandle(Discord discordHandle) {
+            this.discordHandle = discordHandle;
+        }
+
+        public Optional<Discord> getDiscordHandle() {
+            return Optional.ofNullable(discordHandle);
+        }
+
+        public void setLinkedInProfile(LinkedIn linkedInProfile) {
+            this.linkedInProfile = linkedInProfile;
+        }
+
+        public Optional<LinkedIn> getLinkedInProfile() {
+            return Optional.ofNullable(linkedInProfile);
+        }
+
+        public void setInstagramHandle(Instagram instagramHandle) {
+            this.instagramHandle = instagramHandle;
+        }
+
+        public Optional<Instagram> getInstagramHandle() {
+            return Optional.ofNullable(instagramHandle);
+        }
+
+        public void setYouTubeChannel(YouTube youtubeChannel) {
+            this.youtubeChannel = youtubeChannel;
+        }
+
+        public Optional<YouTube> getYouTubeChannel() {
+            return Optional.ofNullable(youtubeChannel);
+        }
+
         public void setAddress(Address address) {
             this.address = address;
         }
 
         public Optional<Address> getAddress() {
             return Optional.ofNullable(address);
+        }
+
+        public void setPriority(Priority priority) {
+            this.priority = priority;
+        }
+
+        public Optional<Priority> getPriority() {
+            return Optional.ofNullable(priority);
         }
 
         /**
@@ -201,7 +298,8 @@ public class EditCommand extends Command {
         }
 
         /**
-         * Returns an unmodifiable tag set, which throws {@code UnsupportedOperationException}
+         * Returns an unmodifiable tag set, which throws
+         * {@code UnsupportedOperationException}
          * if modification is attempted.
          * Returns {@code Optional#empty()} if {@code tags} is null.
          */
@@ -224,7 +322,12 @@ public class EditCommand extends Command {
             return Objects.equals(name, otherEditPersonDescriptor.name)
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
+                    && Objects.equals(discordHandle, otherEditPersonDescriptor.discordHandle)
+                    && Objects.equals(linkedInProfile, otherEditPersonDescriptor.linkedInProfile)
+                    && Objects.equals(instagramHandle, otherEditPersonDescriptor.instagramHandle)
+                    && Objects.equals(youtubeChannel, otherEditPersonDescriptor.youtubeChannel)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
+                    && Objects.equals(priority, otherEditPersonDescriptor.priority)
                     && Objects.equals(tags, otherEditPersonDescriptor.tags);
         }
 
@@ -234,7 +337,12 @@ public class EditCommand extends Command {
                     .add("name", name)
                     .add("phone", phone)
                     .add("email", email)
+                    .add("discordHandle", discordHandle)
+                    .add("linkedInProfile", linkedInProfile)
+                    .add("instagramHandle", instagramHandle)
+                    .add("youTubeChannel", youtubeChannel)
                     .add("address", address)
+                    .add("priority", priority)
                     .add("tags", tags)
                     .toString();
         }

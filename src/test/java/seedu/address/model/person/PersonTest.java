@@ -4,10 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_DISCORD_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_EMAIL_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_INSTAGRAM_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_LINKEDIN_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_YOUTUBE_BOB;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BOB;
@@ -25,6 +29,23 @@ public class PersonTest {
     }
 
     @Test
+    public void constructor_allFieldsPresent_success() {
+        Person person = new PersonBuilder().withTags().build();
+        assertEquals(new Name("Amy Bee"), person.getName());
+        assertEquals(new Phone("85355255"), person.getPhone());
+        assertEquals(new Email("amy@gmail.com"), person.getEmail());
+        assertEquals("amy_1234", person.getSocials().getDiscord().value);
+        assertEquals("linkedin.com/in/amy", person.getSocials().getLinkedIn().value);
+        assertEquals("@amy_bstyle", person.getSocials().getInstagram().value);
+        assertEquals("youtube.com/@amybee", person.getSocials().getYouTube().value);
+        assertEquals("Discord: amy_1234, LinkedIn: linkedin.com/in/amy, "
+                        + "Instagram: @amy_bstyle, YouTube: youtube.com/@amybee",
+                person.getSocials().toString());
+        assertEquals(new Address("123, Jurong West Ave 6, #08-111"), person.getAddress());
+        assertEquals(person.getTags().size(), 0);
+    }
+
+    @Test
     public void isSamePerson() {
         // same object -> returns true
         assertTrue(ALICE.isSamePerson(ALICE));
@@ -34,6 +55,7 @@ public class PersonTest {
 
         // same name, all other attributes different -> returns true
         Person editedAlice = new PersonBuilder(ALICE).withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB)
+                .withSocials(VALID_DISCORD_BOB, VALID_LINKEDIN_BOB, VALID_INSTAGRAM_BOB, VALID_YOUTUBE_BOB)
                 .withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND).build();
         assertTrue(ALICE.isSamePerson(editedAlice));
 
@@ -92,8 +114,14 @@ public class PersonTest {
 
     @Test
     public void toStringMethod() {
-        String expected = Person.class.getCanonicalName() + "{name=" + ALICE.getName() + ", phone=" + ALICE.getPhone()
-                + ", email=" + ALICE.getEmail() + ", address=" + ALICE.getAddress() + ", tags=" + ALICE.getTags() + "}";
+        String expected = Person.class.getCanonicalName()
+                + "{name=" + ALICE.getName()
+                + ", phone=" + ALICE.getPhone()
+                + ", email=" + ALICE.getEmail()
+                + ", socials=" + ALICE.getSocials().toString()
+                + ", address=" + ALICE.getAddress()
+                + ", priority=" + ALICE.getPriority()
+                + ", tags=" + ALICE.getTags() + "}";
         assertEquals(expected, ALICE.toString());
     }
 }
