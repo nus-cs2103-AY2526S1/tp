@@ -4,18 +4,23 @@ skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
-AddressBook *-right-> "1" UniquePersonList
+AddressBook *-right-> "1" UniqueCompanyList
 AddressBook *-right-> "1" UniqueTagList
-UniqueTagList -[hidden]down- UniquePersonList
-UniqueTagList -[hidden]down- UniquePersonList
+AddressBook *-right-> "1" UniqueStatusList
+UniqueTagList -[hidden]down- UniqueCompanyList
+UniqueTagList -[hidden]down- UniqueCompanyList
+UniqueStatusList -[hidden]down- UniqueCompanyList
 
 UniqueTagList -right-> "*" Tag
-UniquePersonList -right-> Person
+UniqueStatusList -right-> "*" Status
+UniqueCompanyList -right-> Company
 
-Person -up-> "*" Tag
+Company -up-> "*" Tag
+Company -up-> "1" Status
 
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+Company *--> "1" Name
+Company *--> "0..1" Phone
+Company *--> "0..1" Email
+Company *--> "0..1" Address
+Company *--> "1" Remark
 @enduml

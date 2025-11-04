@@ -8,6 +8,11 @@ plugins {
 
 mainClassName = 'seedu.address.Main'
 
+run {
+    enableAssertions = true
+    jvmArgs '-ea'
+}
+
 sourceCompatibility = JavaVersion.VERSION_17
 targetCompatibility = JavaVersion.VERSION_17
 
@@ -22,6 +27,11 @@ checkstyle {
 
 test {
     useJUnitPlatform()
+
+    // Bypass interactive dialogs / JavaFX for CI & unit tests
+    systemProperty "seedu.skipPrompts", "true"
+    systemProperty "java.awt.headless", "true"
+
     finalizedBy jacocoTestReport
 }
 
@@ -56,6 +66,7 @@ dependencies {
     implementation group: 'org.openjfx', name: 'javafx-graphics', version: javaFxVersion, classifier: 'win'
     implementation group: 'org.openjfx', name: 'javafx-graphics', version: javaFxVersion, classifier: 'mac'
     implementation group: 'org.openjfx', name: 'javafx-graphics', version: javaFxVersion, classifier: 'linux'
+    implementation 'commons-validator:commons-validator:1.10.0'
 
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.7.0'
     implementation group: 'com.fasterxml.jackson.datatype', name: 'jackson-datatype-jsr310', version: '2.7.4'
@@ -66,7 +77,7 @@ dependencies {
 }
 
 shadowJar {
-    archiveFileName = 'addressbook.jar'
+    archiveFileName = 'Cerebro.jar'
 }
 
 defaultTasks 'clean', 'test'

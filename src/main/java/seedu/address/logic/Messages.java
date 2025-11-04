@@ -5,17 +5,18 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import seedu.address.logic.parser.Prefix;
-import seedu.address.model.person.Person;
+import seedu.address.model.company.Company;
 
 /**
  * Container for user visible messages.
  */
 public class Messages {
 
-    public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
+    public static final String MESSAGE_UNKNOWN_COMMAND =
+                "Unknown command! Use `help` to view a summary of commands available";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
-    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_INVALID_COMPANY_DISPLAYED_INDEX = "The company index provided is invalid";
+    public static final String MESSAGE_COMPANIES_LISTED_OVERVIEW = "%1$d companies listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
 
@@ -32,20 +33,53 @@ public class Messages {
     }
 
     /**
-     * Formats the {@code person} for display to the user.
+     * Formats the {@code company} for display to the user.
      */
-    public static String format(Person person) {
+    public static String format(Company company) {
         final StringBuilder builder = new StringBuilder();
-        builder.append(person.getName())
+        final StringBuilder tagBuilder = new StringBuilder();
+
+        // Format phone with user-friendly placeholder
+        String phoneDisplay = company.getPhone().value == null
+                ? "None"
+                : company.getPhone().value;
+
+        // Format email with user-friendly placeholder
+        String emailDisplay = company.getEmail().value == null
+                ? "None"
+                : company.getEmail().value;
+
+        // Format address with user-friendly placeholder
+        String addressDisplay = company.getAddress().value == null
+                ? "None"
+                : company.getAddress().value;
+
+        // Format tags with user-friendly placeholder
+        if (company.getTags().isEmpty()) {
+            tagBuilder.append("None");
+        } else {
+            company.getTags().forEach(tagBuilder::append);
+        }
+        String tagDisplay = tagBuilder.toString();
+
+        // Format remarks with user-friendly placeholder
+        String remarkDisplay = company.getRemark().value == null
+                ? "None"
+                : company.getRemark().value;
+
+        builder.append(company.getName())
                 .append("; Phone: ")
-                .append(person.getPhone())
+                .append(phoneDisplay)
                 .append("; Email: ")
-                .append(person.getEmail())
+                .append(emailDisplay)
                 .append("; Address: ")
-                .append(person.getAddress())
-                .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+                .append(addressDisplay)
+                .append("; Status: ")
+                .append(company.getStatus())
+                .append("; Tags: ")
+                .append(tagDisplay)
+                .append("; Remarks: ")
+                .append(remarkDisplay);
         return builder.toString();
     }
-
 }

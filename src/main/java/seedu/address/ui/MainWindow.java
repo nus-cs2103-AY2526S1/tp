@@ -21,7 +21,7 @@ import seedu.address.logic.parser.exceptions.ParseException;
  * The Main Window. Provides the basic application layout containing
  * a menu bar and space where other JavaFX elements can be placed.
  */
-public class MainWindow extends UiPart<Stage> {
+public class MainWindow extends ClosableWindow {
 
     private static final String FXML = "MainWindow.fxml";
 
@@ -31,9 +31,9 @@ public class MainWindow extends UiPart<Stage> {
     private Logic logic;
 
     // Independent Ui parts residing in this Ui container
-    private PersonListPanel personListPanel;
-    private ResultDisplay resultDisplay;
+    private CompanyListPanel companyListPanel;
     private HelpWindow helpWindow;
+    private MetricsWindow metricsWindow;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -42,7 +42,10 @@ public class MainWindow extends UiPart<Stage> {
     private MenuItem helpMenuItem;
 
     @FXML
-    private StackPane personListPanelPlaceholder;
+    private MenuItem metricsMenuItem;
+
+    @FXML
+    private StackPane companyListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -66,6 +69,7 @@ public class MainWindow extends UiPart<Stage> {
         setAccelerators();
 
         helpWindow = new HelpWindow();
+        metricsWindow = new MetricsWindow();
     }
 
     public Stage getPrimaryStage() {
@@ -110,11 +114,8 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
-
-        resultDisplay = new ResultDisplay();
-        resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
+        companyListPanel = new CompanyListPanel(logic.getFilteredCompanyList());
+        companyListPanelPlaceholder.getChildren().add(companyListPanel.getRoot());
 
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
@@ -125,26 +126,54 @@ public class MainWindow extends UiPart<Stage> {
 
     /**
      * Sets the default size based on {@code guiSettings}.
+     * If the settings are invalid (off-screen or too large), corrected settings
+     * are applied and immediately saved to preferences.
      */
     private void setWindowDefaultSize(GuiSettings guiSettings) {
-        primaryStage.setHeight(guiSettings.getWindowHeight());
-        primaryStage.setWidth(guiSettings.getWindowWidth());
-        if (guiSettings.getWindowCoordinates() != null) {
-            primaryStage.setX(guiSettings.getWindowCoordinates().getX());
-            primaryStage.setY(guiSettings.getWindowCoordinates().getY());
+        GuiSettings appliedSettings = WindowPositionManager.applyGuiSettings(primaryStage, guiSettings);
+
+        // If settings were corrected, save them immediately to preferences
+        if (!appliedSettings.equals(guiSettings)) {
+            logic.setGuiSettings(appliedSettings);
+            logger.info("Window position/size was corrected and saved to preferences.");
         }
     }
 
     /**
      * Opens the help window or focuses on it if it's already opened.
+     * If the help window is minimized, it will be restored and brought to front.
      */
     @FXML
     public void handleHelp() {
         if (!helpWindow.isShowing()) {
             helpWindow.show();
         } else {
-            helpWindow.focus();
+            // Check if the window is minimized (iconified)
+            if (helpWindow.getRoot().isIconified()) {
+                helpWindow.getRoot().setIconified(false);
+            }
         }
+        helpWindow.focus();
+    }
+
+    /**
+     * Opens the metrics window or focuses on it if it's already opened.
+     * If the metrics window is minimized, it will be restored and brought to front.
+     */
+    @FXML
+    public void handleMetrics() {
+        if (!metricsWindow.isShowing()) {
+            metricsWindow.setData(logic.getAddressBook());
+            metricsWindow.show();
+        } else {
+            // Check if the window is minimized (iconified)
+            if (metricsWindow.getRoot().isIconified()) {
+                metricsWindow.getRoot().setIconified(false);
+            }
+            // Update data before focusing
+            metricsWindow.setData(logic.getAddressBook());
+        }
+        metricsWindow.focus();
     }
 
     void show() {
@@ -156,15 +185,15 @@ public class MainWindow extends UiPart<Stage> {
      */
     @FXML
     private void handleExit() {
-        GuiSettings guiSettings = new GuiSettings(primaryStage.getWidth(), primaryStage.getHeight(),
-                (int) primaryStage.getX(), (int) primaryStage.getY());
+        GuiSettings guiSettings = WindowPositionManager.captureGuiSettings(primaryStage);
         logic.setGuiSettings(guiSettings);
         helpWindow.hide();
+        metricsWindow.hide();
         primaryStage.hide();
     }
 
-    public PersonListPanel getPersonListPanel() {
-        return personListPanel;
+    public CompanyListPanel getcompanyListPanel() {
+        return companyListPanel;
     }
 
     /**
@@ -176,10 +205,19 @@ public class MainWindow extends UiPart<Stage> {
         try {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
-            resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+            companyListPanel.setFeedbackToUser(commandResult.getFeedbackToUser());
+
+            // Auto-update metrics window if it's showing as split screen
+            if (metricsWindow.isShowing()) {
+                metricsWindow.setData(logic.getAddressBook());
+            }
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
+            }
+
+            if (commandResult.isShowMetrics()) {
+                handleMetrics();
             }
 
             if (commandResult.isExit()) {
@@ -189,8 +227,22 @@ public class MainWindow extends UiPart<Stage> {
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);
-            resultDisplay.setFeedbackToUser(e.getMessage());
+            companyListPanel.setFeedbackToUser(e.getMessage());
             throw e;
         }
+    }
+
+    @Override
+    protected boolean enableEscClose() {
+        // Disable ESC close for the primary window.
+        return false;
+    }
+
+    @Override
+    protected void onCloseShortcut() {
+        // Behave like clicking the window close button:
+        getRoot().fireEvent(
+                new javafx.stage.WindowEvent(getRoot(), javafx.stage.WindowEvent.WINDOW_CLOSE_REQUEST)
+        );
     }
 }

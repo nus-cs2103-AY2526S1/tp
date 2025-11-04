@@ -1,0 +1,61 @@
+package seedu.address.model.company;
+
+/**
+ * Represents a Person's remark in the address book.
+ * Guarantees: immutable; is valid as declared in {@link #isValidRemark(String)}
+ * Remark can be null to represent no remark provided.
+ */
+public class Remark {
+
+    /*
+     * Remark must not be empty (only for add command)
+     */
+    public static final String VALIDATION_REGEX = "[^\\s].*";
+
+    public static final String MESSAGE_CONSTRAINTS = "Please add a remark!";
+
+    public final String value;
+
+    /**
+     * Constructs a {@code Remark}.
+     *
+     * @param remark A valid remark if non-empty string is provided. Null if no remark or empty remark is provided.
+     */
+    public Remark(String remark) {
+        // remark can take any value, be empty, or be null
+        value = remark;
+    }
+
+    /**
+     * Returns true if a given string is a valid remark.
+     */
+    public static boolean isValidRemark(String test) {
+        return test != null && test.matches(VALIDATION_REGEX);
+    }
+
+    @Override
+    public String toString() {
+        return value;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (other == this) {
+            return true;
+        }
+
+        // instanceof handles nulls
+        if (!(other instanceof Remark)) {
+            return false;
+        }
+
+        Remark otherRemark = (Remark) other;
+        return value == null ? otherRemark.value == null : value.equals(otherRemark.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return value == null ? 0 : value.hashCode();
+    }
+
+}

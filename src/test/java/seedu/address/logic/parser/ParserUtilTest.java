@@ -2,30 +2,38 @@ package seedu.address.logic.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_INDEX;
+import static seedu.address.logic.parser.IndexParser.MESSAGE_DUPLICATE_INDICES;
+import static seedu.address.logic.parser.IndexParser.MESSAGE_INVALID_INDEX;
+import static seedu.address.logic.parser.IndexParser.MESSAGE_INVALID_INDICES;
+import static seedu.address.model.tag.Tag.MAX_TAG_LENGTH;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_COMPANY;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.commons.core.index.Index;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
+import seedu.address.logic.parser.exceptions.ParseIndicesException;
+import seedu.address.model.company.Address;
+import seedu.address.model.company.Email;
+import seedu.address.model.company.Name;
+import seedu.address.model.company.Phone;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
-    private static final String INVALID_NAME = "R@chel";
-    private static final String INVALID_PHONE = "+651234";
+    private static final String INVALID_NAME = " ";
+    private static final String INVALID_PHONE = "651+234";
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_TAG_EMPTY = "";
+    private static final String INVALID_TAG_TOO_LONG = "a".repeat(MAX_TAG_LENGTH + 1); // exceeds the character limit
 
     private static final String VALID_NAME = "Rachel Walker";
     private static final String VALID_PHONE = "123456";
@@ -50,10 +58,112 @@ public class ParserUtilTest {
     @Test
     public void parseIndex_validInput_success() throws Exception {
         // No whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("1"));
+        assertEquals(INDEX_FIRST_COMPANY, ParserUtil.parseIndex("1"));
 
         // Leading and trailing whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("  1  "));
+        assertEquals(INDEX_FIRST_COMPANY, ParserUtil.parseIndex("  1  "));
+    }
+
+    // ================ parseIndices Tests ================
+    // Edge case scenarios for testing the parseIndices() were generated with AI assistance
+    // (OpenAI ChatGPT) to improve coverage and identify non-trivial cases.
+
+    @Test
+    public void parseIndices_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseIndices(null));
+    }
+
+    @Test
+    public void parseIndices_emptyString_throwsParseException() {
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices(""));
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices("   "));
+    }
+
+    @Test
+    public void parseIndices_singleValidIndex_success() throws Exception {
+        List<Index> result = ParserUtil.parseIndices("1");
+        List<Index> expected = Arrays.asList(Index.fromOneBased(1));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    public void parseIndices_singleValidIndexWithWhitespace_success() throws Exception {
+        List<Index> result = ParserUtil.parseIndices("  1  ");
+        List<Index> expected = Arrays.asList(Index.fromOneBased(1));
+        assertEquals(expected, result);
+    }
+
+    @Test
+    public void parseIndices_multipleValidIndices_success() throws Exception {
+        List<Index> result = ParserUtil.parseIndices("1,2,3");
+        List<Index> expected = Arrays.asList(
+                Index.fromOneBased(1),
+                Index.fromOneBased(2),
+                Index.fromOneBased(3)
+        );
+        assertEquals(expected, result);
+    }
+
+    @Test
+    public void parseIndices_multipleValidIndicesWithWhitespace_success() throws Exception {
+        List<Index> result = ParserUtil.parseIndices(" 1 , 2 , 3 ");
+        List<Index> expected = Arrays.asList(
+                Index.fromOneBased(1),
+                Index.fromOneBased(2),
+                Index.fromOneBased(3)
+        );
+        assertEquals(expected, result);
+    }
+
+    @Test
+    public void parseIndices_duplicateIndices_throwsParseException() {
+        assertThrows(ParseIndicesException.class, String.format(MESSAGE_DUPLICATE_INDICES, "1"), ()
+                -> ParserUtil.parseIndices("1,2,1"));
+        assertThrows(ParseIndicesException.class, String.format(MESSAGE_DUPLICATE_INDICES, "3"), ()
+                -> ParserUtil.parseIndices("3,3"));
+        assertThrows(ParseIndicesException.class, String.format(MESSAGE_DUPLICATE_INDICES, "2"), ()
+                -> ParserUtil.parseIndices("1,2,3,2,4"));
+    }
+
+    @Test
+    public void parseIndices_invalidIndex_throwsParseException() {
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices("1,abc"));
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices("0,1"));
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices("1,-2"));
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices("1,2,0"));
+    }
+
+    @Test
+    public void parseIndices_malformedCommas_throwsParseException() {
+        // Empty indices after commas
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices("1,"));
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices(",2"));
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices("1,,3"));
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices("1, ,3"));
+    }
+
+    @Test
+    public void parseIndices_mixedInvalidAndDuplicate_throwsParseExceptionForInvalid() {
+        // Invalid indices should be caught first
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices("abc,1,1"));
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () -> ParserUtil.parseIndices("1,0,1"));
+    }
+
+    @Test
+    public void parseIndices_largeNumbers_success() throws Exception {
+        List<Index> result = ParserUtil.parseIndices("999,1000");
+        List<Index> expected = Arrays.asList(
+                Index.fromOneBased(999),
+                Index.fromOneBased(1000)
+        );
+        assertEquals(expected, result);
+    }
+
+    @Test
+    public void parseIndices_outOfIntegerRange_throwsParseException() {
+        String largeNumber = Long.toString((long) Integer.MAX_VALUE + 1);
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDICES, () ->
+                ParserUtil.parseIndices("1," + largeNumber));
     }
 
     @Test
@@ -77,6 +187,13 @@ public class ParserUtilTest {
         String nameWithWhitespace = WHITESPACE + VALID_NAME + WHITESPACE;
         Name expectedName = new Name(VALID_NAME);
         assertEquals(expectedName, ParserUtil.parseName(nameWithWhitespace));
+    }
+
+    @Test
+    public void parseName_extraSpacesInName_truncatedSuccessfully() throws Exception {
+        String nameWithExtraSpaces = "  Rachel   Walker  ";
+        Name expectedName = new Name("Rachel Walker");
+        assertEquals(expectedName, ParserUtil.parseName(nameWithExtraSpaces));
     }
 
     @Test
@@ -154,8 +271,18 @@ public class ParserUtilTest {
     }
 
     @Test
+    public void parseTag_whitespaceOnly_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseTag(INVALID_TAG_EMPTY));
+    }
+
+    @Test
     public void parseTag_invalidValue_throwsParseException() {
         assertThrows(ParseException.class, () -> ParserUtil.parseTag(INVALID_TAG));
+    }
+
+    @Test
+    public void parseTag_tagTooLong_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseTag(INVALID_TAG_TOO_LONG));
     }
 
     @Test
@@ -169,6 +296,14 @@ public class ParserUtilTest {
         String tagWithWhitespace = WHITESPACE + VALID_TAG_1 + WHITESPACE;
         Tag expectedTag = new Tag(VALID_TAG_1);
         assertEquals(expectedTag, ParserUtil.parseTag(tagWithWhitespace));
+    }
+
+    @Test
+    public void parseTag_mixedCase_convertsToLowercase() throws Exception {
+        // ParserUtil should return a Tag whose internal name is lowercased by Tag constructor
+        String mixedCaseTag = "FrIend";
+        Tag expectedTag = new Tag(VALID_TAG_1); // "friend"
+        assertEquals(expectedTag, ParserUtil.parseTag(mixedCaseTag));
     }
 
     @Test
@@ -192,5 +327,14 @@ public class ParserUtilTest {
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    @Test
+    public void parseRemark_invalidRemark_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseRemark(" ")); // white space
+        assertThrows(ParseException.class, () -> ParserUtil.parseRemark("")); // empty
+        // Edit can still clear remarks by using white space or empty, as it bypasses isValidRemark check as a special
+        // case by creating a Remark(null) object. However, "add n/co r/ " and "add n/co r/" will not be allowed
+        // as it makes no sense to specify remark upon creation, but not add any remark.
     }
 }
