@@ -1,0 +1,8 @@
+{
+  "foodplaces": [ {
+    "name": "Foodplace with invalid name field: chick!ns Mu@ster",
+    "phone": "9482424",
+    "email": "hans@example.com",
+    "address": "4th street"
+  } ]
+}

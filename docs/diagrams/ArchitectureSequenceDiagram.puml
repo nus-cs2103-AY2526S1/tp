@@ -1,4 +1,4 @@
-@startuml
+@startuml ArchitechtureSequenceDiagram
 !include style.puml
 skinparam ArrowFontStyle plain
 
@@ -14,26 +14,26 @@ activate ui UI_COLOR
 ui -[UI_COLOR]> logic : execute("delete 1")
 activate logic LOGIC_COLOR
 
-logic -[LOGIC_COLOR]> model : deletePerson(p)
+logic -[LOGIC_COLOR]> model : deleteFoodplace(f)
 activate model MODEL_COLOR
 
-model -[MODEL_COLOR]-> logic
+model -[MODEL_COLOR]-> logic :
 deactivate model
 
 logic -[LOGIC_COLOR]> storage : saveAddressBook(addressBook)
 activate storage STORAGE_COLOR
 
-storage -[STORAGE_COLOR]> storage : Save to file
+storage -[STORAGE_COLOR]> storage : Save to File
 activate storage STORAGE_COLOR_T1
 storage --[STORAGE_COLOR]> storage
 deactivate storage
 
-storage --[STORAGE_COLOR]> logic
+storage --[STORAGE_COLOR]> logic :
 deactivate storage
 
 logic --[LOGIC_COLOR]> ui
 deactivate logic
 
-ui--[UI_COLOR]> user
+ui--[UI_COLOR]> user : Displays Result Message
 deactivate ui
 @enduml

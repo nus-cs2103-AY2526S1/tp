@@ -1,4 +1,4 @@
-@startuml
+@startuml ModelClassDiagram
 !include style.puml
 skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
@@ -12,13 +12,20 @@ Class AddressBook
 Class ModelManager
 Class UserPrefs
 
-Class UniquePersonList
-Class Person
+Class UniqueFoodplaceList
+Class Foodplace
 Class Address
+Class Cuisine
 Class Email
 Class Name
+Class Note
 Class Phone
+Class Pinned
+Class Rate
 Class Tag
+Class Timing
+Class Wishlist
+Class Blacklist
 
 Class I #FFFFFF
 }
@@ -35,20 +42,34 @@ ModelManager -left-> "1" AddressBook
 ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
-AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+AddressBook *--> "1" UniqueFoodplaceList
+UniqueFoodplaceList --> "~* all" Foodplace
+Foodplace *--> Name
+Foodplace *--> Phone
+Foodplace *--> Email
+Foodplace *--> Address
+Foodplace *--> "*" Tag
+Foodplace *--> Cuisine
+Foodplace *--> Timing
+Foodplace *--> Note
+Foodplace *--> Pinned
+Foodplace *--> Rate
+Foodplace *--> Wishlist
+Foodplace *--> Blacklist
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+Foodplace -[hidden]up--> I
+UniqueFoodplaceList -[hidden]right-> I
 
 Name -[hidden]right-> Phone
 Phone -[hidden]right-> Address
 Address -[hidden]right-> Email
+Email -[hidden]right-> Timing
+Timing -[hidden]right-> Cuisine
+Cuisine -[hidden]right-> Note
+Note -[hidden]right-> Tag
+Tag -[hidden]right-> Rate
+Rate -[hidden]right-> Wishlist
+Wishlist -[hidden]right-> Pinned
 
-ModelManager --> "~* filtered" Person
+ModelManager --> "~* filtered" Foodplace
 @enduml

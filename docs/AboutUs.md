@@ -1,59 +1,61 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Keith Tay
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/keitht8y.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
+[[github](https://github.com/keitht8y)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Project Advisor
+* Role: Associate Integration Specialist
+* Responsibilities: Integration & Testing
 
-### Jane Doe
+### Jinho Son
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/sjinho.png" width="200px">
 
 [[github](http://github.com/johndoe)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Integration
+* Responsibilities: In charge of versioning of the code, maintaining the code repository, integrating various parts of the software to create a whole
 
-### Johnny Doe
+### Orion Raysher Lee
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/its-me-orion.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/its-me-orion)] [[portfolio](team/johndoe.md)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Developer and testing
+* Responsibilities: Testing
 
-### Jean Doe
+### Zechariah Yeo
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/not-a-scam.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](https://github.com/not-a-scam)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Developer
+* Role: Integration
+* Responsibilities: Dev Ops + Code Quality
+
+### Benjamin Lua
+
+<img src="images/lkxben.png" width="200px">
+
+[[github](http://github.com/lkxben)]
+[[portfolio](team/johndoe.md)]
+
+* Role: Testing
 * Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: UI
