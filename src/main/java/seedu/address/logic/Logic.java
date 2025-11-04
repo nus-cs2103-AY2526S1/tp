@@ -8,7 +8,9 @@ import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.athlete.Athlete;
+import seedu.address.model.contract.Contract;
+import seedu.address.model.organization.Organization;
 
 /**
  * API of the Logic component
@@ -30,9 +32,6 @@ public interface Logic {
      */
     ReadOnlyAddressBook getAddressBook();
 
-    /** Returns an unmodifiable view of the filtered list of persons */
-    ObservableList<Person> getFilteredPersonList();
-
     /**
      * Returns the user prefs' address book file path.
      */
@@ -47,4 +46,26 @@ public interface Logic {
      * Set the user prefs' GUI settings.
      */
     void setGuiSettings(GuiSettings guiSettings);
+
+    /**
+     * Returns an unmodifiable view of the filtered list of contracts.
+     *
+     * @see seedu.address.model.Model#getFilteredContractList()
+     */
+    ObservableList<Contract> getFilteredContractList();
+
+    /** Returns an unmodifiable view of the filtered list of athletes */
+    ObservableList<Athlete> getFilteredAthleteList();
+
+    /** Returns an unmodifiable view of the filtered list of organizations */
+    ObservableList<Organization> getFilteredOrganizationList();
+
+    /** Returns an unmodifiable view of the filtered list of contracts */
+    ObservableList<Contract> getAllContractList();
+
+    /** Returns an unmodifiable view of the filtered list of Athletes */
+    ObservableList<Athlete> getAllAthleteList();
+
+    /** Returns an unmodifiable view of the filtered list of Organizations */
+    ObservableList<Organization> getAllOrganizationList();
 }

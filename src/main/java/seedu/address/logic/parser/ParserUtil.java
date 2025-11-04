@@ -2,30 +2,47 @@ package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
 
-import java.util.Collection;
-import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.athlete.Email;
+import seedu.address.model.organization.OrganizationContactName;
+import seedu.address.model.organization.OrganizationEmail;
+import seedu.address.model.organization.OrganizationName;
+import seedu.address.model.organization.OrganizationPhone;
 
 /**
  * Contains utility methods used for parsing strings in the various *Parser classes.
+ * Each parse method validates and converts a raw {@code String} input into a strongly-typed model object.
  */
 public class ParserUtil {
 
+    /**
+     * Message used when an index provided by the user is invalid.
+     */
     public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
+    public static final String MESSAGE_ADDITIONAL_FIELD_DETECTED = "Error: Additional field detected";
+
+    private static final Pattern PREFIX_PATTERN = Pattern.compile("(?i)(^|\\s)([a-z]+/)");
+
+    // ============================================================
+    // Common utility
+    // ============================================================
 
     /**
-     * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
-     * trimmed.
-     * @throws ParseException if the specified index is invalid (not non-zero unsigned integer).
+     * Parses a one-based index string into an {@link Index}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @param oneBasedIndex User-provided index string.
+     * @return Parsed {@link Index} object.
+     * @throws ParseException if the specified index is invalid or non-numeric.
      */
     public static Index parseIndex(String oneBasedIndex) throws ParseException {
         String trimmedIndex = oneBasedIndex.trim();
@@ -36,89 +53,87 @@ public class ParserUtil {
     }
 
     /**
-     * Parses a {@code String name} into a {@code Name}.
-     * Leading and trailing whitespaces will be trimmed.
-     *
-     * @throws ParseException if the given {@code name} is invalid.
+     * Ensures no additional prefixes beyond {@code allowed} appear in {@code args}.
      */
-    public static Name parseName(String name) throws ParseException {
+    public static void ensureNoAdditionalPrefixes(String args, Prefix... allowed) throws ParseException {
+        requireNonNull(args);
+        Set<String> permitted = Stream.of(allowed)
+                .map(prefix -> prefix.getPrefix().toLowerCase(Locale.ENGLISH))
+                .collect(Collectors.toSet());
+        Matcher matcher = PREFIX_PATTERN.matcher(args);
+        while (matcher.find()) {
+            String detected = matcher.group(2).toLowerCase(Locale.ENGLISH);
+            if (!permitted.contains(detected)) {
+                throw new ParseException(MESSAGE_ADDITIONAL_FIELD_DETECTED);
+            }
+        }
+    }
+
+    // ============================================================
+    // Organization parsing methods
+    // ============================================================
+
+    /**
+     * Parses a {@code String name} into an {@link OrganizationName}.
+     *
+     * @param name Organization name string to parse.
+     * @return A valid {@link OrganizationName}.
+     * @throws ParseException if the input does not satisfy {@link OrganizationName#isValidName(String)}.
+     */
+    public static OrganizationName parseOrganizationName(String name) throws ParseException {
         requireNonNull(name);
         String trimmedName = name.trim();
-        if (!Name.isValidName(trimmedName)) {
-            throw new ParseException(Name.MESSAGE_CONSTRAINTS);
+        if (!OrganizationName.isValidName(trimmedName)) {
+            throw new ParseException(OrganizationName.MESSAGE_CONSTRAINTS);
         }
-        return new Name(trimmedName);
+        return new OrganizationName(trimmedName);
     }
 
     /**
-     * Parses a {@code String phone} into a {@code Phone}.
-     * Leading and trailing whitespaces will be trimmed.
+     * Parses a {@code String contactName} into an {@link OrganizationContactName}.
      *
-     * @throws ParseException if the given {@code phone} is invalid.
+     * @param contactName Contact name string to parse.
+     * @return A valid {@link OrganizationContactName}.
+     * @throws ParseException if the input does not satisfy {@link OrganizationContactName#isValidName(String)}.
      */
-    public static Phone parsePhone(String phone) throws ParseException {
+    public static OrganizationContactName parseOrganizationContactName(String contactName) throws ParseException {
+        requireNonNull(contactName);
+        String trimmedContactName = contactName.trim();
+        if (!OrganizationContactName.isValidName(trimmedContactName)) {
+            throw new ParseException(OrganizationContactName.MESSAGE_CONSTRAINTS);
+        }
+        return new OrganizationContactName(trimmedContactName);
+    }
+
+    /**
+     * Parses a {@code String phone} into an {@link OrganizationPhone}.
+     *
+     * @param phone Phone string to parse.
+     * @return A valid {@link OrganizationPhone}.
+     * @throws ParseException if the input does not satisfy {@link OrganizationPhone#isValidPhone(String)}.
+     */
+    public static OrganizationPhone parseOrganizationPhone(String phone) throws ParseException {
         requireNonNull(phone);
         String trimmedPhone = phone.trim();
-        if (!Phone.isValidPhone(trimmedPhone)) {
-            throw new ParseException(Phone.MESSAGE_CONSTRAINTS);
+        if (!OrganizationPhone.isValidPhone(trimmedPhone)) {
+            throw new ParseException(OrganizationPhone.MESSAGE_CONSTRAINTS);
         }
-        return new Phone(trimmedPhone);
+        return new OrganizationPhone(trimmedPhone);
     }
 
     /**
-     * Parses a {@code String address} into an {@code Address}.
-     * Leading and trailing whitespaces will be trimmed.
+     * Parses a {@code String email} into an {@link OrganizationEmail}.
      *
-     * @throws ParseException if the given {@code address} is invalid.
+     * @param email Email string to parse.
+     * @return A valid {@link OrganizationEmail}.
+     * @throws ParseException if the input does not satisfy {@link OrganizationEmail#isValidEmail(String)}.
      */
-    public static Address parseAddress(String address) throws ParseException {
-        requireNonNull(address);
-        String trimmedAddress = address.trim();
-        if (!Address.isValidAddress(trimmedAddress)) {
-            throw new ParseException(Address.MESSAGE_CONSTRAINTS);
-        }
-        return new Address(trimmedAddress);
-    }
-
-    /**
-     * Parses a {@code String email} into an {@code Email}.
-     * Leading and trailing whitespaces will be trimmed.
-     *
-     * @throws ParseException if the given {@code email} is invalid.
-     */
-    public static Email parseEmail(String email) throws ParseException {
+    public static OrganizationEmail parseOrganizationEmail(String email) throws ParseException {
         requireNonNull(email);
         String trimmedEmail = email.trim();
-        if (!Email.isValidEmail(trimmedEmail)) {
+        if (!OrganizationEmail.isValidEmail(trimmedEmail)) {
             throw new ParseException(Email.MESSAGE_CONSTRAINTS);
         }
-        return new Email(trimmedEmail);
-    }
-
-    /**
-     * Parses a {@code String tag} into a {@code Tag}.
-     * Leading and trailing whitespaces will be trimmed.
-     *
-     * @throws ParseException if the given {@code tag} is invalid.
-     */
-    public static Tag parseTag(String tag) throws ParseException {
-        requireNonNull(tag);
-        String trimmedTag = tag.trim();
-        if (!Tag.isValidTagName(trimmedTag)) {
-            throw new ParseException(Tag.MESSAGE_CONSTRAINTS);
-        }
-        return new Tag(trimmedTag);
-    }
-
-    /**
-     * Parses {@code Collection<String> tags} into a {@code Set<Tag>}.
-     */
-    public static Set<Tag> parseTags(Collection<String> tags) throws ParseException {
-        requireNonNull(tags);
-        final Set<Tag> tagSet = new HashSet<>();
-        for (String tagName : tags) {
-            tagSet.add(parseTag(tagName));
-        }
-        return tagSet;
+        return new OrganizationEmail(trimmedEmail);
     }
 }

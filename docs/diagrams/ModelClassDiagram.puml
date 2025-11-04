@@ -4,51 +4,56 @@ skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
-Package Model as ModelPackage <<Rectangle>>{
-Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
-Class "<<interface>>\nReadOnlyUserPrefs" as ReadOnlyUserPrefs
-Class "<<interface>>\nModel" as Model
-Class AddressBook
-Class ModelManager
-Class UserPrefs
+package Model as ModelPackage <<Rectangle>> {
 
-Class UniquePersonList
-Class Person
-Class Address
-Class Email
-Class Name
-Class Phone
-Class Tag
+    ' --- Interfaces ---
+    interface ReadOnlyAddressBook
+    interface ReadOnlyUserPrefs
+    interface Model
 
-Class I #FFFFFF
+    ' --- Core model classes ---
+    class ModelManager
+    class AddressBook
+    class UserPrefs
+
+    ' --- Domain-level collections ---
+    class UniqueAthleteList
+    class UniqueOrganizationList
+    class UniqueContractList
+
+    ' --- Domain entities ---
+    class Athlete
+    class Organization
+    class Contract
 }
 
-Class HiddenOutside #FFFFFF
-HiddenOutside ..> Model
+' --- Inheritance and interface implementation ---
+AddressBook -|> ReadOnlyAddressBook
+UserPrefs -|> ReadOnlyUserPrefs
+ModelManager -|> Model
 
-AddressBook .up.|> ReadOnlyAddressBook
+' --- Composition relationships ---
+ModelManager *-- "1" AddressBook
+ModelManager *-- "1" UserPrefs
 
-ModelManager .up.|> Model
-Model .right.> ReadOnlyUserPrefs
-Model .left.> ReadOnlyAddressBook
-ModelManager -left-> "1" AddressBook
-ModelManager -right-> "1" UserPrefs
-UserPrefs .up.|> ReadOnlyUserPrefs
+AddressBook *-- "1" UniqueAthleteList
+AddressBook *-- "1" UniqueOrganizationList
+AddressBook *-- "1" UniqueContractList
 
-AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+UniqueAthleteList *-- "*" Athlete
+UniqueOrganizationList *-- "*" Organization
+UniqueContractList *-- "*" Contract
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+' --- Entity relationships ---
+Contract --> "1" Athlete : references >
+Contract --> "1" Organization : references >
 
-Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+' --- Filtered lists note (simplified for readability) ---
+note right of ModelManager
+  Maintains filtered ObservableLists:
+  - filteredAthletes
+  - filteredOrganizations
+  - filteredContracts
+end note
 
-ModelManager --> "~* filtered" Person
 @enduml

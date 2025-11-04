@@ -1,55 +1,71 @@
 ---
-layout: page
-title: Setting up and getting started
+  layout: default.md
+  title: "Setting up and getting started"
+  pageNav: 3
 ---
 
-* Table of Contents
-{:toc}
+# Setting up and getting started
 
+<!-- * Table of Contents
+<page-nav-print />
 
---------------------------------------------------------------------------------------------------------------------
+--- -->
 
-## Setting up the project in your computer
+### Steps to take
+1. **Check Java Version**
 
-<div markdown="span" class="alert alert-warning">:exclamation: **Caution:**
+   Ensure you have Java `17` installed on your computer.
 
-Follow the steps in the following guide precisely. Things will not work out if you deviate in some steps.
-</div>
+   ```
+   java -version
+   ```
 
-First, **fork** this repo, and **clone** the fork into your computer.
+   **Mac users:** Follow the setup guide [here](https://se-education.org/guides/tutorials/javaInstallationMac.html) to install the correct JDK version.
+   **Windows users:** Follow the setup guide [here](https://se-education.org/guides/tutorials/javaInstallationWindows.html) to install the correct JDK version.
+   **Linux users:** Follow the setup guide [here](https://se-education.org/guides/tutorials/javaInstallationLinux.html) to install the correct JDK version.
 
-If you plan to use Intellij IDEA (highly recommended):
-1. **Configure the JDK**: Follow the guide [_[se-edu/guides] IDEA: Configuring the JDK_](https://se-education.org/guides/tutorials/intellijJdk.html) to ensure Intellij is configured to use **JDK 17**.
-1. **Import the project as a Gradle project**: Follow the guide [_[se-edu/guides] IDEA: Importing a Gradle project_](https://se-education.org/guides/tutorials/intellijImportGradleProject.html) to import the project into IDEA.<br>
-  :exclamation: Note: Importing a Gradle project is slightly different from importing a normal Java project.
-1. **Verify the setup**:
-   1. Run the `seedu.address.Main` and try a few commands.
-   1. [Run the tests](Testing.md) to ensure they all pass.
+2. **Download playbook.io**
 
---------------------------------------------------------------------------------------------------------------------
+   Download the latest `.jar` file from the [playbook.io Releases](https://github.com/AY2526S1-CS2103T-F13-3/tp/releases) page.
 
-## Before writing code
+3. **Set Up Home Folder**
 
-1. **Configure the coding style**
+   Copy the `.jar` file to the folder you want to use as the **home folder** for playbook.io. This is where your data files will be stored.
 
-   If using IDEA, follow the guide [_[se-edu/guides] IDEA: Configuring the code style_](https://se-education.org/guides/tutorials/intellijCodeStyle.html) to set up IDEA's coding style to match ours.
+4. **Launch the Application**
 
-   <div markdown="span" class="alert alert-primary">:bulb: **Tip:**
+   Open a terminal, navigate (`cd`) to that folder, and run:
 
-   Optionally, you can follow the guide [_[se-edu/guides] Using Checkstyle_](https://se-education.org/guides/tutorials/checkstyle.html) to find how to use the CheckStyle within IDEA e.g., to report problems _as_ you write code.
-   </div>
+   ```
+   java -jar "[CS2103T-F13-3][playbookio].jar"
+   ```
 
-1. **Set up CI**
+   For example, if your `.jar` file is in the Downloads folder:
 
-   This project comes with a GitHub Actions config files (in `.github/workflows` folder). When GitHub detects those files, it will run the CI for your project automatically at each push to the `master` branch or to any PR. No set up required.
+   ```
+   cd Downloads
+   java -jar "[CS2103T-F13-3][playbookio].jar"
+   ```
+   The application window should appear, ready for use.
 
-1. **Learn the design**
+5. **Saving your data**
 
-   When you are ready to start coding, we recommend that you get some sense of the overall design by reading about [AddressBook’s architecture](DeveloperGuide.md#architecture).
+   The app automatically saves your data to a JSON file on your computer whenever changes are made.
+   You do not need to manually save your progress.
 
-1. **Do the tutorials**
-   These tutorials will help you get acquainted with the codebase.
+6. **Getting help**
 
-   * [Tracing code](https://se-education.org/guides/tutorials/ab3TracingCode.html)
-   * [Adding a new command](https://se-education.org/guides/tutorials/ab3AddRemark.html)
-   * [Removing fields](https://se-education.org/guides/tutorials/ab3RemovingFields.html)
+   Within the app, type `help` to get a link for our UserGuide.
+   You can also refer to the [_User Guide_](https://ay2526s1-cs2103t-f13-3.github.io/tp/UserGuide.html) for detailed instructions and examples.
+
+---
+
+### Having issues?
+
+If you encounter errors while running the `.jar` file, check:
+
+- That you’re using **Java 17**
+- The `.jar` file is located in a folder you have permission to access
+- You’re using the correct command syntax
+
+---

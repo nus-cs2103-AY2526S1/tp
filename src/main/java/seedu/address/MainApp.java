@@ -21,10 +21,19 @@ import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.UserPrefs;
+import seedu.address.model.athlete.ReadOnlyAthleteList;
+import seedu.address.model.contract.ReadOnlyContractList;
+import seedu.address.model.organization.ReadOnlyOrganizationList;
 import seedu.address.model.util.SampleDataUtil;
 import seedu.address.storage.AddressBookStorage;
+import seedu.address.storage.AthleteListStorage;
+import seedu.address.storage.ContractListStorage;
 import seedu.address.storage.JsonAddressBookStorage;
+import seedu.address.storage.JsonAthleteListStorage;
+import seedu.address.storage.JsonContractListStorage;
+import seedu.address.storage.JsonOrganizationListStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
+import seedu.address.storage.OrganizationListStorage;
 import seedu.address.storage.Storage;
 import seedu.address.storage.StorageManager;
 import seedu.address.storage.UserPrefsStorage;
@@ -36,7 +45,7 @@ import seedu.address.ui.UiManager;
  */
 public class MainApp extends Application {
 
-    public static final Version VERSION = new Version(0, 2, 2, true);
+    public static final Version VERSION = new Version(1, 6, 0, true);
 
     private static final Logger logger = LogsCenter.getLogger(MainApp.class);
 
@@ -46,6 +55,9 @@ public class MainApp extends Application {
     protected Model model;
     protected Config config;
 
+    /**
+     * Initializes the application, including configuration, storage, model, logic, and UI.
+     */
     @Override
     public void init() throws Exception {
         logger.info("=============================[ Initializing AddressBook ]===========================");
@@ -58,7 +70,15 @@ public class MainApp extends Application {
         UserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(config.getUserPrefsFilePath());
         UserPrefs userPrefs = initPrefs(userPrefsStorage);
         AddressBookStorage addressBookStorage = new JsonAddressBookStorage(userPrefs.getAddressBookFilePath());
-        storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        AthleteListStorage athleteListStorage = new JsonAthleteListStorage(userPrefs.getAthleteListFilePath());
+        ContractListStorage contractListStorage = new JsonContractListStorage(
+                userPrefs.getContractListFilePath(),
+                userPrefs.getAthleteListFilePath(),
+                userPrefs.getOrganizationListFilePath());
+        OrganizationListStorage organizationListStorage = new JsonOrganizationListStorage(
+                userPrefs.getOrganizationListFilePath());
+        storage = new StorageManager(addressBookStorage, userPrefsStorage, athleteListStorage,
+                contractListStorage, organizationListStorage);
 
         model = initModelManager(storage, userPrefs);
 
@@ -68,29 +88,56 @@ public class MainApp extends Application {
     }
 
     /**
-     * Returns a {@code ModelManager} with the data from {@code storage}'s address book and {@code userPrefs}. <br>
-     * The data from the sample address book will be used instead if {@code storage}'s address book is not found,
-     * or an empty address book will be used instead if errors occur when reading {@code storage}'s address book.
+     * Initializes and returns a {@code ModelManager} with data from {@code storage} and {@code userPrefs}.
+     * <p>
+     * The method attempts to load data from all files:
+     * - Athlete list
+     * - Contract list
+     * - Organization list
+     * <p>
+     * Special handling:
+     * <ul>
+     *   <li>If the contract list is non-empty but either the athlete list or organization list is empty,
+     *       all three lists are reset to empty. This ensures contracts do not exist independently of
+     *       their dependent entities.</li>
+     *   <li>If any data files fail to load (e.g., due to corruption), all lists are reset to empty.</li>
+     *   <li>If all files are present and valid, the data is loaded normally.</li>
+     * </ul>
+     *
+     * @param storage the storage manager used to read the data files. Cannot be null.
+     * @param userPrefs the user preferences to use for the model. Cannot be null.
+     * @return a {@code ModelManager} initialized with the loaded or default data.
      */
     private Model initModelManager(Storage storage, ReadOnlyUserPrefs userPrefs) {
-        logger.info("Using data file : " + storage.getAddressBookFilePath());
-
-        Optional<ReadOnlyAddressBook> addressBookOptional;
-        ReadOnlyAddressBook initialData;
+        logger.info("Initializing ModelManager...");
+        ReadOnlyAddressBook initialData = new AddressBook();
+        ReadOnlyAthleteList initialAthleteList;
+        ReadOnlyContractList initialContractList;
+        ReadOnlyOrganizationList initialOrganizationList;
         try {
-            addressBookOptional = storage.readAddressBook();
-            if (!addressBookOptional.isPresent()) {
-                logger.info("Creating a new data file " + storage.getAddressBookFilePath()
-                        + " populated with a sample AddressBook.");
+            Optional<ReadOnlyAthleteList> athleteOpt = storage.readAthleteList();
+            Optional<ReadOnlyContractList> contractOpt = storage.readContractList();
+            Optional<ReadOnlyOrganizationList> orgOpt = storage.readOrganizationList();
+            initialAthleteList = athleteOpt.orElse(SampleDataUtil.getEmptyAthleteList());
+            initialContractList = contractOpt.orElse(SampleDataUtil.getEmptyContractList());
+            initialOrganizationList = orgOpt.orElse(SampleDataUtil.getEmptyOrganizationList());
+            // Reset all if contracts exist but either athlete or organization list is empty
+            if (!initialContractList.getContractList().isEmpty()
+                    && (initialAthleteList.getAthleteList().isEmpty()
+                    || initialOrganizationList.getOrganizationList().isEmpty())) {
+                logger.info("Contracts exist but athlete/org data missing. Resetting all lists.");
+                initialAthleteList = SampleDataUtil.getEmptyAthleteList();
+                initialContractList = SampleDataUtil.getEmptyContractList();
+                initialOrganizationList = SampleDataUtil.getEmptyOrganizationList();
             }
-            initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
         } catch (DataLoadingException e) {
-            logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
-                    + " Will be starting with an empty AddressBook.");
-            initialData = new AddressBook();
+            logger.warning("Failed to load data files. Resetting all lists.");
+            initialAthleteList = SampleDataUtil.getEmptyAthleteList();
+            initialContractList = SampleDataUtil.getEmptyContractList();
+            initialOrganizationList = SampleDataUtil.getEmptyOrganizationList();
         }
-
-        return new ModelManager(initialData, userPrefs);
+        return new ModelManager(initialData, userPrefs, initialAthleteList, initialContractList,
+                initialOrganizationList);
     }
 
     private void initLogging(Config config) {
@@ -168,17 +215,27 @@ public class MainApp extends Application {
         return initializedPrefs;
     }
 
+    /**
+     * Starts the JavaFX application UI.
+     *
+     * @param primaryStage the primary stage of the application
+     */
     @Override
     public void start(Stage primaryStage) {
         logger.info("Starting AddressBook " + MainApp.VERSION);
         ui.start(primaryStage);
+        logger.info("UI started successfully.");
     }
 
+    /**
+     * Stops the application, saving user preferences before exit.
+     */
     @Override
     public void stop() {
         logger.info("============================ [ Stopping AddressBook ] =============================");
         try {
             storage.saveUserPrefs(model.getUserPrefs());
+            logger.info("User preferences saved successfully.");
         } catch (IOException e) {
             logger.severe("Failed to save preferences " + StringUtil.getDetails(e));
         }

@@ -6,106 +6,182 @@ import java.util.List;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.person.Person;
-import seedu.address.model.person.UniquePersonList;
+import seedu.address.model.athlete.Athlete;
+import seedu.address.model.athlete.UniqueAthleteList;
+import seedu.address.model.contract.Contract;
+import seedu.address.model.contract.UniqueContractList;
+import seedu.address.model.organization.Organization;
+import seedu.address.model.organization.UniqueOrganizationList;
 
 /**
- * Wraps all data at the address-book level
- * Duplicates are not allowed (by .isSamePerson comparison)
+ * Wraps all data at the address-book level.
+ * Duplicates are not allowed for any entity type (based on .isSameX comparisons).
  */
 public class AddressBook implements ReadOnlyAddressBook {
 
-    private final UniquePersonList persons;
+    // ============================================================
+    // Internal Data Structures
+    // ============================================================
+
+    private final UniqueOrganizationList organizations;
+    private final UniqueAthleteList athletes;
+    private final UniqueContractList contracts;
 
     /*
-     * The 'unusual' code block below is a non-static initialization block, sometimes used to avoid duplication
-     * between constructors. See https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
-     *
-     * Note that non-static init blocks are not recommended to use. There are other ways to avoid duplication
-     *   among constructors.
+     * Non-static initialization block to ensure all collections
+     * are initialized for all constructors.
      */
     {
-        persons = new UniquePersonList();
+        organizations = new UniqueOrganizationList();
+        athletes = new UniqueAthleteList();
+        contracts = new UniqueContractList();
     }
 
     public AddressBook() {}
 
     /**
-     * Creates an AddressBook using the Persons in the {@code toBeCopied}
+     * Creates an AddressBook using the data in {@code toBeCopied}.
      */
     public AddressBook(ReadOnlyAddressBook toBeCopied) {
         this();
         resetData(toBeCopied);
     }
 
-    //// list overwrite operations
+    // ============================================================
+    // Overwrite Operations
+    // ============================================================
 
     /**
-     * Replaces the contents of the person list with {@code persons}.
-     * {@code persons} must not contain duplicate persons.
+     * Replaces the contents of the organization list with {@code organizations}.
+     * {@code organizations} must not contain duplicate organizations.
      */
-    public void setPersons(List<Person> persons) {
-        this.persons.setPersons(persons);
+    public void setOrganizations(List<Organization> organizations) {
+        this.organizations.setOrganizations(organizations);
     }
 
     /**
-     * Resets the existing data of this {@code AddressBook} with {@code newData}.
+     * Replaces the contents of the athlete list with {@code athletes}.
+     * {@code athletes} must not contain duplicate athletes.
+     */
+    public void setAthletes(List<Athlete> athletes) {
+        this.athletes.setAthletes(athletes);
+    }
+
+    /**
+     * Replaces the contents of the contract list with {@code contracts}.
+     * {@code contracts} must not contain duplicate contracts.
+     */
+    public void setContracts(List<Contract> contracts) {
+        this.contracts.setContracts(contracts);
+    }
+
+    /**
+     * Resets this AddressBook’s data with {@code newData}.
      */
     public void resetData(ReadOnlyAddressBook newData) {
         requireNonNull(newData);
-
-        setPersons(newData.getPersonList());
+        setOrganizations(newData.getOrganizationList());
+        setAthletes(newData.getAthleteList());
+        setContracts(newData.getContractList());
     }
 
-    //// person-level operations
+    // ============================================================
+    // Organization-Level Operations
+    // ============================================================
 
     /**
-     * Returns true if a person with the same identity as {@code person} exists in the address book.
+     * Returns true if an organization with the same identity as {@code organization} exists in the address book.
      */
-    public boolean hasPerson(Person person) {
-        requireNonNull(person);
-        return persons.contains(person);
+    public boolean hasOrganization(Organization organization) {
+        requireNonNull(organization);
+        return organizations.contains(organization);
     }
+
+    /** Adds an organization to the address book. */
+    public void addOrganization(Organization organization) {
+        organizations.add(organization);
+    }
+
+    /** Replaces an existing organization with an edited organization. */
+    public void setOrganization(Organization target, Organization editedOrganization) {
+        requireNonNull(editedOrganization);
+        organizations.setOrganization(target, editedOrganization);
+    }
+
+    /** Removes an organization from the address book. */
+    public void removeOrganization(Organization target) {
+        organizations.remove(target);
+    }
+
+    public ObservableList<Organization> getOrganizationList() {
+        return organizations.asUnmodifiableObservableList();
+    }
+
+    // ============================================================
+    // Athlete-Level Operations
+    // ============================================================
 
     /**
-     * Adds a person to the address book.
-     * The person must not already exist in the address book.
+     * Returns true if an athlete with the same identity as {@code athlete} exists in the address book.
      */
-    public void addPerson(Person p) {
-        persons.add(p);
+    public boolean hasAthlete(Athlete athlete) {
+        requireNonNull(athlete);
+        return athletes.contains(athlete);
     }
+
+    /** Adds an athlete to the address book. */
+    public void addAthlete(Athlete athlete) {
+        athletes.add(athlete);
+    }
+
+    /** Removes an athlete from the address book. */
+    public void removeAthlete(Athlete athlete) {
+        athletes.remove(athlete);
+    }
+
+    @Override
+    public ObservableList<Athlete> getAthleteList() {
+        return athletes.asUnmodifiableObservableList();
+    }
+
+    // ============================================================
+    // Contract-Level Operations
+    // ============================================================
 
     /**
-     * Replaces the given person {@code target} in the list with {@code editedPerson}.
-     * {@code target} must exist in the address book.
-     * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
+     * Returns true if a contract with the same identity as {@code contract} exists in the address book.
      */
-    public void setPerson(Person target, Person editedPerson) {
-        requireNonNull(editedPerson);
-
-        persons.setPerson(target, editedPerson);
+    public boolean hasContract(Contract contract) {
+        requireNonNull(contract);
+        return contracts.contains(contract);
     }
 
-    /**
-     * Removes {@code key} from this {@code AddressBook}.
-     * {@code key} must exist in the address book.
-     */
-    public void removePerson(Person key) {
-        persons.remove(key);
+    /** Adds a contract to the address book. */
+    public void addContract(Contract contract) {
+        contracts.add(contract);
     }
 
-    //// util methods
+    /** Removes a contract from the address book. */
+    public void removeContract(Contract contract) {
+        contracts.remove(contract);
+    }
+
+    @Override
+    public ObservableList<Contract> getContractList() {
+        return contracts.asUnmodifiableObservableList();
+    }
+
+    // ============================================================
+    // Utility Methods
+    // ============================================================
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .add("persons", persons)
+                .add("organizations", organizations)
+                .add("athletes", athletes)
+                .add("contracts", contracts)
                 .toString();
-    }
-
-    @Override
-    public ObservableList<Person> getPersonList() {
-        return persons.asUnmodifiableObservableList();
     }
 
     @Override
@@ -114,17 +190,21 @@ public class AddressBook implements ReadOnlyAddressBook {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof AddressBook)) {
             return false;
         }
 
-        AddressBook otherAddressBook = (AddressBook) other;
-        return persons.equals(otherAddressBook.persons);
+        AddressBook otherBook = (AddressBook) other;
+        return organizations.equals(otherBook.organizations)
+                && athletes.equals(otherBook.athletes)
+                && contracts.equals(otherBook.contracts);
     }
 
     @Override
     public int hashCode() {
-        return persons.hashCode();
+        int result = organizations.hashCode();
+        result = 31 * result + athletes.hashCode();
+        result = 31 * result + contracts.hashCode();
+        return result;
     }
 }

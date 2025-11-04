@@ -1,14 +1,18 @@
 package seedu.address.ui;
 
+import java.awt.Point;
 import java.util.logging.Logger;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
@@ -31,7 +35,9 @@ public class MainWindow extends UiPart<Stage> {
     private Logic logic;
 
     // Independent Ui parts residing in this Ui container
-    private PersonListPanel personListPanel;
+    private AthleteListPanel athleteListPanel;
+    private OrganizationListPanel organizationListPanel;
+    private ContractListPanel contractListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -42,7 +48,19 @@ public class MainWindow extends UiPart<Stage> {
     private MenuItem helpMenuItem;
 
     @FXML
+    private TabPane tabPane;
+
+    @FXML
     private StackPane personListPanelPlaceholder;
+
+    @FXML
+    private StackPane athleteListPanelPlaceholder;
+
+    @FXML
+    private StackPane organizationListPanelPlaceholder;
+
+    @FXML
+    private StackPane contractListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -74,6 +92,50 @@ public class MainWindow extends UiPart<Stage> {
 
     private void setAccelerators() {
         setAccelerator(helpMenuItem, KeyCombination.valueOf("F1"));
+        setTabAccelerators();
+        setRefreshAccelerator();
+    }
+
+    /**
+     * Sets up keyboard shortcuts for tab switching.
+     */
+    private void setTabAccelerators() {
+        setTabAccelerator(KeyCombination.valueOf("Shortcut+1"), 0); // Athletes tab
+        setTabAccelerator(KeyCombination.valueOf("Shortcut+2"), 1); // Organizations tab
+        setTabAccelerator(KeyCombination.valueOf("Shortcut+3"), 2); // Contracts tab
+    }
+
+    /**
+     * Sets up a keyboard shortcut to switch to a specific tab.
+     * @param keyCombination the key combination to trigger the tab switch
+     * @param tabIndex the index of the tab to switch to
+     */
+    private void setTabAccelerator(KeyCombination keyCombination, int tabIndex) {
+        getRoot().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (keyCombination.match(event)) {
+                if (tabPane != null && tabIndex < tabPane.getTabs().size()) {
+                    tabPane.getSelectionModel().select(tabIndex);
+                }
+                event.consume();
+            }
+        });
+    }
+
+    /**
+     * Sets up keyboard shortcut for refresh command (Cmd+R or Ctrl+R).
+     */
+    private void setRefreshAccelerator() {
+        KeyCombination refreshKeyCombination = KeyCombination.valueOf("Shortcut+R");
+        getRoot().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (refreshKeyCombination.match(event)) {
+                try {
+                    executeCommand("refresh");
+                } catch (CommandException | ParseException e) {
+                    logger.warning("Failed to execute refresh command via keyboard shortcut: " + e.getMessage());
+                }
+                event.consume();
+            }
+        });
     }
 
     /**
@@ -110,8 +172,16 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        athleteListPanel = new AthleteListPanel(logic.getFilteredAthleteList(),
+        logic.getFilteredContractList(), logic.getAllContractList());
+        athleteListPanelPlaceholder.getChildren().add(athleteListPanel.getRoot());
+
+        organizationListPanel = new OrganizationListPanel(logic.getFilteredOrganizationList(),
+                logic.getFilteredContractList(), logic.getAllContractList());
+        organizationListPanelPlaceholder.getChildren().add(organizationListPanel.getRoot());
+
+        contractListPanel = new ContractListPanel(logic.getFilteredContractList());
+        contractListPanelPlaceholder.getChildren().add(contractListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -127,22 +197,77 @@ public class MainWindow extends UiPart<Stage> {
      * Sets the default size based on {@code guiSettings}.
      */
     private void setWindowDefaultSize(GuiSettings guiSettings) {
-        primaryStage.setHeight(guiSettings.getWindowHeight());
-        primaryStage.setWidth(guiSettings.getWindowWidth());
-        if (guiSettings.getWindowCoordinates() != null) {
-            primaryStage.setX(guiSettings.getWindowCoordinates().getX());
-            primaryStage.setY(guiSettings.getWindowCoordinates().getY());
+        double width = guiSettings.getWindowWidth();
+        double height = guiSettings.getWindowHeight();
+
+        Point savedCoordinates = guiSettings.getWindowCoordinates();
+        if (savedCoordinates != null) {
+            Rectangle2D savedBounds = findBoundsFor(savedCoordinates.getX(), savedCoordinates.getY(),
+                    width, height);
+            if (savedBounds != null) {
+                width = Math.min(width, savedBounds.getWidth());
+                height = Math.min(height, savedBounds.getHeight());
+                double targetX = clamp(savedCoordinates.getX(),
+                        savedBounds.getMinX(),
+                        savedBounds.getMaxX() - width);
+                double targetY = clamp(savedCoordinates.getY(),
+                        savedBounds.getMinY(),
+                        savedBounds.getMaxY() - height);
+                applyStageBounds(width, height, targetX, targetY);
+                return;
+            }
         }
+
+        Rectangle2D primaryBounds = Screen.getPrimary().getVisualBounds();
+        width = Math.min(width, primaryBounds.getWidth());
+        height = Math.min(height, primaryBounds.getHeight());
+        double centerX = primaryBounds.getMinX() + (primaryBounds.getWidth() - width) / 2;
+        double centerY = primaryBounds.getMinY() + (primaryBounds.getHeight() - height) / 2;
+        applyStageBounds(width, height, centerX, centerY);
+    }
+
+    private Rectangle2D findBoundsFor(double x, double y, double width, double height) {
+        return Screen.getScreens().stream()
+                .map(Screen::getVisualBounds)
+                .filter(bounds -> bounds.contains(x, y) || bounds.intersects(x, y, width, height))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private void applyStageBounds(double width, double height, double x, double y) {
+        primaryStage.setWidth(width);
+        primaryStage.setHeight(height);
+        primaryStage.setX(x);
+        primaryStage.setY(y);
+    }
+
+    private double clamp(double value, double min, double max) {
+        if (min > max) {
+            return min;
+        }
+        if (value < min) {
+            return min;
+        }
+        if (value > max) {
+            return max;
+        }
+        return value;
     }
 
     /**
      * Opens the help window or focuses on it if it's already opened.
+     * This method properly handles minimized windows by restoring them.
      */
     @FXML
     public void handleHelp() {
         if (!helpWindow.isShowing()) {
             helpWindow.show();
         } else {
+            // If window is minimized, restore it
+            if (helpWindow.isIconified()) {
+                helpWindow.setIconified(false);
+            }
+            helpWindow.toFront();
             helpWindow.focus();
         }
     }
@@ -163,10 +288,6 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
-    public PersonListPanel getPersonListPanel() {
-        return personListPanel;
-    }
-
     /**
      * Executes the command and returns the result.
      *
@@ -177,6 +298,8 @@ public class MainWindow extends UiPart<Stage> {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+
+            commandResult.getTabToShow().ifPresent(this::switchToTab);
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
@@ -191,6 +314,12 @@ public class MainWindow extends UiPart<Stage> {
             logger.info("An error occurred while executing command: " + commandText);
             resultDisplay.setFeedbackToUser(e.getMessage());
             throw e;
+        }
+    }
+
+    private void switchToTab(CommandResult.UiTab tab) {
+        if (tabPane != null) {
+            tabPane.getSelectionModel().select(tab.getTabIndex());
         }
     }
 }

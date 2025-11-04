@@ -1,0 +1,30 @@
+@startuml
+skin rose
+skinparam ActivityFontSize 15
+skinparam ArrowFontSize 12
+
+start
+:Lowercase both text and keyword;
+
+if () then ([haystack contains keyword])
+    :Immediate match found;
+else ([else])
+    :Compute Levenshtein distance between
+    haystack and keyword;
+
+    if () then ([within allowable threshold])
+        :Match found based on edit distance;
+    else ([else])
+        :Split haystack into words;
+        :Compare each token using Levenshtein distance;
+
+        if () then ([token within threshold])
+            :Match found from word-level comparison;
+        else ([else])
+            :No match found;
+        endif
+    endif
+endif
+
+stop
+@enduml
