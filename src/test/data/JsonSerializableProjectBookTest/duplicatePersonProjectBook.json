@@ -1,0 +1,19 @@
+{
+  "persons": [ {
+    "name": "Alice Pauline",
+    "role": "Volunteer",
+    "phone": "94351253",
+    "email": "alice@example.com",
+    "telegram": "alice_pauline",
+    "remarks": [ ],
+    "projects": [ ]
+  }, {
+    "name": "Alice Pauline",
+    "role": "Volunteer",
+    "phone": "94351253",
+    "email": "pauline@example.com",
+    "telegram": "alice_pauline",
+    "remarks": [ ],
+    "projects": [ ]
+  } ]
+}

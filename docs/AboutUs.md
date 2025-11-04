@@ -1,59 +1,64 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Xue Minjie
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/dominique-dp9.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/Dominique-DP9)]
+[[portfolio](team/dom.md)]
 
 * Role: Team Lead
+
+### Ong Yi Xin
+
+<img src="images/ongyixin.png"
+width="200px">
+
+[[github](http://github.com/ongyixin)]
+[[portfolio](team/ongyixin.md)]
+
+* Role: Developer
 * Responsibilities: UI
 
-### Johnny Doe
+### Estelle Lim
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/estelle-ljgui.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/estelle-ljgui)]
+[[portfolio](team/estelle-ljgui.md)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Pei Jingya
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/pei886.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/pei886)]
+[[portfolio](team/pei886.md)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Hasan Ahmed Nasif
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/naa-siuuuu-ff.png" width="200px">
 
 [[github](http://github.com/johndoe)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: A little bit of everything
+
+
