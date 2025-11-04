@@ -1,0 +1,22 @@
+{
+  "persons": [ {
+    "name": "Alice Pauline",
+    "phone": "94351253",
+    "email": "alice@example.com",
+    "address": "123, Jurong West Ave 6, #08-111",
+    "roles": [ "Leader" ],
+    "tags": [ "friends" ],
+    "pin": false
+  } ],
+  "events": [ {
+    "name": "Meeting",
+    "duration": "1/10/2025-2/10/2025",
+    "description": "meeting",
+    "attendance": []
+  }, {
+    "name": "Meeting",
+    "duration": "1/10/2025-2/10/2025",
+    "description": "meeting 2",
+    "attendance": []
+  } ]
+}

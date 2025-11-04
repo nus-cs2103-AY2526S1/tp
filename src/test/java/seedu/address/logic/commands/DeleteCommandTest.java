@@ -2,10 +2,15 @@ package seedu.address.logic.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandFailure;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
+import static seedu.address.logic.commands.CommandTestUtil.executeCommandOnEmptyModel;
 import static seedu.address.logic.commands.CommandTestUtil.showPersonAtIndex;
+import static seedu.address.logic.commands.DeleteCommand.COMMAND_WORD;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 import static seedu.address.testutil.TypicalIndexes.INDEX_SECOND_PERSON;
 import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
@@ -14,10 +19,12 @@ import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.logic.Messages;
+import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.UserPrefs;
 import seedu.address.model.person.Person;
+import seedu.address.testutil.PersonBuilder;
 
 /**
  * Contains integration tests (interaction with the Model) and unit tests for
@@ -50,6 +57,16 @@ public class DeleteCommandTest {
     }
 
     @Test
+    public void execute_emptyAddressBook_throwsCommandException() {
+        try {
+            executeCommandOnEmptyModel(new DeleteCommand(INDEX_FIRST_PERSON));
+            fail(); // test should not reach this line
+        } catch (CommandException e) {
+            assertEquals(Messages.specifyEmptyUserListMessage(COMMAND_WORD), e.getMessage());
+        }
+    }
+
+    @Test
     public void execute_validIndexFilteredList_success() {
         showPersonAtIndex(model, INDEX_FIRST_PERSON);
 
@@ -78,6 +95,49 @@ public class DeleteCommandTest {
 
         assertCommandFailure(deleteCommand, model, Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
     }
+
+    @Test
+    public void execute_deletePersonThenEmptyList_personSelectedReturnsNull() throws CommandException {
+        Model model = new ModelManager();
+        Person firstPerson = new PersonBuilder().build();
+        model.addPerson(firstPerson);
+        model.getSelectedPerson().set(firstPerson);
+        assertEquals(firstPerson, model.getSelectedPerson().get());
+
+        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+        deleteCommand.execute(model);
+        assertNull(model.getSelectedPerson().get());
+    }
+
+    @Test
+    public void execute_deleteFirstOrMiddlePerson_personAfterSelected() throws CommandException {
+        Index middlePersonIndex = Index.fromOneBased(model.getFilteredPersonList().size() - 1);
+        Person lastPerson = model.getFilteredPersonList().get(middlePersonIndex.getZeroBased() + 1);
+        Person middlePerson = model.getFilteredPersonList().get(middlePersonIndex.getZeroBased());
+        Person frontPerson = model.getFilteredPersonList().get(middlePersonIndex.getZeroBased() - 1);
+        model.getSelectedPerson().set(middlePerson);
+
+        DeleteCommand deleteCommand = new DeleteCommand(middlePersonIndex);
+        deleteCommand.execute(model);
+
+        assertEquals(lastPerson, model.getSelectedPerson().get());
+        assertNotEquals(frontPerson, model.getSelectedPerson().get());
+    }
+
+    @Test
+    public void execute_deleteLastPerson_personBeforeSelected() throws CommandException {
+        Index lastPersonIndex = Index.fromOneBased(model.getFilteredPersonList().size());
+        Person lastPerson = model.getFilteredPersonList().get(lastPersonIndex.getZeroBased());
+        Person middlePerson = model.getFilteredPersonList().get(lastPersonIndex.getZeroBased() - 1);
+        model.getSelectedPerson().set(lastPerson);
+
+        DeleteCommand deleteCommand = new DeleteCommand(lastPersonIndex);
+        deleteCommand.execute(model);
+
+        assertEquals(middlePerson, model.getSelectedPerson().get());
+        assertNotEquals(lastPerson, model.getSelectedPerson().get());
+    }
+
 
     @Test
     public void equals() {

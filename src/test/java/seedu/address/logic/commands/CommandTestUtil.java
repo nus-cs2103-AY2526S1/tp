@@ -3,9 +3,14 @@ package seedu.address.logic.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DESCRIPTION;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DURATION;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMERGENCY_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PIN;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.testutil.Assert.assertThrows;
 
@@ -17,8 +22,12 @@ import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
+import seedu.address.model.ModelManager;
+import seedu.address.model.event.Attendance;
+import seedu.address.model.event.Event;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
+import seedu.address.testutil.EditEventDescriptorBuilder;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 
 /**
@@ -28,14 +37,29 @@ public class CommandTestUtil {
 
     public static final String VALID_NAME_AMY = "Amy Bee";
     public static final String VALID_NAME_BOB = "Bob Choo";
-    public static final String VALID_PHONE_AMY = "11111111";
-    public static final String VALID_PHONE_BOB = "22222222";
+    public static final String VALID_PHONE_AMY = "81111111";
+    public static final String VALID_PHONE_BOB = "92222222";
     public static final String VALID_EMAIL_AMY = "amy@example.com";
     public static final String VALID_EMAIL_BOB = "bob@example.com";
     public static final String VALID_ADDRESS_AMY = "Block 312, Amy Street 1";
     public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
+    public static final boolean VALID_PIN_AMY = false;
+    public static final boolean VALID_PIN_BOB = true;
+    public static final String VALID_ENROLLMENT_YEAR_AMY = "";
+    public static final String VALID_ENROLLMENT_YEAR_BOB = "2024";
     public static final String VALID_TAG_HUSBAND = "husband";
     public static final String VALID_TAG_FRIEND = "friend";
+    public static final String VALID_ROLE_PRESIDENT = "president";
+    public static final String VALID_ROLE_SECRETARY = "secretary";
+    public static final String VALID_ROLE_SECTION_LEADER = "section leader";
+    public static final String VALID_NAME_MEETING = "Meeting";
+    public static final String VALID_NAME_TRAINING = "Training";
+    public static final String VALID_DURATION_MEETING = "1/10/2025";
+    public static final String VALID_DURATION_TRAINING = "2/10/2025-5/10/2025";
+    public static final String VALID_DESCRIPTION_MEETING = "Routine meeting";
+    public static final String VALID_DESCRIPTION_TRAINING = "Daily traning for a week";
+    public static final Attendance VALID_ATTENDANCE_MEETING = new Attendance();
+    public static final Attendance VALID_ATTENDANCE_TRAINING = new Attendance();
 
     public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
     public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
@@ -45,28 +69,57 @@ public class CommandTestUtil {
     public static final String EMAIL_DESC_BOB = " " + PREFIX_EMAIL + VALID_EMAIL_BOB;
     public static final String ADDRESS_DESC_AMY = " " + PREFIX_ADDRESS + VALID_ADDRESS_AMY;
     public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
+    public static final String PIN_DESC_AMY = " " + PREFIX_PIN + VALID_PIN_AMY;
+    public static final String PIN_DESC_BOB = " " + PREFIX_PIN + VALID_PIN_BOB;
     public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
     public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String EMERGENCY_NAME_DESC_AMY = " " + PREFIX_EMERGENCY_NAME + VALID_NAME_AMY;
+    public static final String EMERGENCY_NAME_DESC_BOB = " " + PREFIX_EMERGENCY_NAME + VALID_NAME_BOB;
+    public static final String EMERGENCY_PHONE_DESC_AMY = " " + PREFIX_EMERGENCY_PHONE + VALID_PHONE_AMY;
+    public static final String EMERGENCY_PHONE_DESC_BOB = " " + PREFIX_EMERGENCY_PHONE + VALID_PHONE_BOB;
+    public static final String NAME_DESC_MEETING = " " + PREFIX_NAME + VALID_NAME_MEETING;
+    public static final String NAME_DESC_TRAINING = " " + PREFIX_NAME + VALID_NAME_TRAINING;
+    public static final String DURATION_DESC_MEETING = " " + PREFIX_DURATION + VALID_DURATION_MEETING;
+    public static final String DURATION_DESC_TRAINING = " " + PREFIX_DURATION + VALID_DURATION_TRAINING;
+    public static final String DESC_DESC_MEETING = " " + PREFIX_DESCRIPTION + VALID_DESCRIPTION_MEETING;
+    public static final String DESC_DESC_TRAINING = " " + PREFIX_DESCRIPTION + VALID_DESCRIPTION_TRAINING;
 
     public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
     public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
     public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
     public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
     public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
+    public static final String INVALID_ROLE_DESC = " " + PREFIX_TAG + "president*"; // '*' not allowed in roles
+    // '^' not allowed in names
+    public static final String INVALID_EMERGENCY_NAME_DESC = " " + PREFIX_EMERGENCY_NAME + "Tom^";
+    // 'b' not allowed in phones
+    public static final String INVALID_EMERGENCY_PHONE_DESC = " " + PREFIX_EMERGENCY_PHONE + "911b";
+    public static final String INVALID_EVENT_NAME_DESC = " " + PREFIX_NAME + ""; // event name not allowed to be empty
+    public static final String INVALID_DURATION_DESC =
+            " " + PREFIX_DURATION + "1/10/2025*"; // '*' not allowed in duration
 
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";
 
     public static final EditCommand.EditPersonDescriptor DESC_AMY;
     public static final EditCommand.EditPersonDescriptor DESC_BOB;
+    public static final EditEventCommand.EditEventDescriptor DESC_MEETING;
+    public static final EditEventCommand.EditEventDescriptor DESC_TRAINING;
 
     static {
         DESC_AMY = new EditPersonDescriptorBuilder().withName(VALID_NAME_AMY)
                 .withPhone(VALID_PHONE_AMY).withEmail(VALID_EMAIL_AMY).withAddress(VALID_ADDRESS_AMY)
-                .withTags(VALID_TAG_FRIEND).build();
+                .withTags(VALID_TAG_FRIEND).withPin(VALID_PIN_AMY)
+                .withEnrollmentYear(VALID_ENROLLMENT_YEAR_AMY).build();
         DESC_BOB = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
-                .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB)
-                .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND).build();
+                .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB)
+                .withEnrollmentYear(VALID_ENROLLMENT_YEAR_BOB).withAddress(VALID_ADDRESS_BOB)
+                .withRoles(VALID_ROLE_SECRETARY)
+                .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND).withPin(VALID_PIN_BOB).build();
+        DESC_MEETING = new EditEventDescriptorBuilder().withName(VALID_NAME_MEETING)
+                .withDuration(VALID_DURATION_MEETING).withDescription(VALID_DESCRIPTION_MEETING).build();
+        DESC_TRAINING = new EditEventDescriptorBuilder().withName(VALID_NAME_TRAINING)
+                .withDuration(VALID_DURATION_TRAINING).withDescription(VALID_DESCRIPTION_TRAINING).build();
     }
 
     /**
@@ -75,7 +128,7 @@ public class CommandTestUtil {
      * - the {@code actualModel} matches {@code expectedModel}
      */
     public static void assertCommandSuccess(Command command, Model actualModel, CommandResult expectedCommandResult,
-            Model expectedModel) {
+                                            Model expectedModel) {
         try {
             CommandResult result = command.execute(actualModel);
             assertEquals(expectedCommandResult, result);
@@ -90,7 +143,7 @@ public class CommandTestUtil {
      * that takes a string {@code expectedMessage}.
      */
     public static void assertCommandSuccess(Command command, Model actualModel, String expectedMessage,
-            Model expectedModel) {
+                                            Model expectedModel) {
         CommandResult expectedCommandResult = new CommandResult(expectedMessage);
         assertCommandSuccess(command, actualModel, expectedCommandResult, expectedModel);
     }
@@ -111,6 +164,7 @@ public class CommandTestUtil {
         assertEquals(expectedAddressBook, actualModel.getAddressBook());
         assertEquals(expectedFilteredList, actualModel.getFilteredPersonList());
     }
+
     /**
      * Updates {@code model}'s filtered list to show only the person at the given {@code targetIndex} in the
      * {@code model}'s address book.
@@ -124,5 +178,30 @@ public class CommandTestUtil {
 
         assertEquals(1, model.getFilteredPersonList().size());
     }
+
+    /**
+     * Updates {@code model}'s filtered list to show only the event at the given {@code targetIndex} in the
+     * {@code model}'s address book.
+     */
+    public static void showEventAtIndex(Model model, Index targetIndex) {
+        assertTrue(targetIndex.getZeroBased() < model.getFilteredEventList().size());
+
+        Event event = model.getFilteredEventList().get(targetIndex.getZeroBased());
+        model.updateFilteredEventList(val -> val.equals(event));
+
+        assertEquals(1, model.getFilteredEventList().size());
+    }
+
+    /**
+     * Creates an empty model and executes the command on empty model.
+     *
+     * @param command Command to be executed on the empty model.
+     * @throws CommandException When the command cannot be executed on the empty model.
+     */
+    public static void executeCommandOnEmptyModel(Command command) throws CommandException {
+        Model emptyModel = new ModelManager();
+        command.execute(emptyModel);
+    }
+
 
 }

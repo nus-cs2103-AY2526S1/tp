@@ -1,8 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="pane-with-border">
+  <HBox fx:id="eventHeader" minHeight="-Infinity" VBox.vgrow="NEVER">
+    <Label fx:id="eventName"
+           text="\$name"
+           styleClass="event-selected-student-header"
+           wrapText="true"
+           maxWidth="Infinity"
+    />
+  </HBox>
   <ListView fx:id="personListView" VBox.vgrow="ALWAYS" />
 </VBox>

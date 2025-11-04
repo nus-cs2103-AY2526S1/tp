@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_PIN_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
@@ -16,15 +17,24 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import javafx.beans.value.ObservableObjectValue;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import seedu.address.commons.exceptions.DataLoadingException;
+import seedu.address.commons.util.SortUtil;
+import seedu.address.model.event.Event;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.exceptions.DuplicatePersonException;
+import seedu.address.testutil.AddressBookBuilder;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddressBookTest {
 
     private final AddressBook addressBook = new AddressBook();
+
+    private final Person unpinnedA = new PersonBuilder().withName("A").withPin(false).build();
+    private final Person unpinnedB = new PersonBuilder().withName("B").withPin(false).build();
+    private final Person pinnedC = new PersonBuilder().withName("C").withPin(true).build();
 
     @Test
     public void constructor() {
@@ -73,9 +83,70 @@ public class AddressBookTest {
     @Test
     public void hasPerson_personWithSameIdentityFieldsInAddressBook_returnsTrue() {
         addressBook.addPerson(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
+        Person editedAlice = new PersonBuilder(ALICE)
+                .withAddress(VALID_ADDRESS_BOB)
+                .withTags(VALID_TAG_HUSBAND)
+                .withPin(VALID_PIN_BOB)
                 .build();
         assertTrue(addressBook.hasPerson(editedAlice));
+    }
+
+    //// sorting tests
+
+    @Test
+    public void sort_noSort_sortedInDefaultOrder() {
+        addressBook.addPerson(unpinnedA);
+        addressBook.addPerson(unpinnedB);
+        addressBook.addPerson(pinnedC);
+
+        assertEquals(pinnedC, addressBook.getPersonList().get(0));
+        assertEquals(unpinnedA, addressBook.getPersonList().get(1));
+        assertEquals(unpinnedB, addressBook.getPersonList().get(2));
+    }
+
+    @Test
+    public void sort_validSort_sortedByAscendingNameOrder() {
+        addressBook.addPerson(pinnedC);
+        addressBook.addPerson(unpinnedA);
+        addressBook.addPerson(unpinnedB);
+        addressBook.sort(SortUtil.SORT_NAME_ALPHABETICAL_ASC);
+
+        assertEquals(unpinnedA, addressBook.getPersonList().get(0));
+        assertEquals(unpinnedB, addressBook.getPersonList().get(1));
+        assertEquals(pinnedC, addressBook.getPersonList().get(2));
+    }
+
+    @Test
+    public void sort_addPerson_sortedInCorrectOrder() {
+        addressBook.addPerson(unpinnedA);
+        addressBook.addPerson(unpinnedB);
+
+        assertEquals(unpinnedB, addressBook.getPersonList().get(1));
+
+        addressBook.addPerson(pinnedC);
+        AddressBook expected = new AddressBookBuilder()
+                .withPerson(pinnedC)
+                .withPerson(unpinnedA)
+                .withPerson(unpinnedB)
+                .build();
+        assertEquals(expected, addressBook);
+    }
+
+    @Test
+    public void sort_setPerson_sortedInCorrectOrder() {
+        addressBook.addPerson(pinnedC);
+        addressBook.addPerson(unpinnedA);
+        addressBook.addPerson(unpinnedB);
+
+        Person editedPersonB = new PersonBuilder(unpinnedB).withPin(true).build();
+        addressBook.setPerson(unpinnedB, editedPersonB);
+
+        AddressBook expected = new AddressBook();
+        expected.addPerson(pinnedC);
+        expected.addPerson(editedPersonB);
+        expected.addPerson(unpinnedA);
+
+        assertEquals(expected, addressBook);
     }
 
     @Test
@@ -85,8 +156,29 @@ public class AddressBookTest {
 
     @Test
     public void toStringMethod() {
-        String expected = AddressBook.class.getCanonicalName() + "{persons=" + addressBook.getPersonList() + "}";
+        String expected = AddressBook.class.getCanonicalName() + "{persons=" + addressBook.getPersonList()
+                + ", events=" + addressBook.getEventList() + "}";
         assertEquals(expected, addressBook.toString());
+    }
+
+    @Test
+    public void equals() {
+        // same object -> returns true
+        assertTrue(addressBook.equals(addressBook));
+
+        // different types -> returns false
+        assertFalse(addressBook.equals(1));
+
+        // null -> returns false
+        assertFalse(addressBook.equals(null));
+    }
+
+    @Test
+    public void hashcode() {
+        addressBook.addPerson(pinnedC);
+        AddressBook otherAddressBook = new AddressBookBuilder().withPerson(pinnedC).build();
+        assertEquals(addressBook, otherAddressBook);
+        assertEquals(addressBook.hashCode(), otherAddressBook.hashCode());
     }
 
     /**
@@ -94,6 +186,7 @@ public class AddressBookTest {
      */
     private static class AddressBookStub implements ReadOnlyAddressBook {
         private final ObservableList<Person> persons = FXCollections.observableArrayList();
+        private final ObservableList<Event> events = FXCollections.observableArrayList();
 
         AddressBookStub(Collection<Person> persons) {
             this.persons.setAll(persons);
@@ -102,6 +195,26 @@ public class AddressBookTest {
         @Override
         public ObservableList<Person> getPersonList() {
             return persons;
+        }
+
+        @Override
+        public ObservableObjectValue<Person> getSelectedPerson() {
+            throw new RuntimeException("This method should not be called");
+        }
+
+        @Override
+        public ObservableList<Event> getEventList() {
+            return events;
+        }
+
+        @Override
+        public ObservableObjectValue<Event> getSelectedEvent() {
+            throw new RuntimeException("This method should not be called");
+        }
+
+        @Override
+        public void isValidAddressBook() throws DataLoadingException {
+            throw new RuntimeException("This method should not be called");
         }
     }
 

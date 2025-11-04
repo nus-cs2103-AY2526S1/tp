@@ -1,11 +1,16 @@
 
 .error {
     -fx-text-fill: #d06651 !important; /* The error class should always override the default text-fill style */
+    -fx-border-color: #d06651 !important;
+}
+
+.success {
+    -fx-border-color: darkgreen;
 }
 
 .list-cell:empty {
     /* Empty cells will not have alternating colours */
-    -fx-background: #383838;
+    -fx-background: derive(#272815, 20%);
 }
 
 .tag-selector {

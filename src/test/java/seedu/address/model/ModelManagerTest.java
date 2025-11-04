@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 import static seedu.address.testutil.Assert.assertThrows;
+import static seedu.address.testutil.TypicalEvents.MEETING;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BENSON;
 
@@ -15,8 +16,11 @@ import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.commons.util.SortUtil;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Person;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.PersonBuilder;
 
 public class ModelManagerTest {
 
@@ -73,6 +77,54 @@ public class ModelManagerTest {
     }
 
     @Test
+    public void setAddressBook_validAddressBook_setsAddressBook() {
+        AddressBook addressBook = new AddressBookBuilder()
+                .withPerson(new PersonBuilder().withName("A").build())
+                .build();
+        modelManager.setAddressBook(addressBook);
+        assertEquals(addressBook, modelManager.getAddressBook());
+    }
+
+    @Test
+    public void getAddressBook_noSort_sortedByDefaultPinOrder() {
+        Person unpinnedA = new PersonBuilder().withName("A").withPin(false).build();
+        Person unpinnedB = new PersonBuilder().withName("B").withPin(false).build();
+        Person pinnedC = new PersonBuilder().withName("C").withPin(true).build();
+        modelManager.addPerson(unpinnedA);
+        modelManager.addPerson(unpinnedB);
+        modelManager.addPerson(pinnedC);
+
+        AddressBook expected = new AddressBookBuilder()
+                .withPerson(unpinnedA)
+                .withPerson(unpinnedB)
+                .withPerson(pinnedC)
+                .withSort(SortUtil.SORT_DEFAULT_PIN)
+                .build();
+
+        assertEquals(expected, modelManager.getAddressBook());
+    }
+
+    @Test
+    public void getAddressBook_validSort_sortedByAscendingNameOrder() {
+        Person unpinnedA = new PersonBuilder().withName("A").withPin(false).build();
+        Person unpinnedB = new PersonBuilder().withName("B").withPin(false).build();
+        Person pinnedC = new PersonBuilder().withName("C").withPin(true).build();
+        modelManager.addPerson(pinnedC);
+        modelManager.addPerson(unpinnedA);
+        modelManager.addPerson(unpinnedB);
+        modelManager.sortAddressBook(SortUtil.SORT_NAME_ALPHABETICAL_ASC);
+
+        AddressBook expected = new AddressBookBuilder()
+                .withSort(SortUtil.SORT_NAME_ALPHABETICAL_ASC)
+                .withPerson(unpinnedA)
+                .withPerson(unpinnedB)
+                .withPerson(pinnedC)
+                .build();
+
+        assertEquals(expected, modelManager.getAddressBook());
+    }
+
+    @Test
     public void hasPerson_nullPerson_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> modelManager.hasPerson(null));
     }
@@ -80,6 +132,16 @@ public class ModelManagerTest {
     @Test
     public void hasPerson_personNotInAddressBook_returnsFalse() {
         assertFalse(modelManager.hasPerson(ALICE));
+    }
+
+    @Test
+    public void hasEvent_nullEvent_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.hasEvent(null));
+    }
+
+    @Test
+    public void hasEvent_eventNotInAddressBook_returnsFalse() {
+        assertFalse(modelManager.hasEvent(MEETING));
     }
 
     @Test
@@ -91,6 +153,11 @@ public class ModelManagerTest {
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void getFilteredEventList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredEventList().remove(0));
     }
 
     @Test
