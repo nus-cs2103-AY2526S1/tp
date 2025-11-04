@@ -4,43 +4,130 @@
     "name" : "Alice Pauline",
     "phone" : "94351253",
     "email" : "alice@example.com",
+    "role" : "student",
     "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "classes" : [ "s4mon1600" ],
+    "tags" : [ "friends" ],
+    "joinMonth" : "11-2024",
+    "attendanceHistory" : {
+      "joinMonth" : "11-2024",
+      "weeklyAttendances" : [ ]
+    },
+    "paymentHistory" : {
+      "joinDate" : "2025-10-23",
+      "monthlyPayments" : {
+        "2025-10" : "unpaid"
+      }
+    }
   }, {
     "name" : "Benson Meier",
     "phone" : "98765432",
     "email" : "johnd@example.com",
+    "role" : "student",
     "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "classes" : [ "s3tue1400" ],
+    "tags" : [ "owesMoney", "friends" ],
+    "joinMonth" : "11-2024",
+    "attendanceHistory" : {
+      "joinMonth" : "11-2024",
+      "weeklyAttendances" : [ ]
+    },
+    "paymentHistory" : {
+      "joinDate" : "2025-10-23",
+      "monthlyPayments" : {
+        "2025-10" : "unpaid"
+      }
+    }
   }, {
     "name" : "Carl Kurz",
     "phone" : "95352563",
     "email" : "heinz@example.com",
+    "role" : "tutor",
     "address" : "wall street",
-    "tags" : [ ]
+    "classes" : [ "s1mon0900" ],
+    "tags" : [ ],
+    "joinMonth" : "11-2024",
+    "attendanceHistory" : {
+      "joinMonth" : "11-2024",
+      "weeklyAttendances" : [ ]
+    },
+    "paymentHistory" : {
+      "joinDate" : "2025-10-23",
+      "monthlyPayments" : {
+        "2025-10" : "unpaid"
+      }
+    }
   }, {
     "name" : "Daniel Meier",
     "phone" : "87652533",
     "email" : "cornelia@example.com",
+    "role" : "student",
     "address" : "10th street",
-    "tags" : [ "friends" ]
+    "classes" : [ "s5thu1600" ],
+    "tags" : [ "friends" ],
+    "joinMonth" : "11-2024",
+    "attendanceHistory" : {
+      "joinMonth" : "11-2024",
+      "weeklyAttendances" : [ ]
+    },
+    "paymentHistory" : {
+      "joinDate" : "2025-10-23",
+      "monthlyPayments" : {
+        "2025-10" : "unpaid"
+      }
+    }
   }, {
     "name" : "Elle Meyer",
-    "phone" : "9482224",
+    "phone" : "94822241",
     "email" : "werner@example.com",
+    "role" : "student",
     "address" : "michegan ave",
-    "tags" : [ ]
+    "classes" : [ "s2mon1000" ],
+    "tags" : [ ],
+    "joinMonth" : "11-2024",
+    "attendanceHistory" : {
+      "joinMonth" : "11-2024",
+      "weeklyAttendances" : [ ]
+    },
+    "paymentHistory" : {
+      "joinDate" : "2025-10-23",
+      "monthlyPayments" : {
+        "2025-10" : "unpaid"
+      }
+    }
   }, {
     "name" : "Fiona Kunz",
-    "phone" : "9482427",
+    "phone" : "94824271",
     "email" : "lydia@example.com",
+    "role" : "tutor",
     "address" : "little tokyo",
-    "tags" : [ ]
+    "classes" : [ "s3wed1400" ],
+    "tags" : [ ],
+    "joinMonth" : "11-2024",
+    "attendanceHistory" : {
+      "joinDate" : "2025-10-23",
+      "monthlyPayments" : {
+        "2025-10" : "unpaid"
+      }
+    }
   }, {
     "name" : "George Best",
-    "phone" : "9482442",
+    "phone" : "94824421",
     "email" : "anna@example.com",
+    "role" : "student",
     "address" : "4th street",
-    "tags" : [ ]
+    "classes" : [ "s4fri1500" ],
+    "tags" : [ ],
+    "joinMonth" : "11-2024",
+    "attendanceHistory" : {
+      "joinMonth" : "11-2024",
+      "weeklyAttendances" : [ ]
+    },
+    "paymentHistory" : {
+      "joinDate" : "2025-10-23",
+      "monthlyPayments" : {
+        "2025-10" : "unpaid"
+      }
+    }
   } ]
 }

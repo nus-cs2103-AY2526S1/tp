@@ -1,13 +1,35 @@
 {
   "persons": [ {
     "name": "Valid Person",
-    "phone": "9482424",
+    "phone": "94824241",
     "email": "hans@example.com",
-    "address": "4th street"
+    "role": "student",
+    "address": "4th street",
+    "classes": [ "s4mon1600" ],
+    "joinDate": "2024-01-01",
+    "paymentHistory": {
+      "joinDate": "2024-01-01",
+      "monthlyPayments": []
+    },
+    "attendanceHistory": {
+      "joinDate": "2024-01-01",
+      "weeklyAttendances": []
+    }
   }, {
     "name": "Person With Invalid Phone Field",
     "phone": "948asdf2424",
     "email": "hans@example.com",
-    "address": "4th street"
+    "role": "student",
+    "address": "4th street",
+    "classes": [ "s4mon1600" ],
+    "joinDate": "2024-01-01",
+    "paymentHistory": {
+      "joinDate": "2024-01-01",
+      "monthlyPayments": []
+    },
+    "attendanceHistory": {
+      "joinDate": "2024-01-01",
+      "weeklyAttendances": []
+    }
   } ]
 }
