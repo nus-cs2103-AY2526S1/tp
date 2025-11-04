@@ -2,39 +2,43 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.tag.Tag;
+import seedu.address.logic.commands.EditPersonDescriptor;
 
 /**
- * Represents a Person in the address book.
+ * Represents an abstract Person in the address book.
  * Guarantees: details are present and not null, field values are validated, immutable.
  */
-public class Person {
+public abstract class Person {
 
-    // Identity fields
+    // General identity fields
     private final Name name;
     private final Phone phone;
-    private final Email email;
 
-    // Data fields
+    // General data fields
     private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    private final Note note;
+    private final boolean isPinned;
 
     /**
-     * Every field must be present and not null.
+     * Initializes Person fields with all required person attributes.
+     * Fields must be present and not null.
+     *
+     * @param name     Name of the person
+     * @param phone    Phone number of the person
+     * @param address  Address of the person's home
+     * @param note     Additional notes for the person
+     * @param isPinned Whether the person is pinned
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Address address, Note note, boolean isPinned) {
+        requireAllNonNull(name, phone, address);
         this.name = name;
         this.phone = phone;
-        this.email = email;
         this.address = address;
-        this.tags.addAll(tags);
+        this.note = note;
+        this.isPinned = isPinned;
     }
 
     public Name getName() {
@@ -45,33 +49,28 @@ public class Person {
         return phone;
     }
 
-    public Email getEmail() {
-        return email;
-    }
-
     public Address getAddress() {
         return address;
     }
 
-    /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
-     * if modification is attempted.
-     */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    public Note getNote() {
+        return note;
+    }
+
+    public boolean getPinned() {
+        return isPinned;
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns true if both persons are the same object.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
-        if (otherPerson == this) {
-            return true;
+        if (otherPerson == null) {
+            return false;
         }
-
-        return otherPerson != null
-                && otherPerson.getName().equals(getName());
+        return this.name.equals(otherPerson.name)
+                && this.phone.equals(otherPerson.phone);
     }
 
     /**
@@ -84,7 +83,6 @@ public class Person {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof Person)) {
             return false;
         }
@@ -92,15 +90,25 @@ public class Person {
         Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
-                && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && note.equals(otherPerson.note);
     }
+
+    /**
+     * Creates a new edited copy of this person using the provided descriptor.
+     * Implemented differently in subclasses (Senior, Caregiver).
+     */
+    public abstract Person edit(EditPersonDescriptor descriptor);
+
+    /**
+     * Returns the Id of the Person.
+     * Implemented differently in subclasses.
+     */
+    public abstract Integer getId();
 
     @Override
     public int hashCode() {
-        // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, address, note);
     }
 
     @Override
@@ -108,10 +116,8 @@ public class Person {
         return new ToStringBuilder(this)
                 .add("name", name)
                 .add("phone", phone)
-                .add("email", email)
                 .add("address", address)
-                .add("tags", tags)
+                .add("note", note)
                 .toString();
     }
-
 }

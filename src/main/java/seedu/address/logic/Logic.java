@@ -1,6 +1,7 @@
 package seedu.address.logic;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
@@ -8,7 +9,8 @@ import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.person.Caregiver;
+import seedu.address.model.person.Senior;
 
 /**
  * API of the Logic component
@@ -30,8 +32,17 @@ public interface Logic {
      */
     ReadOnlyAddressBook getAddressBook();
 
-    /** Returns an unmodifiable view of the filtered list of persons */
-    ObservableList<Person> getFilteredPersonList();
+    /** Returns an unmodifiable view of the filtered list of seniors */
+    ObservableList<Senior> getFilteredSeniorList();
+
+    /** Returns an unmodifiable view of the unfiltered list of seniors */
+    ObservableList<Senior> getUnfilteredSeniorList();
+
+    /** Returns an unmodifiable view of the filtered list of seniors */
+    ObservableList<Caregiver> getFilteredCaregiverList();
+
+    /** Returns an unmodifiable view of the unfiltered list of caregiver */
+    ObservableList<Caregiver> getUnfilteredCaregiverList();
 
     /**
      * Returns the user prefs' address book file path.
@@ -47,4 +58,24 @@ public interface Logic {
      * Set the user prefs' GUI settings.
      */
     void setGuiSettings(GuiSettings guiSettings);
+
+    /**
+     * Returns the names of the Senior's assigned caregivers.
+     */
+    String getAssignedCaregiverName(Senior senior);
+
+    /**
+     * Returns the names of the Caregiver's assigned seniors.
+     */
+    List<String> getAssignedSeniorNames(Caregiver caregiver);
+
+    /**
+     * Returns list of all seniors.
+     */
+    ObservableList<Senior> getAllSeniorList();
+
+    /**
+     * Returns list of all caregivers.
+     */
+    ObservableList<Caregiver> getAllCaregiverList();
 }

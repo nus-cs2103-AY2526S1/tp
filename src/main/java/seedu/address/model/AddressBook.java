@@ -6,7 +6,9 @@ import java.util.List;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.person.Caregiver;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Senior;
 import seedu.address.model.person.UniquePersonList;
 
 /**
@@ -15,18 +17,10 @@ import seedu.address.model.person.UniquePersonList;
  */
 public class AddressBook implements ReadOnlyAddressBook {
 
-    private final UniquePersonList persons;
-
-    /*
-     * The 'unusual' code block below is a non-static initialization block, sometimes used to avoid duplication
-     * between constructors. See https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
-     *
-     * Note that non-static init blocks are not recommended to use. There are other ways to avoid duplication
-     *   among constructors.
-     */
-    {
-        persons = new UniquePersonList();
-    }
+    private final UniquePersonList<Senior> seniors;
+    private final UniquePersonList<Caregiver> caregivers;
+    private int seniorSeq = 0; // last assigned senior id (not next)
+    private int caregiverSeq = 0; // last assigned caregiver id (not next)
 
     public AddressBook() {}
 
@@ -38,14 +32,103 @@ public class AddressBook implements ReadOnlyAddressBook {
         resetData(toBeCopied);
     }
 
-    //// list overwrite operations
+    public int getSeniorSeq() {
+        return seniorSeq;
+    }
+
+    public int getCaregiverSeq() {
+        return caregiverSeq;
+    }
+
+    public void setSeniorSeq(int seq) {
+        if (seq < 0) {
+            seq = 0;
+        }
+        this.seniorSeq = seq;
+    }
+
+    public void setCaregiverSeq(int seq) {
+        if (seq < 0) {
+            seq = 0;
+        }
+        this.caregiverSeq = seq;
+    }
+
+    /** Returns next senior id by incrementing the sequence. */
+    public int nextSeniorId() {
+        seniorSeq += 1;
+        return seniorSeq;
+    }
+
+    /** Returns next caregiver id by incrementing the sequence. */
+    public int nextCaregiverId() {
+        caregiverSeq += 1;
+        return caregiverSeq;
+    }
+
+    /** Returns caregiver with matching id. */
+    public Caregiver getCaregiverWithId(Integer caregiverId) {
+        for (Caregiver caregiver: caregivers) {
+            int cid = caregiver.getId();
+            if (cid == caregiverId) {
+                return caregiver;
+            }
+        }
+        return null;
+    }
+
+    /** One-time recompute from existing data (for legacy files with no seq). */
+    public void recomputeSeqFromData() {
+        int seniorMax = 0;
+        int caregiverMax = 0;
+        for (Senior s : seniors) {
+            Integer sid = s.getId();
+            if (sid < 0) {
+                throw new IllegalArgumentException("Senior ID must be a positive integer.");
+            }
+            if (sid > seniorMax) {
+                seniorMax = sid;
+            }
+        }
+
+        for (Caregiver c : caregivers) {
+            int cid = c.getId();
+            if (cid < 0) {
+                throw new IllegalArgumentException("Caregiver ID must be a positive integer.");
+            }
+            if (cid > caregiverMax) {
+                caregiverMax = cid;
+            }
+        }
+        seniorSeq = Math.max(seniorSeq, seniorMax);
+        caregiverSeq = Math.max(caregiverSeq, caregiverMax);
+    }
+    /*
+     * The 'unusual' code block below is a non-static initialization block, sometimes used to avoid duplication
+     * between constructors. See https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
+     *
+     * Note that non-static init blocks are not recommended to use. There are other ways to avoid duplication
+     *   among constructors.
+     */
+    {
+        seniors = new UniquePersonList<Senior>();
+        caregivers = new UniquePersonList<Caregiver>();
+    }
 
     /**
      * Replaces the contents of the person list with {@code persons}.
      * {@code persons} must not contain duplicate persons.
      */
-    public void setPersons(List<Person> persons) {
-        this.persons.setPersons(persons);
+    public void setSeniors(List<Senior> persons) {
+        this.seniors.setPersons(persons);
+    }
+
+    /**
+     * Replaces the contents of the person list with {@code persons}.
+     * {@code persons} must not contain duplicate persons.
+     */
+    public void setCaregivers(List<Caregiver> persons) {
+        this.caregivers.setPersons(persons);
     }
 
     /**
@@ -54,7 +137,8 @@ public class AddressBook implements ReadOnlyAddressBook {
     public void resetData(ReadOnlyAddressBook newData) {
         requireNonNull(newData);
 
-        setPersons(newData.getPersonList());
+        setSeniors(newData.getSeniorList());
+        setCaregivers(newData.getCaregiverList());
     }
 
     //// person-level operations
@@ -64,15 +148,34 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     public boolean hasPerson(Person person) {
         requireNonNull(person);
-        return persons.contains(person);
+        return seniors.contains(person) || caregivers.contains(person);
     }
 
     /**
-     * Adds a person to the address book.
-     * The person must not already exist in the address book.
+     * Adds a senior to the address book.
+     * The senior must not already exist in the address book.
      */
-    public void addPerson(Person p) {
-        persons.add(p);
+    public void addSenior(Senior p) {
+        seniors.add(p);
+    }
+
+    /**
+     * Adds a caregiver to the address book.
+     * The caregiver must not already exist in the address book.
+     */
+    public void addCaregiver(Caregiver p) {
+        caregivers.add(p);
+    }
+
+    /**
+     * Replaces the given senior {@code target} in the list with {@code editedPerson}.
+     * {@code target} must exist in the address book.
+     * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
+     */
+    public void setSenior(Senior target, Senior editedPerson) {
+        requireNonNull(editedPerson);
+
+        seniors.setPerson(target, editedPerson);
     }
 
     /**
@@ -80,18 +183,26 @@ public class AddressBook implements ReadOnlyAddressBook {
      * {@code target} must exist in the address book.
      * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
      */
-    public void setPerson(Person target, Person editedPerson) {
+    public void setCaregiver(Caregiver target, Caregiver editedPerson) {
         requireNonNull(editedPerson);
 
-        persons.setPerson(target, editedPerson);
+        caregivers.setPerson(target, editedPerson);
     }
 
     /**
      * Removes {@code key} from this {@code AddressBook}.
      * {@code key} must exist in the address book.
      */
-    public void removePerson(Person key) {
-        persons.remove(key);
+    public void removeSeniors(Senior key) {
+        seniors.remove(key);
+    }
+
+    /**
+     * Removes {@code key} from this {@code AddressBook}.
+     * {@code key} must exist in the address book.
+     */
+    public void removeCaregiver(Caregiver key) {
+        caregivers.remove(key);
     }
 
     //// util methods
@@ -99,13 +210,19 @@ public class AddressBook implements ReadOnlyAddressBook {
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .add("persons", persons)
+                .add("seniors", seniors)
+                .add("caregivers", caregivers)
                 .toString();
     }
 
     @Override
-    public ObservableList<Person> getPersonList() {
-        return persons.asUnmodifiableObservableList();
+    public ObservableList<Senior> getSeniorList() {
+        return seniors.asUnmodifiableObservableList();
+    }
+
+    @Override
+    public ObservableList<Caregiver> getCaregiverList() {
+        return caregivers.asUnmodifiableObservableList();
     }
 
     @Override
@@ -120,11 +237,11 @@ public class AddressBook implements ReadOnlyAddressBook {
         }
 
         AddressBook otherAddressBook = (AddressBook) other;
-        return persons.equals(otherAddressBook.persons);
+        return seniors.equals(otherAddressBook.seniors) && caregivers.equals(otherAddressBook.caregivers);
     }
 
     @Override
     public int hashCode() {
-        return persons.hashCode();
+        return seniors.hashCode() + caregivers.hashCode();
     }
 }

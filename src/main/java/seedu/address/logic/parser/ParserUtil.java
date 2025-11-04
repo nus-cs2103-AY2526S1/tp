@@ -2,18 +2,14 @@ package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Locale;
 
-import seedu.address.commons.core.index.Index;
-import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Note;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.person.Tag;
 
 /**
  * Contains utility methods used for parsing strings in the various *Parser classes.
@@ -21,18 +17,36 @@ import seedu.address.model.tag.Tag;
 public class ParserUtil {
 
     public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
+    public static final String MESSAGE_EMPTY_INDEX = "Index cannot be empty.";
 
     /**
      * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
      * trimmed.
      * @throws ParseException if the specified index is invalid (not non-zero unsigned integer).
      */
-    public static Index parseIndex(String oneBasedIndex) throws ParseException {
-        String trimmedIndex = oneBasedIndex.trim();
-        if (!StringUtil.isNonZeroUnsignedInteger(trimmedIndex)) {
+    public static Integer parseIndex(String stringIndex) throws ParseException {
+        //String trimmedIndex = stringIndex.trim();
+        //return Integer.parseInt(trimmedIndex);
+        if (stringIndex == null) {
+            throw new ParseException(MESSAGE_EMPTY_INDEX);
+        }
+        String trimmed = stringIndex.trim();
+
+        if (trimmed.equals("")) {
+            throw new ParseException(MESSAGE_EMPTY_INDEX);
+        }
+
+        // only digits allowed (no spaces, signs, or letters)
+        if (!trimmed.matches("\\d+")) {
             throw new ParseException(MESSAGE_INVALID_INDEX);
         }
-        return Index.fromOneBased(Integer.parseInt(trimmedIndex));
+
+        try {
+            return Integer.parseInt(trimmed);
+        } catch (NumberFormatException e) {
+            // handles very large numbers outside int range
+            throw new ParseException("Index is too large.");
+        }
     }
 
     /**
@@ -81,21 +95,6 @@ public class ParserUtil {
     }
 
     /**
-     * Parses a {@code String email} into an {@code Email}.
-     * Leading and trailing whitespaces will be trimmed.
-     *
-     * @throws ParseException if the given {@code email} is invalid.
-     */
-    public static Email parseEmail(String email) throws ParseException {
-        requireNonNull(email);
-        String trimmedEmail = email.trim();
-        if (!Email.isValidEmail(trimmedEmail)) {
-            throw new ParseException(Email.MESSAGE_CONSTRAINTS);
-        }
-        return new Email(trimmedEmail);
-    }
-
-    /**
      * Parses a {@code String tag} into a {@code Tag}.
      * Leading and trailing whitespaces will be trimmed.
      *
@@ -111,14 +110,46 @@ public class ParserUtil {
     }
 
     /**
-     * Parses {@code Collection<String> tags} into a {@code Set<Tag>}.
+     * Parses a {@code String note} into a {@code Note}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code note} is invalid.
      */
-    public static Set<Tag> parseTags(Collection<String> tags) throws ParseException {
-        requireNonNull(tags);
-        final Set<Tag> tagSet = new HashSet<>();
-        for (String tagName : tags) {
-            tagSet.add(parseTag(tagName));
+    public static Note parseNote(String note) throws ParseException {
+        requireNonNull(note);
+        String trimmedNote = note.trim();
+        if (!Note.isValidNote(trimmedNote)) {
+            throw new ParseException(Note.MESSAGE_CONSTRAINTS); // fixed: was Address.MESSAGE_CONSTRAINTS
         }
-        return tagSet;
+        return new Note(trimmedNote);
+    }
+
+    // ----------------------------
+    // Senior/Caregiver helpers
+    // ----------------------------
+
+    /**
+     * Normalizes a risk tag into the canonical alphanumeric code used as a Tag value: HR | MR | LR.
+     * Accepts case-insensitive inputs: "High Risk"/"HR", "Medium Risk"/"MR", "Low Risk"/"LR".
+     */
+    public static Tag parseRiskTag(String raw) throws ParseException {
+        requireNonNull(raw);
+        String s = raw.trim().toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
+        switch (s) {
+        case "high risk":
+        case "hr":
+            return new Tag("HR");
+        case "medium risk":
+        case "mr":
+            return new Tag("MR");
+        case "low risk":
+        case "lr":
+            return new Tag("LR");
+        default:
+            throw new ParseException(
+                    "Invalid risk tag. "
+                    + "Risk tag must either be `High Risk` or `HR`, "
+                    + "`Medium Risk` or `MR`, or `Low Risk` or `LR`.");
+        }
     }
 }

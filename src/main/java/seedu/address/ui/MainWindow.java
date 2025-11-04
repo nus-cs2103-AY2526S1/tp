@@ -25,13 +25,18 @@ public class MainWindow extends UiPart<Stage> {
 
     private static final String FXML = "MainWindow.fxml";
 
+    // default size
+    private static final double MIN_WINDOW_WIDTH = 700;
+    private static final double MIN_WINDOW_HEIGHT = 600;
+
     private final Logger logger = LogsCenter.getLogger(getClass());
 
     private Stage primaryStage;
     private Logic logic;
 
     // Independent Ui parts residing in this Ui container
-    private PersonListPanel personListPanel;
+    private SeniorListPanel seniorListPanel;
+    private CaregiverListPanel caregiverListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -42,7 +47,10 @@ public class MainWindow extends UiPart<Stage> {
     private MenuItem helpMenuItem;
 
     @FXML
-    private StackPane personListPanelPlaceholder;
+    private StackPane seniorListPanelPlaceholder;
+
+    @FXML
+    private StackPane caregiverListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -110,8 +118,11 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        seniorListPanel = new SeniorListPanel(logic.getFilteredSeniorList(), logic.getFilteredCaregiverList(), logic);
+        caregiverListPanel = new CaregiverListPanel(
+                logic.getFilteredSeniorList(), logic.getFilteredCaregiverList(), logic);
+        seniorListPanelPlaceholder.getChildren().add(seniorListPanel.getRoot());
+        caregiverListPanelPlaceholder.getChildren().add(caregiverListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -127,8 +138,16 @@ public class MainWindow extends UiPart<Stage> {
      * Sets the default size based on {@code guiSettings}.
      */
     private void setWindowDefaultSize(GuiSettings guiSettings) {
-        primaryStage.setHeight(guiSettings.getWindowHeight());
-        primaryStage.setWidth(guiSettings.getWindowWidth());
+        // enforce minimums first
+        primaryStage.setMinWidth(MIN_WINDOW_WIDTH);
+        primaryStage.setMinHeight(MIN_WINDOW_HEIGHT);
+
+        // restore size but never smaller than the minimums
+        double w = Math.max(guiSettings.getWindowWidth(), MIN_WINDOW_WIDTH);
+        double h = Math.max(guiSettings.getWindowHeight(), MIN_WINDOW_HEIGHT);
+        primaryStage.setWidth(w);
+        primaryStage.setHeight(h);
+
         if (guiSettings.getWindowCoordinates() != null) {
             primaryStage.setX(guiSettings.getWindowCoordinates().getX());
             primaryStage.setY(guiSettings.getWindowCoordinates().getY());
@@ -163,8 +182,8 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
-    public PersonListPanel getPersonListPanel() {
-        return personListPanel;
+    public SeniorListPanel getSeniorListPanel() {
+        return seniorListPanel;
     }
 
     /**
