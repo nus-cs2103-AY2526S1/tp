@@ -2,12 +2,14 @@ package seedu.address.model;
 
 import static java.util.Objects.requireNonNull;
 
+import java.util.Comparator;
 import java.util.List;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.UniquePersonList;
+
 
 /**
  * Wraps all data at the address-book level
@@ -53,7 +55,6 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     public void resetData(ReadOnlyAddressBook newData) {
         requireNonNull(newData);
-
         setPersons(newData.getPersonList());
     }
 
@@ -82,7 +83,6 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     public void setPerson(Person target, Person editedPerson) {
         requireNonNull(editedPerson);
-
         persons.setPerson(target, editedPerson);
     }
 
@@ -90,8 +90,18 @@ public class AddressBook implements ReadOnlyAddressBook {
      * Removes {@code key} from this {@code AddressBook}.
      * {@code key} must exist in the address book.
      */
+
     public void removePerson(Person key) {
         persons.remove(key);
+    }
+
+    /**
+     * Sort the persons list using given {@link Comparator}
+     * @param comparator the comparator used to order the {@link Person} elements
+     */
+    public void sortPersons(Comparator<? super Person> comparator) {
+        requireNonNull(comparator);
+        persons.sort(comparator);
     }
 
     //// util methods
@@ -114,13 +124,18 @@ public class AddressBook implements ReadOnlyAddressBook {
             return true;
         }
 
-        // instanceof handles nulls
-        if (!(other instanceof AddressBook)) {
-            return false;
+        if (other instanceof AddressBook) {
+            AddressBook o = (AddressBook) other;
+            return this.persons.equals(o.persons);
         }
 
-        AddressBook otherAddressBook = (AddressBook) other;
-        return persons.equals(otherAddressBook.persons);
+        if (other instanceof ReadOnlyAddressBook) {
+            AddressBook o = new AddressBook((ReadOnlyAddressBook) other);
+            return this.persons.equals(o.persons);
+        }
+
+
+        return false;
     }
 
     @Override

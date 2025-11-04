@@ -8,6 +8,10 @@ plugins {
 
 mainClassName = 'seedu.address.Main'
 
+run {
+    enableAssertions = true
+}
+
 sourceCompatibility = JavaVersion.VERSION_17
 targetCompatibility = JavaVersion.VERSION_17
 
@@ -66,7 +70,11 @@ dependencies {
 }
 
 shadowJar {
-    archiveFileName = 'addressbook.jar'
+    archiveFileName = 'MediSaveContact.jar'
+}
+
+run {
+    enableAssertions = true
 }
 
 defaultTasks 'clean', 'test'

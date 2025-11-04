@@ -3,13 +3,15 @@ package seedu.address.logic.commands;
 import static java.util.Objects.requireNonNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.ALICE;
+import static seedu.address.testutil.TypicalPatients.ALICE;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -22,8 +24,10 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.person.Patient;
 import seedu.address.model.person.Person;
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.PatientBuilder;
+
 
 public class AddCommandTest {
 
@@ -35,28 +39,49 @@ public class AddCommandTest {
     @Test
     public void execute_personAcceptedByModel_addSuccessful() throws Exception {
         ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
-        Person validPerson = new PersonBuilder().build();
+        Patient validPatient = new PatientBuilder().build();
 
-        CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
+        CommandResult commandResult = new AddCommand(validPatient).execute(modelStub);
 
-        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
+        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPatient)),
                 commandResult.getFeedbackToUser());
-        assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+        assertEquals(Arrays.asList(validPatient), modelStub.personsAdded);
     }
 
     @Test
     public void execute_duplicatePerson_throwsCommandException() {
-        Person validPerson = new PersonBuilder().build();
-        AddCommand addCommand = new AddCommand(validPerson);
-        ModelStub modelStub = new ModelStubWithPerson(validPerson);
+        Patient validPatient = new PatientBuilder().build();
+        AddCommand addCommand = new AddCommand(validPatient);
+        ModelStub modelStub = new ModelStubWithPerson(validPatient);
 
         assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
     }
 
     @Test
+    public void execute_careTakerAlreadyExists_throwsCommandException() {
+        Patient patientClashesWithCaretaker = new PatientBuilder()
+                .withName("Smolder Poulder")
+                .withPhone("85355255")
+                .withAddress("123, Jurong West Ave 6, #08-123")
+                .build();
+
+        AddCommand addCommand = new AddCommand(patientClashesWithCaretaker);
+
+        ModelStub modelStub = new ModelStubCaretakerExists(patientClashesWithCaretaker);
+
+        assertThrows(CommandException.class,
+                AddCommand.MESSAGE_CARETAKER_ALREADY_EXISTS, () -> addCommand.execute(modelStub));
+
+
+
+    }
+
+
+
+    @Test
     public void equals() {
-        Person alice = new PersonBuilder().withName("Alice").build();
-        Person bob = new PersonBuilder().withName("Bob").build();
+        Patient alice = new PatientBuilder().withName("Alice").build();
+        Patient bob = new PatientBuilder().withName("Bob").build();
         AddCommand addAliceCommand = new AddCommand(alice);
         AddCommand addBobCommand = new AddCommand(bob);
 
@@ -71,7 +96,7 @@ public class AddCommandTest {
         assertFalse(addAliceCommand.equals(1));
 
         // null -> returns false
-        assertFalse(addAliceCommand.equals(null));
+        assertNotEquals(null, addAliceCommand);
 
         // different person -> returns false
         assertFalse(addAliceCommand.equals(addBobCommand));
@@ -157,6 +182,45 @@ public class AddCommandTest {
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
         }
+
+        @Override
+        public boolean hasAppointment(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public seedu.address.model.person.Patient addAppointment(Person person, String date, String time,
+                seedu.address.model.person.Note desc) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void undo() {
+            throw new AssertionError("This method should not be called");
+        }
+
+        @Override
+        public boolean canUndo() {
+            throw new AssertionError("This method should not be called");
+        }
+
+
+        @Override
+        public void sortPersons(Comparator<? super Person> c) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public int getSize() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean existAsCaretaker(Person p) {
+            return false;
+        }
+
+
     }
 
     /**
@@ -199,6 +263,26 @@ public class AddCommandTest {
         public ReadOnlyAddressBook getAddressBook() {
             return new AddressBook();
         }
+    }
+
+    private class ModelStubCaretakerExists extends ModelStub {
+        private final Person probe;
+
+        ModelStubCaretakerExists(Person probe) {
+            requireNonNull(probe);
+            this.probe = probe;
+        }
+
+        @Override
+        public boolean hasPerson(Person person) {
+            return false;
+        }
+
+        @Override
+        public boolean existAsCaretaker(Person p) {
+            return p.isSamePerson(probe);
+        }
+
     }
 
 }

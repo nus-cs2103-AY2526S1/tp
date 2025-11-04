@@ -1,12 +1,11 @@
 package seedu.address.ui;
 
-import java.util.Comparator;
-
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import seedu.address.model.person.Patient;
 import seedu.address.model.person.Person;
 
 /**
@@ -27,8 +26,6 @@ public class PersonCard extends UiPart<Region> {
     public final Person person;
 
     @FXML
-    private HBox cardPane;
-    @FXML
     private Label name;
     @FXML
     private Label id;
@@ -37,7 +34,22 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label address;
     @FXML
-    private Label email;
+    private VBox notesContainer;
+    @FXML
+    private VBox appointmentContainer;
+    @FXML
+    private VBox caretakerBox;
+    @FXML
+    private VBox caretakerContainer;
+    @FXML
+    private Label caretakerName;
+    @FXML
+    private Label caretakerPhone;
+    @FXML
+    private Label caretakerAddress;
+    @FXML
+    private Label caretakerRelationship;
+
     @FXML
     private FlowPane tags;
 
@@ -51,9 +63,102 @@ public class PersonCard extends UiPart<Region> {
         name.setText(person.getName().fullName);
         phone.setText(person.getPhone().value);
         address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
-        person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+        if (person instanceof Patient patient) {
+            // Set notes for patients
+            if (!patient.getNotes().isEmpty()) {
+                notesContainer.setVisible(true);
+                notesContainer.setManaged(true);
+                notesContainer.getChildren().clear();
+                var notes = patient.getNotes();
+
+                for (int i = 0; i < notes.size(); i++) {
+                    Label num = new Label((i + 1) + ".");
+                    num.getStyleClass().addAll("cell_small_label", "list-index");
+                    num.setMinWidth(24); // fixed width so columns align
+                    num.setAlignment(javafx.geometry.Pos.TOP_RIGHT);
+
+                    Label txt = new Label(notes.get(i).toString());
+                    txt.getStyleClass().add("cell_small_label");
+                    txt.setWrapText(true);
+
+                    javafx.scene.layout.HBox row = new javafx.scene.layout.HBox(6, num, txt);
+                    notesContainer.getChildren().add(row);
+                }
+            } else {
+                notesContainer.setVisible(false);
+                notesContainer.setManaged(false);
+            }
+            // Set appointment for patients
+            if (!patient.getAppointment().isEmpty()) {
+                appointmentContainer.setVisible(true);
+                appointmentContainer.setManaged(true);
+                appointmentContainer.getChildren().clear();
+                var appts = patient.getAppointment();
+
+                for (int i = 0; i < appts.size(); i++) {
+                    Label num = new Label((i + 1) + ".");
+                    num.getStyleClass().addAll("cell_small_label", "list-index");
+                    num.setMinWidth(24); // fixed width so columns align
+                    num.setAlignment(javafx.geometry.Pos.TOP_RIGHT);
+
+                    Label txt = new Label(appts.get(i).toString());
+                    txt.getStyleClass().add("cell_small_label");
+                    txt.setWrapText(true);
+
+                    javafx.scene.layout.HBox row = new javafx.scene.layout.HBox(6, num, txt);
+                    appointmentContainer.getChildren().add(row);
+                }
+
+            } else {
+                appointmentContainer.setVisible(false);
+                appointmentContainer.setManaged(false);
+            }
+
+            if (patient.getCaretaker() != null) {
+                caretakerBox.setVisible(true);
+                caretakerBox.setManaged(true);
+
+                var caretaker = patient.getCaretaker();
+
+                caretakerName.setText(caretaker.getName().fullName);
+                caretakerPhone.setText(caretaker.getPhone().value);
+                caretakerAddress.setText(caretaker.getAddress().value);
+                caretakerRelationship.setText(caretaker.getRelationship().value);
+            } else {
+                caretakerBox.setVisible(false);
+                caretakerBox.setManaged(false);
+            }
+
+            tags.getChildren().clear();
+
+            patient.getTag().ifPresent(tag -> {
+                Label tagLabel = new Label(tag.tagName.toUpperCase());
+                tagLabel.getStyleClass().add("tag"); // base pill style
+
+                switch (tag.tagName.toLowerCase()) {
+                case "high":
+                    tagLabel.getStyleClass().add("tag-high");
+                    break;
+
+                case "medium":
+                    tagLabel.getStyleClass().add("tag-medium");
+                    break;
+
+                case "low":
+                    tagLabel.getStyleClass().add("tag-low");
+                    break;
+
+                default:
+                    tagLabel.getStyleClass().add("tag-default"); // optional
+                }
+                tags.getChildren().add(tagLabel);
+            });
+        } else {
+            // For non-patients, hide notes and appointment
+            notesContainer.setVisible(false);
+            notesContainer.setManaged(false);
+            appointmentContainer.setVisible(false);
+            appointmentContainer.setManaged(false);
+        }
     }
 }

@@ -10,12 +10,34 @@ UniqueTagList -[hidden]down- UniquePersonList
 UniqueTagList -[hidden]down- UniquePersonList
 
 UniqueTagList -right-> "*" Tag
-UniquePersonList -right-> Person
+UniquePersonList -right-> "*" Person
 
 Person -up-> "*" Tag
 
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+abstract class Person {
+}
+
+class Patient {
+}
+
+class Caretaker {
+}
+
+Person <|-- Patient
+Person <|-- Caretaker
+
+Person *--> "1" Name
+Person *--> "1" Phone
+Person *--> "1" Address
+
+Patient *--> "*" Note
+Patient *--> "*" Appointment
+Patient *--> "0..1" Caretaker
+
+Caretaker *--> "1" Relationship
+
+class VersionedAddressBook {
+}
+VersionedAddressBook --right-> "1" AddressBook
+
 @enduml

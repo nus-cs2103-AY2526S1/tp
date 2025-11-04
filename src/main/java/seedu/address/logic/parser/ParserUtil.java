@@ -10,10 +10,13 @@ import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Note;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Relationship;
 import seedu.address.model.tag.Tag;
+
+
 
 /**
  * Contains utility methods used for parsing strings in the various *Parser classes.
@@ -44,8 +47,11 @@ public class ParserUtil {
     public static Name parseName(String name) throws ParseException {
         requireNonNull(name);
         String trimmedName = name.trim();
+        if (name.isEmpty()) {
+            throw new ParseException(Name.BLANK_NAME);
+        }
         if (!Name.isValidName(trimmedName)) {
-            throw new ParseException(Name.MESSAGE_CONSTRAINTS);
+            throw new ParseException(Name.INVALID_CHARS);
         }
         return new Name(trimmedName);
     }
@@ -59,8 +65,14 @@ public class ParserUtil {
     public static Phone parsePhone(String phone) throws ParseException {
         requireNonNull(phone);
         String trimmedPhone = phone.trim();
+        if (phone.isEmpty()) {
+            throw new ParseException(Phone.BLANK_PHONE);
+        }
+        if (phone.length() < 3 || phone.length() > 15) {
+            throw new ParseException(Phone.LENGTH_CONSTRAINTS);
+        }
         if (!Phone.isValidPhone(trimmedPhone)) {
-            throw new ParseException(Phone.MESSAGE_CONSTRAINTS);
+            throw new ParseException(Phone.INVALID_DIGITS);
         }
         return new Phone(trimmedPhone);
     }
@@ -75,24 +87,26 @@ public class ParserUtil {
         requireNonNull(address);
         String trimmedAddress = address.trim();
         if (!Address.isValidAddress(trimmedAddress)) {
-            throw new ParseException(Address.MESSAGE_CONSTRAINTS);
+            throw new ParseException(Address.BLANK_ADDRESS);
         }
+
         return new Address(trimmedAddress);
     }
 
     /**
-     * Parses a {@code String email} into an {@code Email}.
+     * Parses a {@code String relationship} into an {@code Relationship}.
      * Leading and trailing whitespaces will be trimmed.
      *
-     * @throws ParseException if the given {@code email} is invalid.
+     * @throws ParseException if the given {@code relationship} is invalid.
      */
-    public static Email parseEmail(String email) throws ParseException {
-        requireNonNull(email);
-        String trimmedEmail = email.trim();
-        if (!Email.isValidEmail(trimmedEmail)) {
-            throw new ParseException(Email.MESSAGE_CONSTRAINTS);
+    public static Relationship parseRelationship(String relationship) throws ParseException {
+        requireNonNull(relationship);
+        String trimmedRelationship = relationship.trim();
+        if (!Relationship.isValidRelationship(trimmedRelationship)) {
+            throw new ParseException(Relationship.BLANK_RELATIONSHIP);
         }
-        return new Email(trimmedEmail);
+
+        return new Relationship(trimmedRelationship);
     }
 
     /**
@@ -108,6 +122,47 @@ public class ParserUtil {
             throw new ParseException(Tag.MESSAGE_CONSTRAINTS);
         }
         return new Tag(trimmedTag);
+    }
+
+    /**
+     * Parses a {@code String date} into a {@code String}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     */
+    public static String parseDate(String date) throws ParseException {
+        requireNonNull(date);
+        String trimmedDate = date.trim();
+        return trimmedDate;
+    }
+
+    /**
+     * Parses a {@code String time} into a {@code String}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     */
+    public static String parseTime(String time) throws ParseException {
+        requireNonNull(time);
+        String trimmedTime = time.trim();
+        return trimmedTime;
+    }
+
+    /**
+     * Parses a {@code String note} into a {@code Note}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code note} is invalid.
+     */
+    public static Note parseNote(String note) throws ParseException {
+        requireNonNull(note);
+        String trimmedNote = note.trim();
+        if (!Note.isValidNote(trimmedNote)) {
+            if (trimmedNote.length() > Note.MAX_LENGTH) {
+                throw new ParseException(Note.MESSAGE_LENGTH_CONSTRAINTS);
+            } else {
+                throw new ParseException(Note.MESSAGE_CONSTRAINTS);
+            }
+        }
+        return new Note(trimmedNote);
     }
 
     /**
