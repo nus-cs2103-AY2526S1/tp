@@ -15,24 +15,35 @@ import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Company;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.product.Product;
 
 public class ParserUtilTest {
     private static final String INVALID_NAME = "R@chel";
     private static final String INVALID_PHONE = "+651234";
     private static final String INVALID_ADDRESS = " ";
+    private static final String INVALID_COMPANY = "M@crO50ft";
     private static final String INVALID_EMAIL = "example.com";
-    private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_PRODUCT = "#Socks";
 
     private static final String VALID_NAME = "Rachel Walker";
-    private static final String VALID_PHONE = "123456";
+    private static final String VALID_PHONE = "82345678";
     private static final String VALID_ADDRESS = "123 Main Street #0505";
+    private static final String VALID_COMPANY = "Microsoft";
+    private static final String VALID_COMPANY_MULITPLE_WORDS = "National University of Singapore";
     private static final String VALID_EMAIL = "rachel@example.com";
-    private static final String VALID_TAG_1 = "friend";
-    private static final String VALID_TAG_2 = "neighbour";
+    private static final String VALID_PRODUCT_1 = "Socks";
+    private static final String VALID_PRODUCT_2 = "Cheese";
+    private static final String VALID_PRODUCT_3 = "Cake";
+    private static final String VALID_PRODUCT_4 = "Sweets";
+    private static final String VALID_PRODUCT_MULTIPLE_WORDS = "Blue Cheese";
+    private static final String VALID_NAME_EXTRA_WHITESPACE = "Rachel       Walker";
+    private static final String VALID_ADDRESS_EXTRA_WHITESPACE = "123     Main  Street    #0505";
+    private static final String VALID_COMPANY_EXTRA_WHITESPACE = "National   University    of      Singapore";
+    private static final String VALID_PRODUCT_EXTRA_WHITESPACE = "Blue    Cheese";
 
     private static final String WHITESPACE = " \t\r\n";
 
@@ -43,8 +54,8 @@ public class ParserUtilTest {
 
     @Test
     public void parseIndex_outOfRangeInput_throwsParseException() {
-        assertThrows(ParseException.class, MESSAGE_INVALID_INDEX, ()
-            -> ParserUtil.parseIndex(Long.toString(Integer.MAX_VALUE + 1)));
+        assertThrows(ParseException.class, MESSAGE_INVALID_INDEX, () ->
+            ParserUtil.parseIndex(Long.toString(Integer.MAX_VALUE + 1)));
     }
 
     @Test
@@ -80,6 +91,17 @@ public class ParserUtilTest {
     }
 
     @Test
+    public void parseName_extraWhitespace_returnsTrimmedName() throws Exception {
+        // Whitespaces between first and last name
+        Name expectedName = new Name(VALID_NAME);
+        assertEquals(expectedName, ParserUtil.parseName(VALID_NAME_EXTRA_WHITESPACE));
+
+        // Additional leading and trailing whitespaces
+        String nameWithWhitespace = WHITESPACE + VALID_NAME_EXTRA_WHITESPACE + WHITESPACE;
+        assertEquals(expectedName, ParserUtil.parseName(nameWithWhitespace));
+    }
+
+    @Test
     public void parsePhone_null_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> ParserUtil.parsePhone((String) null));
     }
@@ -103,6 +125,40 @@ public class ParserUtilTest {
     }
 
     @Test
+    public void parseCompany_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseCompany((String) null));
+    }
+
+    @Test
+    public void parseCompany_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseCompany(INVALID_COMPANY));
+    }
+
+    @Test
+    public void parseCompany_validValueWithoutWhitespace_returnsCompany() throws Exception {
+        Company expectedCompany = new Company(VALID_NAME);
+        assertEquals(expectedCompany, ParserUtil.parseCompany(VALID_NAME));
+    }
+
+    @Test
+    public void parseCompany_validValueWithWhitespace_returnsTrimmedCompany() throws Exception {
+        String companyWithWhitespace = WHITESPACE + VALID_COMPANY + WHITESPACE;
+        Company expectedCompany = new Company(VALID_COMPANY);
+        assertEquals(expectedCompany, ParserUtil.parseCompany(companyWithWhitespace));
+    }
+
+    @Test
+    public void parseCompany_extraWhitespace_returnsTrimmedCompany() throws Exception {
+        // Whitespaces between different words
+        Company expectedCompany = new Company(VALID_COMPANY_MULITPLE_WORDS);
+        assertEquals(expectedCompany, ParserUtil.parseCompany(VALID_COMPANY_EXTRA_WHITESPACE));
+
+        // Additional leading and trailing whitespaces
+        String companyWithWhitespace = WHITESPACE + VALID_COMPANY_EXTRA_WHITESPACE + WHITESPACE;
+        assertEquals(expectedCompany, ParserUtil.parseCompany(companyWithWhitespace));
+    }
+
+    @Test
     public void parseAddress_null_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> ParserUtil.parseAddress((String) null));
     }
@@ -122,6 +178,17 @@ public class ParserUtilTest {
     public void parseAddress_validValueWithWhitespace_returnsTrimmedAddress() throws Exception {
         String addressWithWhitespace = WHITESPACE + VALID_ADDRESS + WHITESPACE;
         Address expectedAddress = new Address(VALID_ADDRESS);
+        assertEquals(expectedAddress, ParserUtil.parseAddress(addressWithWhitespace));
+    }
+
+    @Test
+    public void parseAddress_extraWhitespace_returnsTrimmedAddress() throws Exception {
+        // Whitespaces between different words
+        Address expectedAddress = new Address(VALID_ADDRESS);
+        assertEquals(expectedAddress, ParserUtil.parseAddress(VALID_ADDRESS_EXTRA_WHITESPACE));
+
+        // Additional leading and trailing whitespaces
+        String addressWithWhitespace = WHITESPACE + VALID_ADDRESS_EXTRA_WHITESPACE + WHITESPACE;
         assertEquals(expectedAddress, ParserUtil.parseAddress(addressWithWhitespace));
     }
 
@@ -149,48 +216,69 @@ public class ParserUtilTest {
     }
 
     @Test
-    public void parseTag_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> ParserUtil.parseTag(null));
+    public void parseProduct_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseProduct(null));
     }
 
     @Test
-    public void parseTag_invalidValue_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parseTag(INVALID_TAG));
+    public void parseProduct_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseProduct(INVALID_PRODUCT));
     }
 
     @Test
-    public void parseTag_validValueWithoutWhitespace_returnsTag() throws Exception {
-        Tag expectedTag = new Tag(VALID_TAG_1);
-        assertEquals(expectedTag, ParserUtil.parseTag(VALID_TAG_1));
+    public void parseProduct_validValueWithoutWhitespace_returnsProduct() throws Exception {
+        Product expectedProduct = new Product(VALID_PRODUCT_1);
+        assertEquals(expectedProduct, ParserUtil.parseProduct(VALID_PRODUCT_1));
     }
 
     @Test
-    public void parseTag_validValueWithWhitespace_returnsTrimmedTag() throws Exception {
-        String tagWithWhitespace = WHITESPACE + VALID_TAG_1 + WHITESPACE;
-        Tag expectedTag = new Tag(VALID_TAG_1);
-        assertEquals(expectedTag, ParserUtil.parseTag(tagWithWhitespace));
+    public void parseProduct_validValueWithWhitespace_returnsTrimmedProduct() throws Exception {
+        String productWithWhitespace = WHITESPACE + VALID_PRODUCT_1 + WHITESPACE;
+        Product expectedProduct = new Product(VALID_PRODUCT_1);
+        assertEquals(expectedProduct, ParserUtil.parseProduct(productWithWhitespace));
     }
 
     @Test
-    public void parseTags_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> ParserUtil.parseTags(null));
+    public void parseProduct_extraWhitespace_returnsTrimmedProduct() throws Exception {
+        // Whitespaces between different words
+        Product expectedProduct = new Product(VALID_PRODUCT_MULTIPLE_WORDS);
+        assertEquals(expectedProduct, ParserUtil.parseProduct(VALID_PRODUCT_EXTRA_WHITESPACE));
+
+        // Additional leading and trailing whitespaces
+        String productWithWhitespace = WHITESPACE + VALID_PRODUCT_EXTRA_WHITESPACE + WHITESPACE;
+        assertEquals(expectedProduct, ParserUtil.parseProduct(productWithWhitespace));
     }
 
     @Test
-    public void parseTags_collectionWithInvalidTags_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parseTags(Arrays.asList(VALID_TAG_1, INVALID_TAG)));
+    public void parseProducts_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseProducts(null));
     }
 
     @Test
-    public void parseTags_emptyCollection_returnsEmptySet() throws Exception {
-        assertTrue(ParserUtil.parseTags(Collections.emptyList()).isEmpty());
+    public void parseProducts_collectionWithInvalidProducts_throwsParseException() {
+        assertThrows(ParseException.class, () ->
+            ParserUtil.parseProducts(Arrays.asList(VALID_PRODUCT_1, INVALID_PRODUCT)));
     }
 
     @Test
-    public void parseTags_collectionWithValidTags_returnsTagSet() throws Exception {
-        Set<Tag> actualTagSet = ParserUtil.parseTags(Arrays.asList(VALID_TAG_1, VALID_TAG_2));
-        Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
+    public void parseProducts_emptyCollection_returnsEmptySet() throws Exception {
+        assertTrue(ParserUtil.parseProducts(Collections.emptyList()).isEmpty());
+    }
 
-        assertEquals(expectedTagSet, actualTagSet);
+    @Test
+    public void parseProducts_collectionWithValidProducts_returnsProductSet() throws Exception {
+        Set<Product> twoProductList = ParserUtil.parseProducts(Arrays.asList(VALID_PRODUCT_1, VALID_PRODUCT_2));
+        Set<Product> expectedTwoProductList = new HashSet<>(
+                Arrays.asList(new Product(VALID_PRODUCT_1), new Product(VALID_PRODUCT_2)));
+
+        assertEquals(expectedTwoProductList, twoProductList);
+
+        Set<Product> fourProductList = ParserUtil.parseProducts(Arrays.asList(
+                VALID_PRODUCT_3, VALID_PRODUCT_1, VALID_PRODUCT_2, VALID_PRODUCT_4));
+        Set<Product> expectedFourProductList = new HashSet<>(
+                Arrays.asList(new Product(VALID_PRODUCT_3), new Product(VALID_PRODUCT_1),
+                        new Product(VALID_PRODUCT_2), new Product(VALID_PRODUCT_4)));
+
+        assertEquals(expectedFourProductList, fourProductList);
     }
 }

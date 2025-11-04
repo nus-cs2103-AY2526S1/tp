@@ -8,33 +8,39 @@ import java.util.Objects;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.product.Product;
 
 /**
- * Represents a Person in the address book.
- * Guarantees: details are present and not null, field values are validated, immutable.
+ * Represents a Person in ClientHub.
+ * Guarantees: details are present and not null, field values are validated,
+ * immutable.
  */
 public class Person {
 
     // Identity fields
     private final Name name;
     private final Phone phone;
-    private final Email email;
 
     // Data fields
+    private final Company company;
+    private final Email email;
     private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    private final Status status;
+    private final Set<Product> products = new HashSet<>();
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Company company, Email email, Address address, Status status,
+            Set<Product> products) {
+        requireAllNonNull(name, phone, company, email, address, status, products);
         this.name = name;
         this.phone = phone;
+        this.company = company;
         this.email = email;
         this.address = address;
-        this.tags.addAll(tags);
+        this.status = status;
+        this.products.addAll(products);
     }
 
     public Name getName() {
@@ -45,6 +51,10 @@ public class Person {
         return phone;
     }
 
+    public Company getCompany() {
+        return company;
+    }
+
     public Email getEmail() {
         return email;
     }
@@ -53,16 +63,21 @@ public class Person {
         return address;
     }
 
-    /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
-     * if modification is attempted.
-     */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    public Status getStatus() {
+        return status;
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns an immutable product set, which throws
+     * {@code UnsupportedOperationException}
+     * if modification is attempted.
+     */
+    public Set<Product> getProducts() {
+        return Collections.unmodifiableSet(products);
+    }
+
+    /**
+     * Returns true if both persons have the same name and same phone number.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +86,8 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getName().toString().equalsIgnoreCase(getName().toString())
+                && otherPerson.getPhone().equals(getPhone());
     }
 
     /**
@@ -92,15 +108,17 @@ public class Person {
         Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
+                && company.equals(otherPerson.company)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && status.equals(otherPerson.status)
+                && products.equals(otherPerson.products);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, company, email, address, status, products);
     }
 
     @Override
@@ -108,9 +126,11 @@ public class Person {
         return new ToStringBuilder(this)
                 .add("name", name)
                 .add("phone", phone)
+                .add("company", company)
                 .add("email", email)
                 .add("address", address)
-                .add("tags", tags)
+                .add("status", status)
+                .add("products", products)
                 .toString();
     }
 

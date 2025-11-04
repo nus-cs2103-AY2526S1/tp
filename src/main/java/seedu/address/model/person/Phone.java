@@ -4,15 +4,15 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
 
 /**
- * Represents a Person's phone number in the address book.
+ * Represents a Person's phone number in ClientHub.
  * Guarantees: immutable; is valid as declared in {@link #isValidPhone(String)}
  */
 public class Phone {
 
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Phone numbers should be valid Singapore phone numbers, without country code.";
+    public static final String VALIDATION_REGEX = "^[3689]\\d{7}$";
     public final String value;
 
     /**
@@ -23,6 +23,8 @@ public class Phone {
     public Phone(String phone) {
         requireNonNull(phone);
         checkArgument(isValidPhone(phone), MESSAGE_CONSTRAINTS);
+        assert phone.startsWith("3") || phone.startsWith("6") || phone.startsWith("8") || phone.startsWith("9")
+                : "phone should start with '3', '6', '8', or '9'";
         value = phone;
     }
 
