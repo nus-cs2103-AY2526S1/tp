@@ -29,49 +29,43 @@ public class EmailTest {
         assertFalse(Email.isValidEmail(" ")); // spaces only
 
         // missing parts
-        assertFalse(Email.isValidEmail("@example.com")); // missing local part
-        assertFalse(Email.isValidEmail("peterjackexample.com")); // missing '@' symbol
-        assertFalse(Email.isValidEmail("peterjack@")); // missing domain name
+        assertFalse(Email.isValidEmail("")); // missing local part
+        assertFalse(Email.isValidEmail("e1234567u.nus.edu")); // missing '@' symbol
+        assertFalse(Email.isValidEmail("e1234567@")); // missing domain name
 
         // invalid parts
-        assertFalse(Email.isValidEmail("peterjack@-")); // invalid domain name
-        assertFalse(Email.isValidEmail("peterjack@exam_ple.com")); // underscore in domain name
-        assertFalse(Email.isValidEmail("peter jack@example.com")); // spaces in local part
-        assertFalse(Email.isValidEmail("peterjack@exam ple.com")); // spaces in domain name
-        assertFalse(Email.isValidEmail(" peterjack@example.com")); // leading space
-        assertFalse(Email.isValidEmail("peterjack@example.com ")); // trailing space
-        assertFalse(Email.isValidEmail("peterjack@@example.com")); // double '@' symbol
-        assertFalse(Email.isValidEmail("peter@jack@example.com")); // '@' symbol in local part
-        assertFalse(Email.isValidEmail("-peterjack@example.com")); // local part starts with a hyphen
-        assertFalse(Email.isValidEmail("peterjack-@example.com")); // local part ends with a hyphen
-        assertFalse(Email.isValidEmail("peter..jack@example.com")); // local part has two consecutive periods
-        assertFalse(Email.isValidEmail("peterjack@example@com")); // '@' symbol in domain name
-        assertFalse(Email.isValidEmail("peterjack@.example.com")); // domain name starts with a period
-        assertFalse(Email.isValidEmail("peterjack@example.com.")); // domain name ends with a period
-        assertFalse(Email.isValidEmail("peterjack@-example.com")); // domain name starts with a hyphen
-        assertFalse(Email.isValidEmail("peterjack@example.com-")); // domain name ends with a hyphen
-        assertFalse(Email.isValidEmail("peterjack@example.c")); // top level domain has less than two chars
+        assertFalse(Email.isValidEmail("e1234567@-")); // invalid domain name
+        assertFalse(Email.isValidEmail("e1234567@u_.nus.edu")); // underscore in domain name
+        assertFalse(Email.isValidEmail("e123 4567")); // spaces in local part
+        assertFalse(Email.isValidEmail("e1234567@u.nu s.edu")); // spaces in domain name
+        assertFalse(Email.isValidEmail(" e1234567")); // leading space
+        assertFalse(Email.isValidEmail("e1234567 ")); // trailing space
+        assertFalse(Email.isValidEmail("e1234567@")); // double '@' symbol
+        assertFalse(Email.isValidEmail("e1234@567")); // '@' symbol in local part
+        assertFalse(Email.isValidEmail("-e1234567")); // local part starts with a hyphen
+        assertFalse(Email.isValidEmail("e1234567-")); // local part ends with a hyphen
+        assertFalse(Email.isValidEmail("e1234..567")); // local part has two consecutive periods
+        assertFalse(Email.isValidEmail("e1234567@u.nus@edu")); // '@' symbol in domain name
+        assertFalse(Email.isValidEmail("e1234567@.nus.edu")); // domain name starts with a period
+        assertFalse(Email.isValidEmail("e1234567.")); // domain name ends with a period
+        assertFalse(Email.isValidEmail("e1234567@-u.nus.edu")); // domain name starts with a hyphen
+        assertFalse(Email.isValidEmail("e1234567-")); // domain name ends with a hyphen
+        assertFalse(Email.isValidEmail("e1234567@u.nus.e")); // top level domain has less than two chars
+        assertFalse(Email.isValidEmail("e12345678")); // more than 7 digit
+        assertFalse(Email.isValidEmail("a1234567")); // start with a
+        assertFalse(Email.isValidEmail("E1234567")); // start with capital E
+        assertFalse(Email.isValidEmail("E1234567")); // domain name with all cap
 
         // valid email
-        assertTrue(Email.isValidEmail("PeterJack_1190@example.com")); // underscore in local part
-        assertTrue(Email.isValidEmail("PeterJack.1190@example.com")); // period in local part
-        assertTrue(Email.isValidEmail("PeterJack+1190@example.com")); // '+' symbol in local part
-        assertTrue(Email.isValidEmail("PeterJack-1190@example.com")); // hyphen in local part
-        assertTrue(Email.isValidEmail("a@bc")); // minimal
-        assertTrue(Email.isValidEmail("test@localhost")); // alphabets only
-        assertTrue(Email.isValidEmail("123@145")); // numeric local part and domain name
-        assertTrue(Email.isValidEmail("a1+be.d@example1.com")); // mixture of alphanumeric and special characters
-        assertTrue(Email.isValidEmail("peter_jack@very-very-very-long-example.com")); // long domain name
-        assertTrue(Email.isValidEmail("if.you.dream.it_you.can.do.it@example.com")); // long local part
-        assertTrue(Email.isValidEmail("e1234567@u.nus.edu")); // more than one period in domain
+        assertTrue(Email.isValidEmail("e1234567")); // standard
     }
 
     @Test
     public void equals() {
-        Email email = new Email("valid@email");
+        Email email = new Email("e1234567");
 
         // same values -> returns true
-        assertTrue(email.equals(new Email("valid@email")));
+        assertTrue(email.equals(new Email("e1234567")));
 
         // same object -> returns true
         assertTrue(email.equals(email));
@@ -83,6 +77,6 @@ public class EmailTest {
         assertFalse(email.equals(5.0f));
 
         // different values -> returns false
-        assertFalse(email.equals(new Email("other.valid@email")));
+        assertFalse(email.equals(new Email("e1234557")));
     }
 }

@@ -5,6 +5,7 @@ import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -46,6 +47,21 @@ public class UniquePersonList implements Iterable<Person> {
             throw new DuplicatePersonException();
         }
         internalList.add(toAdd);
+    }
+
+    /**
+     * Returns the size of the list
+     */
+    public int size() {
+        return internalList.size();
+    }
+
+    /**
+     * Gets the person in the list at the specified {@code index}
+     * The {@code index} must not exceed the size of the list
+     */
+    public Person get(int index) {
+        return internalList.get(index);
     }
 
     /**
@@ -95,6 +111,16 @@ public class UniquePersonList implements Iterable<Person> {
         }
 
         internalList.setAll(persons);
+    }
+
+    /**
+     * Return the string name of all the person in the uniquelist
+     */
+    public String getPersonsName() {
+        return internalList.stream()
+                            .map(person -> person.getName()
+                                                        .toString())
+                            .collect(Collectors.joining(", "));
     }
 
     /**

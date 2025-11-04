@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.group.GroupName;
 
 /**
  * Represents a Person in the address book.
@@ -21,20 +21,17 @@ public class Person {
     private final Phone phone;
     private final Email email;
 
-    // Data fields
-    private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    private final Set<GroupName> groups;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Set<GroupName> groups) {
+        requireAllNonNull(name, phone, email, groups);
         this.name = name;
         this.phone = phone;
         this.email = email;
-        this.address = address;
-        this.tags.addAll(tags);
+        this.groups = Set.copyOf(groups);
     }
 
     public Name getName() {
@@ -49,20 +46,51 @@ public class Person {
         return email;
     }
 
-    public Address getAddress() {
-        return address;
+    public Set<GroupName> getGroups() {
+        return Collections.unmodifiableSet(groups);
     }
 
     /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
-     * if modification is attempted.
+     * Returns a new {@code Person} instance with the specified {@code GroupName} added.
+     * <p>
+     * This method does not modify the existing {@code Person} object. Instead, it creates
+     * a new {@code Person} containing all the current groups together with the added group.
+     * </p>
+     *
+     * @param groupName the group to be added to this person's group set
+     * @return a new {@code Person} instance with the specified group added
      */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    public Person addGroup(GroupName groupName) {
+        Set<GroupName> newGroups = new HashSet<>(groups);
+        newGroups.add(groupName);
+        return new Person(name, phone, email, newGroups);
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns a new {@code Person} instance with the specified {@code GroupName} removed.
+     * <p>
+     * This method does not modify the existing {@code Person} object. Instead, it creates
+     * a new {@code Person} containing all the current groups without removed group.
+     * </p>
+     *
+     * @param groupName the group to be removed from this person's group set
+     * @return a new {@code Person} instance with the specified group removed
+     */
+    public Person removeGroup(GroupName groupName) {
+        Set<GroupName> newGroups = new HashSet<>(groups);
+        newGroups.remove(groupName);
+        return new Person(name, phone, email, newGroups);
+    }
+
+    /**
+     * Returns the persons' name as a String
+     */
+    public String getNameAsString() {
+        return getName().toString();
+    }
+
+    /**
+     * Returns true if both persons have the email.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -70,8 +98,11 @@ public class Person {
             return true;
         }
 
-        return otherPerson != null
-                && otherPerson.getName().equals(getName());
+        if (otherPerson == null) {
+            return false;
+        }
+
+        return otherPerson.getEmail().equals(getEmail());
     }
 
     /**
@@ -93,14 +124,13 @@ public class Person {
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && groups.equals(otherPerson.groups);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, groups);
     }
 
     @Override
@@ -109,8 +139,7 @@ public class Person {
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
-                .add("address", address)
-                .add("tags", tags)
+                .add("groups", groups)
                 .toString();
     }
 

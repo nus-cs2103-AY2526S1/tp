@@ -3,44 +3,127 @@
   "persons" : [ {
     "name" : "Alice Pauline",
     "phone" : "94351253",
-    "email" : "alice@example.com",
-    "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "email" : "e1234567",
+    "groupNames" : [ ]
   }, {
     "name" : "Benson Meier",
     "phone" : "98765432",
-    "email" : "johnd@example.com",
-    "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "email" : "e0234567",
+    "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
   }, {
     "name" : "Carl Kurz",
     "phone" : "95352563",
-    "email" : "heinz@example.com",
-    "address" : "wall street",
-    "tags" : [ ]
+    "email" : "e1034567",
+    "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA2" ]
   }, {
     "name" : "Daniel Meier",
     "phone" : "87652533",
-    "email" : "cornelia@example.com",
-    "address" : "10th street",
-    "tags" : [ "friends" ]
+    "email" : "e1204567",
+    "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
   }, {
     "name" : "Elle Meyer",
-    "phone" : "9482224",
-    "email" : "werner@example.com",
-    "address" : "michegan ave",
-    "tags" : [ ]
+    "phone" : "94822241",
+    "email" : "e1230567",
+    "groupNames" : [ "CS2101 CA3" ]
   }, {
     "name" : "Fiona Kunz",
-    "phone" : "9482427",
-    "email" : "lydia@example.com",
-    "address" : "little tokyo",
-    "tags" : [ ]
+    "phone" : "94824271",
+    "email" : "e1234067",
+    "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
   }, {
     "name" : "George Best",
-    "phone" : "9482442",
-    "email" : "anna@example.com",
-    "address" : "4th street",
-    "tags" : [ ]
+    "phone" : "94824421",
+    "email" : "e1234507",
+    "groupNames" : [ ]
+  } ],
+  "groups" : [ {
+    "persons" : [ {
+      "name" : "Benson Meier",
+      "phone" : "98765432",
+      "email" : "e0234567",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
+    }, {
+      "name" : "Carl Kurz",
+      "phone" : "95352563",
+      "email" : "e1034567",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA2" ]
+    }, {
+      "name" : "Daniel Meier",
+      "phone" : "87652533",
+      "email" : "e1204567",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
+    }, {
+      "name" : "Fiona Kunz",
+      "phone" : "94824271",
+      "email" : "e1234067",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
+    } ],
+    "events" : [ ],
+    "repoLink" : "https://github.com/user-name/repository-123.repo",
+    "groupName" : "CS2103T",
+    "dashboardNotes" : ""
+  }, {
+    "persons" : [ {
+      "name" : "Carl Kurz",
+      "phone" : "95352563",
+      "email" : "e1034567",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA2" ]
+    } ],
+    "events" : [ ],
+    "repoLink" : "none",
+    "groupName" : "CS2101 CA2",
+    "dashboardNotes" : ""
+  }, {
+    "persons" : [ {
+      "name" : "Benson Meier",
+      "phone" : "98765432",
+      "email" : "e0234567",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
+    }, {
+      "name" : "Daniel Meier",
+      "phone" : "87652533",
+      "email" : "e1204567",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
+    }, {
+      "name" : "Elle Meyer",
+      "phone" : "94822241",
+      "email" : "e1230567",
+      "groupNames" : [ "CS2101 CA3" ]
+    }, {
+      "name" : "Fiona Kunz",
+      "phone" : "94824271",
+      "email" : "e1234067",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
+    } ],
+    "events" : [ ],
+    "repoLink" : "none",
+    "groupName" : "CS2101 CA3",
+    "dashboardNotes" : ""
+  }, {
+    "persons" : [ {
+      "name" : "Benson Meier",
+      "phone" : "98765432",
+      "email" : "e0234567",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
+    }, {
+      "name" : "Carl Kurz",
+      "phone" : "95352563",
+      "email" : "e1034567",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA2" ]
+    }, {
+      "name" : "Daniel Meier",
+      "phone" : "87652533",
+      "email" : "e1204567",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
+    }, {
+      "name" : "Fiona Kunz",
+      "phone" : "94824271",
+      "email" : "e1234067",
+      "groupNames" : [ "IS1108", "CS2103T", "CS2101 CA3" ]
+    } ],
+    "events" : [ ],
+    "repoLink" : "none",
+    "groupName" : "IS1108",
+    "dashboardNotes" : ""
   } ]
 }

@@ -3,6 +3,7 @@
 skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
+skinparam defaultFontSize 20
 
 Package Model as ModelPackage <<Rectangle>>{
 Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
@@ -14,11 +15,21 @@ Class UserPrefs
 
 Class UniquePersonList
 Class Person
-Class Address
 Class Email
 Class Name
 Class Phone
-Class Tag
+Class GroupName
+Class RepoLink
+
+Class UniqueGroupList
+Class Group
+Class Name
+Class Dashboard
+
+Class UniqueEventList
+Class Event {
+    description
+}
 
 Class I #FFFFFF
 }
@@ -40,15 +51,28 @@ UniquePersonList --> "~* all" Person
 Person *--> Name
 Person *--> Phone
 Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+Person *--> "*" GroupName
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I
 
 Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+Phone -[hidden]right-> Email
+Email -[hidden]right-> GroupName
 
 ModelManager --> "~* filtered" Person
+ModelManager --> "~* filtered" Group
+
+AddressBook *--> "~*" UniqueGroupList
+UniqueGroupList --> "~* all" Group
+Group *--> "1" GroupName
+Group *--> "1" Dashboard
+Group *-up-> "1" UniquePersonList
+Group *--> "1" UniqueEventList
+Group *--> "0...1" RepoLink
+
+UniqueEventList *--> "~*" Event
+
+Group -[hidden]up--> I
+UniqueGroupList -[hidden]left-> I
 @enduml
