@@ -3,6 +3,7 @@ package seedu.address.model.person;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 
@@ -37,6 +38,26 @@ public class UniquePersonList implements Iterable<Person> {
     }
 
     /**
+     * Returns true if the list contains a person with the same GitHub username as the given argument.
+     */
+    public boolean hasPersonWithGithub(String githubUsername) {
+        requireNonNull(githubUsername);
+        return internalList.stream().anyMatch(person ->
+            person.getGithub().value.equals(githubUsername));
+    }
+
+    /**
+     * Returns true if the list contains an equivalent person as the given argument,
+     * excluding the specified person to exclude.
+     */
+    public boolean containsExcluding(Person toCheck, Person toExclude) {
+        requireNonNull(toCheck);
+        requireNonNull(toExclude);
+        return internalList.stream()
+                .anyMatch(person -> person != toExclude && toCheck.isSamePerson(person));
+    }
+
+    /**
      * Adds a person to the list.
      * The person must not already exist in the list.
      */
@@ -56,7 +77,14 @@ public class UniquePersonList implements Iterable<Person> {
     public void setPerson(Person target, Person editedPerson) {
         requireAllNonNull(target, editedPerson);
 
-        int index = internalList.indexOf(target);
+        int index = -1;
+        for (int i = 0; i < internalList.size(); i++) {
+            if (internalList.get(i).isSamePerson(target)) {
+                index = i;
+                break;
+            }
+        }
+
         if (index == -1) {
             throw new PersonNotFoundException();
         }
@@ -95,6 +123,33 @@ public class UniquePersonList implements Iterable<Person> {
         }
 
         internalList.setAll(persons);
+    }
+
+
+    /**
+     * Returns the size of the {@code ObservableList}.
+     */
+    public int size() {
+        return internalList.size();
+    }
+
+    /**
+     * Returns true if both {@code UniquePersonList} instances contain the same set of persons.
+     * The order of persons does not matter, but all persons must match based on {@code Person#equals(Object)}.
+     *
+     * @param otherList The other {@code UniquePersonList} to compare with.
+     * @return {@code true} if both lists contain the same persons; {@code false} otherwise.
+     */
+    public boolean hasSamePeople(UniquePersonList otherList) {
+        if (otherList == this) {
+            return true;
+        }
+
+        if (internalList.size() != otherList.internalList.size()) {
+            return false;
+        }
+
+        return new HashSet<>(internalList).equals(new HashSet<>(otherList.internalList));
     }
 
     /**
