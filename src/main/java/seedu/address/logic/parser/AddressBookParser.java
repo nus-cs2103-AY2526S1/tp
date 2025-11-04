@@ -9,14 +9,23 @@ import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AddHackathonCommand;
+import seedu.address.logic.commands.AddSkillCommand;
+import seedu.address.logic.commands.AddToTeamCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.Command;
+import seedu.address.logic.commands.CreateTeamCommand;
 import seedu.address.logic.commands.DeleteCommand;
+import seedu.address.logic.commands.DeleteTeamCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.ListTeamCommand;
+import seedu.address.logic.commands.RemoveFromTeamCommand;
+import seedu.address.logic.commands.RemoveHackathonCommand;
+import seedu.address.logic.commands.RemoveSkillCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -46,12 +55,12 @@ public class AddressBookParser {
         final String commandWord = matcher.group("commandWord");
         final String arguments = matcher.group("arguments");
 
-        // Note to developers: Change the log level in config.json to enable lower level (i.e., FINE, FINER and lower)
-        // log messages such as the one below.
-        // Lower level log messages are used sparingly to minimize noise in the code.
         logger.fine("Command word: " + commandWord + "; Arguments: " + arguments);
 
-        switch (commandWord) {
+        // Convert command word to lowercase for case-insensitive matching
+        final String commandWordLowerCase = commandWord.toLowerCase();
+
+        switch (commandWordLowerCase) {
 
         case AddCommand.COMMAND_WORD:
             return new AddCommandParser().parse(arguments);
@@ -71,11 +80,38 @@ public class AddressBookParser {
         case ListCommand.COMMAND_WORD:
             return new ListCommand();
 
+        case ListTeamCommand.COMMAND_WORD:
+            return new ListTeamCommand();
+
         case ExitCommand.COMMAND_WORD:
             return new ExitCommand();
 
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
+
+        case CreateTeamCommand.COMMAND_WORD:
+            return new CreateTeamCommandParser().parse(arguments);
+
+        case DeleteTeamCommand.COMMAND_WORD:
+            return new DeleteTeamCommandParser().parse(arguments);
+
+        case RemoveSkillCommand.COMMAND_WORD:
+            return new RemoveSkillCommandParser().parse(arguments);
+
+        case AddSkillCommand.COMMAND_WORD:
+            return new AddSkillCommandParser().parse(arguments);
+
+        case AddHackathonCommand.COMMAND_WORD:
+            return new AddHackathonCommandParser().parse(arguments);
+
+        case RemoveHackathonCommand.COMMAND_WORD:
+            return new RemoveHackathonCommandParser().parse(arguments);
+
+        case AddToTeamCommand.COMMAND_WORD:
+            return new AddToTeamCommandParser().parse(arguments);
+
+        case RemoveFromTeamCommand.COMMAND_WORD:
+            return new RemoveFromTeamCommandParser().parse(arguments);
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);

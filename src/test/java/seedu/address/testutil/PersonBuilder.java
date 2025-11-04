@@ -3,13 +3,14 @@ package seedu.address.testutil;
 import java.util.HashSet;
 import java.util.Set;
 
-import seedu.address.model.person.Address;
+import seedu.address.model.hackathon.HackathonName;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.GitHub;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
-import seedu.address.model.util.SampleDataUtil;
+import seedu.address.model.person.Telegram;
+import seedu.address.model.skill.Skill;
+import seedu.address.model.team.Team;
 
 /**
  * A utility class to help with building Person objects.
@@ -17,25 +18,31 @@ import seedu.address.model.util.SampleDataUtil;
 public class PersonBuilder {
 
     public static final String DEFAULT_NAME = "Amy Bee";
-    public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
-    public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_TELEGRAM = "amybee_tg";
+    public static final String DEFAULT_GITHUB = "amybee-github";
 
     private Name name;
-    private Phone phone;
     private Email email;
-    private Address address;
-    private Set<Tag> tags;
+    private Telegram telegram;
+    private GitHub github;
+    private Set<Skill> skills;
+    private Set<Team> teams;
+    private Set<HackathonName> interestedHackathons;
+    private Set<HackathonName> participatingHackathons;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
      */
     public PersonBuilder() {
         name = new Name(DEFAULT_NAME);
-        phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
-        address = new Address(DEFAULT_ADDRESS);
-        tags = new HashSet<>();
+        telegram = new Telegram(DEFAULT_TELEGRAM);
+        github = new GitHub(DEFAULT_GITHUB);
+        skills = new HashSet<>();
+        teams = new HashSet<>();
+        interestedHackathons = new HashSet<>();
+        participatingHackathons = new HashSet<>();
     }
 
     /**
@@ -43,10 +50,13 @@ public class PersonBuilder {
      */
     public PersonBuilder(Person personToCopy) {
         name = personToCopy.getName();
-        phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
-        address = personToCopy.getAddress();
-        tags = new HashSet<>(personToCopy.getTags());
+        telegram = personToCopy.getTelegram();
+        github = personToCopy.getGitHub();
+        skills = new HashSet<>(personToCopy.getSkills());
+        teams = new HashSet<>(personToCopy.getTeams());
+        interestedHackathons = new HashSet<>(personToCopy.getInterestedHackathons());
+        participatingHackathons = new HashSet<>(personToCopy.getParticipatingHackathons());
     }
 
     /**
@@ -58,26 +68,22 @@ public class PersonBuilder {
     }
 
     /**
-     * Parses the {@code tags} into a {@code Set<Tag>} and set it to the {@code Person} that we are building.
+     * Parses the {@code skills} into a {@code Set<Skill>} and set it to the {@code Person} that we are building.
      */
-    public PersonBuilder withTags(String ... tags) {
-        this.tags = SampleDataUtil.getTagSet(tags);
+    public PersonBuilder withSkills(String ... skills) {
+        this.skills = new HashSet<>();
+        for (String skill : skills) {
+            this.skills.add(new Skill(skill));
+        }
         return this;
     }
 
     /**
-     * Sets the {@code Address} of the {@code Person} that we are building.
+     * Sets the {@code skills} directly to the {@code Person} that we are building.
+     * This method preserves the experience levels of the skills.
      */
-    public PersonBuilder withAddress(String address) {
-        this.address = new Address(address);
-        return this;
-    }
-
-    /**
-     * Sets the {@code Phone} of the {@code Person} that we are building.
-     */
-    public PersonBuilder withPhone(String phone) {
-        this.phone = new Phone(phone);
+    public PersonBuilder withSkillSet(Set<Skill> skills) {
+        this.skills = new HashSet<>(skills);
         return this;
     }
 
@@ -89,8 +95,62 @@ public class PersonBuilder {
         return this;
     }
 
+    /**
+     * Sets the {@code Telegram} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withTelegram(String telegram) {
+        this.telegram = new Telegram(telegram);
+        return this;
+    }
+
+    /**
+     * Sets the {@code GitHub} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withGitHub(String github) {
+        this.github = new GitHub(github);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Team} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withTeam(Team team) {
+        this.teams.add(team);
+        return this;
+    }
+
+    /**
+     * Parses the {@code hackathons} into a {@code Set<HackathonName>} and set it to the {@code Person}
+     * that we are building.
+     */
+    public PersonBuilder withInterestedHackathons(String ... hackathons) {
+        this.interestedHackathons = new HashSet<>();
+        for (String hackathon : hackathons) {
+            this.interestedHackathons.add(new HackathonName(hackathon));
+        }
+        return this;
+    }
+
+    /**
+     * Parses the {@code hackathons} into a {@code Set<HackathonName>} and set it as the current hackathons
+     * that the {@code Person} is participating in.
+     */
+    public PersonBuilder withParticipatingHackathons(String ... hackathons) {
+        this.participatingHackathons = new HashSet<>();
+        for (String hackathon : hackathons) {
+            this.participatingHackathons.add(new HackathonName(hackathon));
+        }
+        return this;
+    }
+
+    /**
+     * Builds and returns a {@code Person} object with the current builder's field values.
+     *
+     * @return A new Person object constructed with the builder's current field values.
+     */
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, email, telegram, github, skills, teams,
+                interestedHackathons, participatingHackathons);
     }
 
 }

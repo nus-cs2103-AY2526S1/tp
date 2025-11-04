@@ -2,12 +2,16 @@ package seedu.address.model;
 
 import static java.util.Objects.requireNonNull;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.UniquePersonList;
+import seedu.address.model.team.Team;
+import seedu.address.model.team.UniqueTeamList;
 
 /**
  * Wraps all data at the address-book level
@@ -16,6 +20,7 @@ import seedu.address.model.person.UniquePersonList;
 public class AddressBook implements ReadOnlyAddressBook {
 
     private final UniquePersonList persons;
+    private final UniqueTeamList teams;
 
     /*
      * The 'unusual' code block below is a non-static initialization block, sometimes used to avoid duplication
@@ -26,6 +31,7 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     {
         persons = new UniquePersonList();
+        teams = new UniqueTeamList();
     }
 
     public AddressBook() {}
@@ -49,12 +55,21 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     /**
+     * Replaces the contents of the team list with {@code teams}.
+     * {@code teams} must not contain duplicate teams.
+     */
+    public void setTeams(List<Team> teams) {
+        this.teams.setTeams(teams);
+    }
+
+    /**
      * Resets the existing data of this {@code AddressBook} with {@code newData}.
      */
     public void resetData(ReadOnlyAddressBook newData) {
         requireNonNull(newData);
 
         setPersons(newData.getPersonList());
+        setTeams(newData.getTeamList());
     }
 
     //// person-level operations
@@ -84,6 +99,24 @@ public class AddressBook implements ReadOnlyAddressBook {
         requireNonNull(editedPerson);
 
         persons.setPerson(target, editedPerson);
+
+        for (Team team : teams) {
+            boolean containsByIdentity = team.getMembers().stream().anyMatch(member -> member.isSamePerson(target));
+            if (containsByIdentity) {
+                Set<Person> updatedMembers = new HashSet<>(team.getMembers());
+                updatedMembers.removeIf(member -> member.isSamePerson(target));
+                updatedMembers.add(editedPerson);
+
+                Team updatedTeam;
+                if (team.getHackathonName() == null) {
+                    updatedTeam = new Team(team.getTeamName(), updatedMembers);
+                } else {
+                    updatedTeam = new Team(team.getTeamName(), team.getHackathonName(), updatedMembers);
+                }
+
+                teams.setTeam(team, updatedTeam);
+            }
+        }
     }
 
     /**
@@ -91,7 +124,67 @@ public class AddressBook implements ReadOnlyAddressBook {
      * {@code key} must exist in the address book.
      */
     public void removePerson(Person key) {
+        requireNonNull(key);
+
+        // Remove person from internal persons list
         persons.remove(key);
+
+        // Also remove the person from any teams they are members of.
+        // For each team that contains this person, create an updated Team with the person removed
+        // and replace the team in the UniqueTeamList.
+        for (Team team : teams) {
+            // Check membership by identity (isSamePerson) rather than equals to handle different instances
+            boolean containsByIdentity = team.getMembers().stream().anyMatch(member -> member.isSamePerson(key));
+            if (containsByIdentity) {
+                Set<Person> updatedMembers = new HashSet<>(team.getMembers());
+                updatedMembers.removeIf(member -> member.isSamePerson(key));
+
+                Team updatedTeam;
+                if (team.getHackathonName() == null) {
+                    updatedTeam = new Team(team.getTeamName(), updatedMembers);
+                } else {
+                    updatedTeam = new Team(team.getTeamName(), team.getHackathonName(), updatedMembers);
+                }
+
+                teams.setTeam(team, updatedTeam);
+            }
+        }
+    }
+
+    //// team-level operations
+
+    /**
+     * Returns true if a team with the same identity as {@code team} exists in the address book.
+     */
+    public boolean hasTeam(Team team) {
+        requireNonNull(team);
+        return teams.contains(team);
+    }
+
+    /**
+     * Adds a team to the address book.
+     * The team must not already exist in the address book.
+     */
+    public void addTeam(Team t) {
+        teams.add(t);
+    }
+
+    /**
+     * Replaces the given team {@code target} in the list with {@code editedTeam}.
+     * {@code target} must exist in the address book.
+     * The team identity of {@code editedTeam} must not be the same as another existing team in the address book.
+     */
+    public void setTeam(Team target, Team editedTeam) {
+        requireNonNull(editedTeam);
+        teams.setTeam(target, editedTeam);
+    }
+
+    /**
+     * Removes {@code key} from this {@code AddressBook}.
+     * {@code key} must exist in the address book.
+     */
+    public void removeTeam(Team key) {
+        teams.remove(key);
     }
 
     //// util methods
@@ -100,12 +193,18 @@ public class AddressBook implements ReadOnlyAddressBook {
     public String toString() {
         return new ToStringBuilder(this)
                 .add("persons", persons)
+                .add("teams", teams)
                 .toString();
     }
 
     @Override
     public ObservableList<Person> getPersonList() {
         return persons.asUnmodifiableObservableList();
+    }
+
+    @Override
+    public ObservableList<Team> getTeamList() {
+        return teams.asUnmodifiableObservableList();
     }
 
     @Override
@@ -120,11 +219,12 @@ public class AddressBook implements ReadOnlyAddressBook {
         }
 
         AddressBook otherAddressBook = (AddressBook) other;
-        return persons.equals(otherAddressBook.persons);
+        return persons.equals(otherAddressBook.persons)
+                && teams.equals(otherAddressBook.teams);
     }
 
     @Override
     public int hashCode() {
-        return persons.hashCode();
+        return persons.hashCode() + teams.hashCode();
     }
 }

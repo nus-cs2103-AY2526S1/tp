@@ -1,0 +1,85 @@
+{
+  "persons": [
+    {
+      "name": "Alice Pauline",
+      "email": "alice@example.com",
+      "telegram": "alice_tg",
+      "github": "alice-github",
+      "skills": [
+        {
+          "skillName": "java",
+          "experienceLevel": "BEGINNER"
+        },
+        {
+          "skillName": "python",
+          "experienceLevel": "BEGINNER"
+        }
+      ],
+      "interestedHackathons": []
+    },
+    {
+      "name": "Benson Meier",
+      "email": "benson@example.com",
+      "telegram": "benson_tg",
+      "github": "benson-github",
+      "skills": [
+        {
+          "skillName": "javascript",
+          "experienceLevel": "BEGINNER"
+        },
+        {
+          "skillName": "react",
+          "experienceLevel": "BEGINNER"
+        }
+      ],
+      "interestedHackathons": []
+    }
+  ],
+  "teams": [
+    {
+      "teamName": "Alpha Team",
+      "hackathonName": "Tech Innovation 2024",
+      "members": [
+        {
+          "name": "Alice Pauline",
+          "email": "alice@example.com",
+          "telegram": "alice_tg",
+          "github": "alice-github",
+          "skills": [
+            {
+              "skillName": "java",
+              "experienceLevel": "BEGINNER"
+            },
+            {
+              "skillName": "python",
+              "experienceLevel": "BEGINNER"
+            }
+          ],
+          "interestedHackathons": []
+        },
+        {
+          "name": "Benson Meier",
+          "email": "benson@example.com",
+          "telegram": "benson_tg",
+          "github": "benson-github",
+          "skills": [
+            {
+              "skillName": "javascript",
+              "experienceLevel": "BEGINNER"
+            },
+            {
+              "skillName": "react",
+              "experienceLevel": "BEGINNER"
+            }
+          ],
+          "interestedHackathons": []
+        }
+      ]
+    },
+    {
+      "teamName": "Beta Squad",
+      "hackathonName": null,
+      "members": []
+    }
+  ]
+}

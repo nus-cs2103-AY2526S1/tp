@@ -1,14 +1,20 @@
 {
   "persons": [ {
     "name": "Alice Pauline",
-    "phone": "94351253",
     "email": "alice@example.com",
-    "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "telegram": "amybee_tg",
+    "github": "amybee-github",
+    "skills": [ {
+      "skillName": "friends",
+      "experienceLevel": "BEGINNER"
+    } ],
+    "interestedHackathons" : [ ]
   }, {
     "name": "Alice Pauline",
-    "phone": "94351253",
     "email": "pauline@example.com",
-    "address": "4th street"
+    "telegram": "amybee_tg",
+    "github": "amybee-github",
+    "skills": [ ],
+    "interestedHackathons" : [ ]
   } ]
 }

@@ -1,0 +1,29 @@
+{
+  "persons": [
+    {
+      "name": "Alice Pauline",
+      "email": "alice@example.com",
+      "telegram": "alice_tg",
+      "github": "alice-github",
+      "skills": [
+        {
+          "skillName": "java",
+          "experienceLevel": "BEGINNER"
+        }
+      ],
+      "interestedHackathons": []
+    }
+  ],
+  "teams": [
+    {
+      "teamName": "Duplicate Team",
+      "hackathonName": "Hackathon A",
+      "members": []
+    },
+    {
+      "teamName": "Duplicate team",
+      "hackathonName": "Hackathon a",
+      "members": []
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
@@ -14,7 +15,7 @@
     <columnConstraints>
       <ColumnConstraints hgrow="SOMETIMES" minWidth="10" prefWidth="150" />
     </columnConstraints>
-    <VBox alignment="CENTER_LEFT" minHeight="105" GridPane.columnIndex="0">
+    <VBox alignment="CENTER_LEFT" minHeight="125" GridPane.columnIndex="0">
       <padding>
         <Insets top="5" right="5" bottom="5" left="15" />
       </padding>
@@ -27,10 +28,53 @@
         </Label>
         <Label fx:id="name" text="\$first" styleClass="cell_big_label" />
       </HBox>
-      <FlowPane fx:id="tags" />
-      <Label fx:id="phone" styleClass="cell_small_label" text="\$phone" />
-      <Label fx:id="address" styleClass="cell_small_label" text="\$address" />
-      <Label fx:id="email" styleClass="cell_small_label" text="\$email" />
+      <HBox spacing="5" alignment="CENTER_LEFT">
+        <padding>
+          <Insets top="3" />
+        </padding>
+        <ImageView fx:id="emailIcon" fitHeight="20" fitWidth="20" />
+        <Label fx:id="email" styleClass="cell_small_label" text="\$email" />
+      </HBox>
+      <HBox spacing="5" alignment="CENTER_LEFT">
+        <ImageView fx:id="telegramIcon" fitHeight="20" fitWidth="20" />
+        <Label fx:id="telegram" styleClass="cell_small_label" text="\$telegram" />
+      </HBox>
+      <HBox spacing="5" alignment="CENTER_LEFT">
+        <ImageView fx:id="githubIcon" fitHeight="20" fitWidth="20" />
+        <Label fx:id="github" styleClass="cell_small_label" text="\$github" />
+      </HBox>
+      <FlowPane fx:id="skills">
+        <padding>
+          <Insets top="12" bottom="10" />
+        </padding>
+      </FlowPane>
+      <Region styleClass="separator">
+        <padding>
+          <Insets top="8" bottom="8" />
+        </padding>
+      </Region>
+      <HBox fx:id="interestedHackathonsContainer" spacing="5" alignment="CENTER_LEFT">
+        <padding>
+          <Insets top="5" />
+        </padding>
+        <Label text="Interested:" styleClass="cell_small_label" />
+        <FlowPane fx:id="hackathons">
+          <padding>
+            <Insets top="0" />
+          </padding>
+        </FlowPane>
+      </HBox>
+      <HBox fx:id="participatingHackathonsContainer" spacing="5" alignment="CENTER_LEFT">
+        <padding>
+          <Insets top="5" />
+        </padding>
+        <Label text="Participating:" styleClass="cell_small_label" />
+        <FlowPane fx:id="participatingHackathons">
+          <padding>
+            <Insets top="0" />
+          </padding>
+        </FlowPane>
+      </HBox>
     </VBox>
   </GridPane>
 </HBox>

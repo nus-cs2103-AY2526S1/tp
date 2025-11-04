@@ -6,8 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandFailure;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
 import static seedu.address.logic.commands.CommandTestUtil.showPersonAtIndex;
@@ -37,14 +35,23 @@ public class EditCommandTest {
 
     @Test
     public void execute_allFieldsSpecifiedUnfilteredList_success() {
+        Person originalPerson = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
         Person editedPerson = new PersonBuilder().build();
+
+        // Edit command no longer affects skills - skills from original person are preserved
+        Person expectedPerson = new PersonBuilder(editedPerson)
+                .withSkills(originalPerson.getSkills().stream()
+                        .map(skill -> skill.skillName)
+                        .toArray(String[]::new))
+                .build();
+
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(editedPerson).build();
         EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON, descriptor);
 
-        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+        String expectedMessage = String.format("%1$s successfully edited.", expectedPerson.getName());
 
         Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
-        expectedModel.setPerson(model.getFilteredPersonList().get(0), editedPerson);
+        expectedModel.setPerson(originalPerson, expectedPerson);
 
         assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
     }
@@ -55,14 +62,13 @@ public class EditCommandTest {
         Person lastPerson = model.getFilteredPersonList().get(indexLastPerson.getZeroBased());
 
         PersonBuilder personInList = new PersonBuilder(lastPerson);
-        Person editedPerson = personInList.withName(VALID_NAME_BOB).withPhone(VALID_PHONE_BOB)
-                .withTags(VALID_TAG_HUSBAND).build();
+        // Edit command no longer affects skills - existing skills are preserved
+        Person editedPerson = personInList.withName(VALID_NAME_BOB).build();
 
-        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
-                .withPhone(VALID_PHONE_BOB).withTags(VALID_TAG_HUSBAND).build();
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB).build();
         EditCommand editCommand = new EditCommand(indexLastPerson, descriptor);
 
-        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+        String expectedMessage = String.format("%1$s successfully edited.", editedPerson.getName());
 
         Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
         expectedModel.setPerson(lastPerson, editedPerson);
@@ -75,7 +81,7 @@ public class EditCommandTest {
         EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON, new EditPersonDescriptor());
         Person editedPerson = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
 
-        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+        String expectedMessage = String.format("%1$s successfully edited.", editedPerson.getName());
 
         Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
 
@@ -91,7 +97,7 @@ public class EditCommandTest {
         EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON,
                 new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB).build());
 
-        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+        String expectedMessage = String.format("%1$s successfully edited.", editedPerson.getName());
 
         Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
         expectedModel.setPerson(model.getFilteredPersonList().get(0), editedPerson);
@@ -180,5 +186,72 @@ public class EditCommandTest {
                 + editPersonDescriptor + "}";
         assertEquals(expected, editCommand.toString());
     }
+
+    @Test
+    public void execute_editNamePreservesHackathons_success() {
+        Person personWithHackathons = new PersonBuilder()
+                .withName("John Doe")
+                .withEmail("john@example.com")
+                .withTelegram("johndoe_tg")
+                .withGitHub("johndoe-github")
+                .withParticipatingHackathons("NUSHack")
+                .withInterestedHackathons("TechChallenge")
+                .build();
+
+        model.addPerson(personWithHackathons);
+        Index indexOfPerson = Index.fromOneBased(model.getFilteredPersonList().size());
+
+        // Edit name only - all hackathons should be preserved
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder()
+                .withName("John Doe Updated")
+                .build();
+        EditCommand editCommand = new EditCommand(indexOfPerson, descriptor);
+
+        Person expectedPerson = new PersonBuilder(personWithHackathons)
+                .withName("John Doe Updated")
+                .build();
+
+        String expectedMessage = String.format("%1$s successfully edited.", expectedPerson.getName());
+
+        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
+        expectedModel.setPerson(personWithHackathons, expectedPerson);
+
+        assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
+    }
+
+    @Test
+    public void execute_editFieldsPreservesSkills_success() {
+        Person personWithSkills = new PersonBuilder()
+                .withName("Alice Wong")
+                .withEmail("alicewong@example.com")
+                .withTelegram("alicewong_tg")
+                .withGitHub("alicewong-github")
+                .withSkills("java", "python")
+                .build();
+
+        model.addPerson(personWithSkills);
+        Index indexOfPerson = Index.fromOneBased(model.getFilteredPersonList().size());
+
+        // Edit other fields - skills should be preserved
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder()
+                .withName("Alice Wong Updated")
+                .withEmail("alice.new@example.com")
+                .build();
+        EditCommand editCommand = new EditCommand(indexOfPerson, descriptor);
+
+        // Expected person should have the same skills
+        Person expectedPerson = new PersonBuilder(personWithSkills)
+                .withName("Alice Wong Updated")
+                .withEmail("alice.new@example.com")
+                .build();
+
+        String expectedMessage = String.format("%1$s successfully edited.", expectedPerson.getName());
+
+        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
+        expectedModel.setPerson(personWithSkills, expectedPerson);
+
+        assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
+    }
+
 
 }
