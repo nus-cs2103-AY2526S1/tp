@@ -3,10 +3,19 @@ package seedu.address.storage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.ALICE;
-import static seedu.address.testutil.TypicalPersons.HOON;
-import static seedu.address.testutil.TypicalPersons.IDA;
-import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
+import static seedu.address.testutil.TypicalData.getAppointmentB;
+import static seedu.address.testutil.TypicalData.getAppointmentD;
+import static seedu.address.testutil.TypicalData.getAppointmentE;
+import static seedu.address.testutil.TypicalData.getContractB;
+import static seedu.address.testutil.TypicalData.getContractD;
+import static seedu.address.testutil.TypicalData.getContractE;
+import static seedu.address.testutil.TypicalData.getHealthB;
+import static seedu.address.testutil.TypicalData.getHome;
+import static seedu.address.testutil.TypicalData.getHoon;
+import static seedu.address.testutil.TypicalData.getIda;
+import static seedu.address.testutil.TypicalData.getLife;
+import static seedu.address.testutil.TypicalData.getTypicalAddressBook;
+import static seedu.address.testutil.TypicalData.getTypicalAlice;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -51,13 +60,42 @@ public class JsonAddressBookStorageTest {
     }
 
     @Test
-    public void readAddressBook_invalidPersonAddressBook_throwDataLoadingException() {
-        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidPersonAddressBook.json"));
+    public void readAddressBook_invalidContactAddressBook_throwDataLoadingException() {
+        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidContactAddressBook.json"));
     }
 
     @Test
-    public void readAddressBook_invalidAndValidPersonAddressBook_throwDataLoadingException() {
-        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidAndValidPersonAddressBook.json"));
+    public void readAddressBook_invalidAndValidContactAddressBook_throwDataLoadingException() {
+        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidAndValidContactAddressBook.json"));
+    }
+
+    @Test
+    public void readAddressBook_invalidPolicyAddressBook_throwDataLoadingException() {
+        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidPolicyAddressBook.json"));
+    }
+
+    @Test
+    public void readAddressBook_invalidAndValidPolicyAddressBook_throwDataLoadingException() {
+        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidAndValidPolicyAddressBook.json"));
+    }
+    @Test
+    public void readAddressBook_invalidContractAddressBook_throwDataLoadingException() {
+        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidContractAddressBook.json"));
+    }
+
+    @Test
+    public void readAddressBook_invalidAndValidContractAddressBook_throwDataLoadingException() {
+        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidAndValidContractAddressBook.json"));
+    }
+
+    @Test
+    public void readAddressBook_invalidAppointmentAddressBook_throwDataLoadingException() {
+        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidAppointmentAddressBook.json"));
+    }
+
+    @Test
+    public void readAddressBook_invalidAndValidAppointmentAddressBook_throwDataLoadingException() {
+        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidAndValidAppointmentAddressBook.json"));
     }
 
     @Test
@@ -72,14 +110,23 @@ public class JsonAddressBookStorageTest {
         assertEquals(original, new AddressBook(readBack));
 
         // Modify data, overwrite exiting file, and read back
-        original.addPerson(HOON);
-        original.removePerson(ALICE);
+        original.addContact(getHoon());
+        original.removeContact(getTypicalAlice());
+        original.addPolicy(getHome());
+        original.removePolicy(getLife());
+        original.addContract(getContractD());
+        original.removeContract(getContractB());
+        original.addAppointment(getAppointmentD());
+        original.removeAppointment(getAppointmentB());
         jsonAddressBookStorage.saveAddressBook(original, filePath);
         readBack = jsonAddressBookStorage.readAddressBook(filePath).get();
         assertEquals(original, new AddressBook(readBack));
 
         // Save and read without specifying file path
-        original.addPerson(IDA);
+        original.addContact(getIda());
+        original.addPolicy(getHealthB());
+        original.addContract(getContractE());
+        original.addAppointment(getAppointmentE());
         jsonAddressBookStorage.saveAddressBook(original); // file path not specified
         readBack = jsonAddressBookStorage.readAddressBook().get(); // file path not specified
         assertEquals(original, new AddressBook(readBack));

@@ -15,7 +15,10 @@ import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.appointment.Appointment;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.contract.Contract;
+import seedu.address.model.policy.Policy;
 import seedu.address.storage.Storage;
 
 /**
@@ -67,8 +70,39 @@ public class LogicManager implements Logic {
     }
 
     @Override
-    public ObservableList<Person> getFilteredPersonList() {
-        return model.getFilteredPersonList();
+    public ObservableList<Contact> getFilteredContactList() {
+        return model.getFilteredContactList();
+    }
+
+    //@@author AndrescuIII-too
+    @Override
+    public ObservableList<Contact> getSortedContactList() {
+        return model.getSortedContactList();
+    }
+    //@@author
+
+    @Override
+    public ObservableList<Contract> getSortedContractList() {
+        return model.getSortedContractList();
+    }
+
+    @Override
+    public ObservableList<Appointment> getSortedAppointmentList() {
+        return model.getSortedAppointmentList();
+    }
+
+    @Override
+    public ObservableList<Policy> getFilteredPolicyList() {
+        return model.getFilteredPolicyList();
+    }
+
+    public ObservableList<Contract> getFilteredContractList() {
+        return model.getFilteredContractList();
+    }
+
+    @Override
+    public ObservableList<Appointment> getFilteredAppointmentList() {
+        return model.getFilteredAppointmentList();
     }
 
     @Override

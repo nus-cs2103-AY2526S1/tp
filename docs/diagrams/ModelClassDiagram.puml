@@ -11,14 +11,33 @@ Class "<<interface>>\nModel" as Model
 Class AddressBook
 Class ModelManager
 Class UserPrefs
+Class FilteredList
 
-Class UniquePersonList
-Class Person
-Class Address
-Class Email
+Class UniqueContactList
+Class Contact
+Class Nric
 Class Name
+Class Email
 Class Phone
+Class Address
 Class Tag
+
+Class UniquePolicyList
+Class Policy
+Class PolicyId
+Class PolicyName
+Class PolicyDetails
+
+Class UniqueContractList
+Class Contract
+Class ContractId
+Class ContractPremium
+Class LocalDate
+
+Class UniqueAppointmentList
+Class Appointment
+Class AppointmentDetails
+Class AppointmentId
 
 Class I #FFFFFF
 }
@@ -35,20 +54,43 @@ ModelManager -left-> "1" AddressBook
 ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
-AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+AddressBook *--> "1" UniqueContactList
+AddressBook *--> "1" UniqueAppointmentList
+AddressBook *--> "1" UniquePolicyList
+AddressBook *--> "1" UniqueContractList
+UniqueContactList --> Contact
+UniqueContractList --> Contract
+UniqueAppointmentList --> Appointment
+UniquePolicyList --> Policy
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+UniqueContactList -[hidden]right-> I
+UniqueContractList -[hidden]right-> I
+UniquePolicyList -[hidden]right-> I
+UniqueAppointmentList -[hidden]right-> I
 
-Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+Contact *--> Name
+Contact *--> Nric
+Contact *--> Phone
+Contact *--> Address
+Contact *--> Email
+Contact *--> Tag
 
-ModelManager --> "~* filtered" Person
+Contract *--> ContractId
+Contract ..> Name
+Contract ..> Nric
+Contract ..> PolicyId
+Contract *--> LocalDate:dateSigned
+Contract *--> LocalDate:expiryDate
+Contract *--> ContractPremium
+
+Policy *--> PolicyName
+Policy *--> PolicyDetails
+Policy *--> PolicyId
+
+Appointment ..> Nric
+Appointment *--> LocalDate
+Appointment *--> AppointmentDetails
+Appointment *--> AppointmentId
+
+ModelManager --> "~* filtered" FilteredList
 @enduml

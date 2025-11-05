@@ -1,59 +1,55 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Andres Gonzales III
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/andrescuiii-too.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/andrescuiii-too)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities : Policy
 
-### Jean Doe
+### Damien
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/porcupinezzz.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/porcupinezzz)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities : Contact
+
+### Glendon Goh
+
+<img src="images/eggie23.png" width="200px">
+
+[[github](http://github.com/eggie23)] 
+
+* Role: Developer
+* Responsibilities: Contract
+
+### Joshua Seah
+
+<img src="images/joshua-seah.png" width="200px">
+
+[[github](http://github.com/Joshua-Seah)]
+
+* Role: Developer
+* Responsibilities: Contract
+
+### Tan Keng Hong
+
+<img src="images/kh-boop-bit.png" width="200px">
+
+[[github](http://github.com/KH-boop-bit)]
+
+* Role: Team Leader
+* Responsibilities : Appointment, Policy

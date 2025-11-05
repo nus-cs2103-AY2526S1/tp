@@ -31,7 +31,10 @@ public class MainWindow extends UiPart<Stage> {
     private Logic logic;
 
     // Independent Ui parts residing in this Ui container
-    private PersonListPanel personListPanel;
+    private ContactListPanel contactListPanel;
+    private PolicyListPanel policyListPanel;
+    private ContractListPanel contractListPanel;
+    private AppointmentListPanel appointmentListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -42,7 +45,19 @@ public class MainWindow extends UiPart<Stage> {
     private MenuItem helpMenuItem;
 
     @FXML
-    private StackPane personListPanelPlaceholder;
+    private StackPane mainContentPlaceholder;
+
+    @FXML
+    private StackPane contactListPanelPlaceholder;
+
+    @FXML
+    private StackPane policyListPanelPlaceholder;
+
+    @FXML
+    private StackPane contractListPanelPlaceholder;
+
+    @FXML
+    private StackPane appointmentListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -110,8 +125,22 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        contactListPanel = new ContactListPanel(logic.getSortedContactList());
+        contactListPanelPlaceholder.getChildren().add(contactListPanel.getRoot());
+
+        policyListPanel = new PolicyListPanel(logic.getFilteredPolicyList());
+        policyListPanelPlaceholder.getChildren().add(policyListPanel.getRoot());
+
+        contractListPanel = new ContractListPanel(logic.getSortedContractList());
+        contractListPanelPlaceholder.getChildren().add(contractListPanel.getRoot());
+
+        appointmentListPanel = new AppointmentListPanel(logic.getSortedAppointmentList());
+        appointmentListPanelPlaceholder.getChildren().add(appointmentListPanel.getRoot());
+
+        contactListPanelPlaceholder.setVisible(true);
+        policyListPanelPlaceholder.setVisible(false);
+        contractListPanelPlaceholder.setVisible(false);
+        appointmentListPanelPlaceholder.setVisible(false);
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -163,8 +192,8 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
-    public PersonListPanel getPersonListPanel() {
-        return personListPanel;
+    public ContactListPanel getContactListPanel() {
+        return contactListPanel;
     }
 
     /**
@@ -177,6 +206,20 @@ public class MainWindow extends UiPart<Stage> {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+
+            switch (commandResult.listPanelType) {
+            case CONTACT -> {
+                showContactListPanel();
+                contactListPanel.refresh();
+            }
+            case POLICY -> {
+                showPolicyListPanel();
+                policyListPanel.refresh();
+            }
+            case CONTRACT -> showContractListPanel();
+            case APPOINTMENT -> showAppointmentListPanel();
+            default -> { }
+            }
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
@@ -192,5 +235,33 @@ public class MainWindow extends UiPart<Stage> {
             resultDisplay.setFeedbackToUser(e.getMessage());
             throw e;
         }
+    }
+
+    private void showContactListPanel() {
+        contactListPanelPlaceholder.setVisible(true);
+        policyListPanelPlaceholder.setVisible(false);
+        contractListPanelPlaceholder.setVisible(false);
+        appointmentListPanelPlaceholder.setVisible(false);
+    }
+
+    private void showPolicyListPanel() {
+        contactListPanelPlaceholder.setVisible(false);
+        policyListPanelPlaceholder.setVisible(true);
+        contractListPanelPlaceholder.setVisible(false);
+        appointmentListPanelPlaceholder.setVisible(false);
+    }
+
+    private void showContractListPanel() {
+        contactListPanelPlaceholder.setVisible(false);
+        policyListPanelPlaceholder.setVisible(false);
+        contractListPanelPlaceholder.setVisible(true);
+        appointmentListPanelPlaceholder.setVisible(false);
+    }
+
+    private void showAppointmentListPanel() {
+        contactListPanelPlaceholder.setVisible(false);
+        policyListPanelPlaceholder.setVisible(false);
+        contractListPanelPlaceholder.setVisible(false);
+        appointmentListPanelPlaceholder.setVisible(true);
     }
 }

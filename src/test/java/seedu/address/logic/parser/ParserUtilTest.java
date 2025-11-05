@@ -3,9 +3,13 @@ package seedu.address.logic.parser;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_INDEX;
+import static seedu.address.logic.parser.ParserUtil.parseDate;
+import static seedu.address.logic.parser.ParserUtil.parsePolicyDetails;
+import static seedu.address.logic.parser.ParserUtil.parsePolicyId;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_CONTACT;
 
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -14,15 +18,17 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
+import seedu.address.model.contact.Address;
+import seedu.address.model.contact.Email;
+import seedu.address.model.contact.Name;
+import seedu.address.model.contact.Phone;
+import seedu.address.model.policy.PolicyDetails;
+import seedu.address.model.policy.PolicyId;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
-    private static final String INVALID_NAME = "R@chel";
-    private static final String INVALID_PHONE = "+651234";
+    private static final String INVALID_NAME = "Ra¢hel";
+    private static final String INVALID_PHONE = "+65";
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
@@ -50,10 +56,10 @@ public class ParserUtilTest {
     @Test
     public void parseIndex_validInput_success() throws Exception {
         // No whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("1"));
+        assertEquals(INDEX_FIRST_CONTACT, ParserUtil.parseIndex("1"));
 
         // Leading and trailing whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("  1  "));
+        assertEquals(INDEX_FIRST_CONTACT, ParserUtil.parseIndex("  1  "));
     }
 
     @Test
@@ -105,11 +111,6 @@ public class ParserUtilTest {
     @Test
     public void parseAddress_null_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> ParserUtil.parseAddress((String) null));
-    }
-
-    @Test
-    public void parseAddress_invalidValue_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parseAddress(INVALID_ADDRESS));
     }
 
     @Test
@@ -192,5 +193,59 @@ public class ParserUtilTest {
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    @Test
+    public void parsePolicyId_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parsePolicyId(null));
+    }
+
+    @Test
+    public void parsePolicyId_invalidValue_throwsParseException() {
+        String invalidPolicyId = "!!!!!!!!!";
+        assertThrows(ParseException.class, () -> ParserUtil.parsePolicyId(invalidPolicyId));
+    }
+
+    @Test
+    public void parsePolicyId_validValueWithoutWhitespace_returnsPolicyId() throws Exception {
+        String validPolicyId = "abcdef";
+        assertEquals(new PolicyId(validPolicyId), parsePolicyId(validPolicyId));
+    }
+
+    @Test
+    public void parsePolicyDetails_validValueWithoutWhitespace_returnsPolicyDetails() throws Exception {
+        String validPolicyDetails = "This is a sample policy details.";
+        assertEquals(new PolicyDetails(validPolicyDetails), parsePolicyDetails(validPolicyDetails));
+    }
+
+    @Test
+    public void parseDate_invalidValue_throwsParseException() {
+        String invalidDate = "This is not a date format";
+        assertThrows(ParseException.class, () -> parseDate(invalidDate));
+    }
+
+    @Test
+    public void parseDate_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> parseDate(null));
+    }
+
+    @Test
+    public void parseDate_validValueWithWhitespace_returnsTrimmedPolicyDetails() throws Exception {
+        String dateWithWhitespace = WHITESPACE + "2023-01-01" + WHITESPACE;
+        LocalDate expectedDate = LocalDate.parse("2023-01-01");
+        assertEquals(expectedDate, parseDate(dateWithWhitespace));
+    }
+
+    @Test
+    public void parseDate_february29LeapYear_returnsDate() throws Exception {
+        String leapYearDate = "2024-02-29";
+        LocalDate expectedDate = LocalDate.parse("2024-02-29");
+        assertEquals(expectedDate, parseDate(leapYearDate));
+    }
+
+    @Test
+    public void parseDate_february29NonLeapYear_throwsParseException() {
+        String nonLeapYearDate = "2023-02-29";
+        assertThrows(ParseException.class, () -> parseDate(nonLeapYearDate));
     }
 }
