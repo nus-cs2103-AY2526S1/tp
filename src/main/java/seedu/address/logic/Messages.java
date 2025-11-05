@@ -5,7 +5,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import seedu.address.logic.parser.Prefix;
-import seedu.address.model.person.Person;
+import seedu.address.model.company.InternshipApplication;
 
 /**
  * Container for user visible messages.
@@ -14,8 +14,9 @@ public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
-    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_INVALID_COMPANY_DISPLAYED_INDEX = "The application index provided is invalid";
+    public static final String MESSAGE_INVALID_APPLICATION_DISPLAYED_INDEX = MESSAGE_INVALID_COMPANY_DISPLAYED_INDEX;
+    public static final String MESSAGE_COMPANY_LISTED_OVERVIEW = "%1$d application(s) listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
 
@@ -32,20 +33,23 @@ public class Messages {
     }
 
     /**
-     * Formats the {@code person} for display to the user.
+     * Formats the {@code InternshipApplication} for display to the user.
      */
-    public static String format(Person person) {
+    public static String format(InternshipApplication internshipApplication) {
         final StringBuilder builder = new StringBuilder();
-        builder.append(person.getName())
-                .append("; Phone: ")
-                .append(person.getPhone())
+        builder.append(internshipApplication.getName())
+                .append("; Job Type: ")
+                .append(internshipApplication.getJobType())
                 .append("; Email: ")
-                .append(person.getEmail())
-                .append("; Address: ")
-                .append(person.getAddress())
-                .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+                .append(internshipApplication.getEmail())
+                .append("; Description: ")
+                .append(internshipApplication.getDescription())
+                .append("; Industry: ")
+                .append(internshipApplication.getIndustry())
+                .append("; Status: ")
+                .append(internshipApplication.getStatus())
+                .append("; Deadline: ")
+                .append(internshipApplication.getDeadline());
         return builder.toString();
     }
-
 }

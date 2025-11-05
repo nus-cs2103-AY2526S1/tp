@@ -1,14 +1,20 @@
 {
+  "_comment": "AddressBook with duplicate person (same company name, industry, job type, and description)",
   "persons": [ {
-    "name": "Alice Pauline",
-    "phone": "94351253",
-    "email": "alice@example.com",
-    "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "companyName" : "Alice Pauline",
+    "Email" : "alice@example.com",
+    "industry" : "Technology",
+    "jobType" : "SWE Intern",
+    "description" : "Platform team",
+    "status" : "Saved",
+    "deadline" : "2024-12-31"
   }, {
-    "name": "Alice Pauline",
-    "phone": "94351253",
-    "email": "pauline@example.com",
-    "address": "4th street"
+    "companyName" : "Alice Pauline",
+    "Email" : "different@example.com",
+    "industry" : "Technology",
+    "jobType" : "SWE Intern",
+    "description" : "Platform team",
+    "status" : "Applied",
+    "deadline" : "2024-12-31"
   } ]
 }

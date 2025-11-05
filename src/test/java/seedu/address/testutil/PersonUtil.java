@@ -1,62 +1,66 @@
 package seedu.address.testutil;
 
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_COMPANY_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DEADLINE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DESCRIPTION;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-
-import java.util.Set;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_INDUSTRY;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_JOB_TYPE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STATUS;
 
 import seedu.address.logic.commands.AddCommand;
-import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
-import seedu.address.model.person.Person;
-import seedu.address.model.tag.Tag;
+import seedu.address.logic.commands.EditCommand.EditCompanyDescriptor;
+import seedu.address.model.company.InternshipApplication;
 
 /**
- * A utility class for Person.
+ * A utility class for InternshipApplication.
  */
 public class PersonUtil {
 
     /**
-     * Returns an add command string for adding the {@code person}.
+     * Returns an add command string for adding the {@code internshipApplication}.
      */
-    public static String getAddCommand(Person person) {
-        return AddCommand.COMMAND_WORD + " " + getPersonDetails(person);
+    public static String getAddCommand(InternshipApplication internshipApplication) {
+        return AddCommand.COMMAND_WORD + " " + getPersonDetails(internshipApplication);
     }
 
     /**
-     * Returns the part of command string for the given {@code person}'s details.
+     * Returns the part of command string for the given {@code internshipApplication}'s details.
      */
-    public static String getPersonDetails(Person person) {
+    public static String getPersonDetails(InternshipApplication internshipApplication) {
         StringBuilder sb = new StringBuilder();
-        sb.append(PREFIX_NAME + person.getName().fullName + " ");
-        sb.append(PREFIX_PHONE + person.getPhone().value + " ");
-        sb.append(PREFIX_EMAIL + person.getEmail().value + " ");
-        sb.append(PREFIX_ADDRESS + person.getAddress().value + " ");
-        person.getTags().stream().forEach(
-            s -> sb.append(PREFIX_TAG + s.tagName + " ")
-        );
+        sb.append(PREFIX_COMPANY_NAME).append(internshipApplication.getName().value).append(" ");
+        // Other version: .toString() after .getName()
+        sb.append(PREFIX_JOB_TYPE).append(internshipApplication.getJobType().value).append(" ");
+        sb.append(PREFIX_EMAIL).append(internshipApplication.getEmail().value).append(" ");
+        sb.append(PREFIX_DESCRIPTION).append(internshipApplication.getDescription().value).append(" ");
+        sb.append(PREFIX_STATUS).append(internshipApplication.getStatus().value).append(" ");
+        // Corrected from .industryName to .value
+        sb.append(PREFIX_INDUSTRY).append(internshipApplication.getIndustry().value).append(" ");
+        sb.append(PREFIX_DEADLINE).append(internshipApplication.getDeadline().toStorageString()).append(" ");
         return sb.toString();
     }
 
     /**
-     * Returns the part of command string for the given {@code EditPersonDescriptor}'s details.
+     * Returns the part of command string for the given {@code EditCompanyDescriptor}'s details.
      */
-    public static String getEditPersonDescriptorDetails(EditPersonDescriptor descriptor) {
+    public static String getEditPersonDescriptorDetails(EditCompanyDescriptor descriptor) {
         StringBuilder sb = new StringBuilder();
-        descriptor.getName().ifPresent(name -> sb.append(PREFIX_NAME).append(name.fullName).append(" "));
-        descriptor.getPhone().ifPresent(phone -> sb.append(PREFIX_PHONE).append(phone.value).append(" "));
-        descriptor.getEmail().ifPresent(email -> sb.append(PREFIX_EMAIL).append(email.value).append(" "));
-        descriptor.getAddress().ifPresent(address -> sb.append(PREFIX_ADDRESS).append(address.value).append(" "));
-        if (descriptor.getTags().isPresent()) {
-            Set<Tag> tags = descriptor.getTags().get();
-            if (tags.isEmpty()) {
-                sb.append(PREFIX_TAG);
-            } else {
-                tags.forEach(s -> sb.append(PREFIX_TAG).append(s.tagName).append(" "));
-            }
-        }
+        descriptor.getName().ifPresent(name -> sb.append(PREFIX_COMPANY_NAME)
+                .append(name.toString()).append(" "));
+        descriptor.getJobType().ifPresent(jobType -> sb.append(PREFIX_JOB_TYPE)
+                .append(jobType.value).append(" "));
+        descriptor.getEmail().ifPresent(email -> sb.append(PREFIX_EMAIL)
+                .append(email.value).append(" "));
+        descriptor.getDescription().ifPresent(description -> sb.append(PREFIX_DESCRIPTION)
+                .append(description.value).append(" "));
+        descriptor.getStatus().ifPresent(status -> sb.append(PREFIX_STATUS)
+                .append(status.value).append(" "));
+        descriptor.getIndustry().ifPresent(industry -> sb.append(PREFIX_INDUSTRY)
+                .append(industry.value).append(" "));
+        descriptor.getDeadline().ifPresent(deadline -> sb.append(PREFIX_DEADLINE)
+                .append(deadline.toStorageString()).append(" "));
+
         return sb.toString();
     }
 }
