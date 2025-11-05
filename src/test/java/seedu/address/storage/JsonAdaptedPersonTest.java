@@ -23,6 +23,8 @@ public class JsonAdaptedPersonTest {
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_MODULE = "C123T";
+    private static final String INVALID_FACULTY = "Engineering123";
 
     private static final String VALID_NAME = BENSON.getName().toString();
     private static final String VALID_PHONE = BENSON.getPhone().toString();
@@ -31,6 +33,13 @@ public class JsonAdaptedPersonTest {
     private static final List<JsonAdaptedTag> VALID_TAGS = BENSON.getTags().stream()
             .map(JsonAdaptedTag::new)
             .collect(Collectors.toList());
+    private static final List<JsonAdaptedModule> VALID_MODULES = BENSON.getModules().stream()
+            .map(JsonAdaptedModule::new)
+            .collect(Collectors.toList());
+    private static final List<JsonAdaptedFaculty> VALID_FACULTIES = BENSON.getFaculties().stream()
+            .map(JsonAdaptedFaculty::new)
+            .collect(Collectors.toList());
+    private static final String VALID_FAVORITE = BENSON.getFavorite().toString();
 
     @Test
     public void toModelType_validPersonDetails_returnsPerson() throws Exception {
@@ -40,60 +49,120 @@ public class JsonAdaptedPersonTest {
 
     @Test
     public void toModelType_invalidName_throwsIllegalValueException() {
-        JsonAdaptedPerson person =
-                new JsonAdaptedPerson(INVALID_NAME, VALID_PHONE, VALID_EMAIL, VALID_ADDRESS, VALID_TAGS);
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            INVALID_NAME,
+            VALID_PHONE,
+            VALID_EMAIL,
+            VALID_ADDRESS,
+            VALID_TAGS,
+            VALID_MODULES,
+            VALID_FACULTIES,
+            VALID_FAVORITE);
         String expectedMessage = Name.MESSAGE_CONSTRAINTS;
         assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
     }
 
     @Test
     public void toModelType_nullName_throwsIllegalValueException() {
-        JsonAdaptedPerson person = new JsonAdaptedPerson(null, VALID_PHONE, VALID_EMAIL, VALID_ADDRESS, VALID_TAGS);
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            null,
+            VALID_PHONE,
+            VALID_EMAIL,
+            VALID_ADDRESS,
+            VALID_TAGS,
+            VALID_MODULES,
+            VALID_FACULTIES,
+            VALID_FAVORITE);
         String expectedMessage = String.format(MISSING_FIELD_MESSAGE_FORMAT, Name.class.getSimpleName());
         assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
     }
 
     @Test
     public void toModelType_invalidPhone_throwsIllegalValueException() {
-        JsonAdaptedPerson person =
-                new JsonAdaptedPerson(VALID_NAME, INVALID_PHONE, VALID_EMAIL, VALID_ADDRESS, VALID_TAGS);
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            VALID_NAME,
+            INVALID_PHONE,
+            VALID_EMAIL,
+            VALID_ADDRESS,
+            VALID_TAGS,
+            VALID_MODULES,
+            VALID_FACULTIES,
+            VALID_FAVORITE);
         String expectedMessage = Phone.MESSAGE_CONSTRAINTS;
         assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
     }
 
     @Test
     public void toModelType_nullPhone_throwsIllegalValueException() {
-        JsonAdaptedPerson person = new JsonAdaptedPerson(VALID_NAME, null, VALID_EMAIL, VALID_ADDRESS, VALID_TAGS);
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            VALID_NAME,
+            null,
+            VALID_EMAIL,
+            VALID_ADDRESS,
+            VALID_TAGS,
+            VALID_MODULES,
+            VALID_FACULTIES,
+            VALID_FAVORITE);
         String expectedMessage = String.format(MISSING_FIELD_MESSAGE_FORMAT, Phone.class.getSimpleName());
         assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
     }
 
     @Test
     public void toModelType_invalidEmail_throwsIllegalValueException() {
-        JsonAdaptedPerson person =
-                new JsonAdaptedPerson(VALID_NAME, VALID_PHONE, INVALID_EMAIL, VALID_ADDRESS, VALID_TAGS);
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            VALID_NAME,
+            VALID_PHONE,
+            INVALID_EMAIL,
+            VALID_ADDRESS,
+            VALID_TAGS,
+            VALID_MODULES,
+            VALID_FACULTIES,
+            VALID_FAVORITE);
         String expectedMessage = Email.MESSAGE_CONSTRAINTS;
         assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
     }
 
     @Test
     public void toModelType_nullEmail_throwsIllegalValueException() {
-        JsonAdaptedPerson person = new JsonAdaptedPerson(VALID_NAME, VALID_PHONE, null, VALID_ADDRESS, VALID_TAGS);
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            VALID_NAME,
+            VALID_PHONE,
+            null,
+            VALID_ADDRESS,
+            VALID_TAGS,
+            VALID_MODULES,
+            VALID_FACULTIES,
+            VALID_FAVORITE);
         String expectedMessage = String.format(MISSING_FIELD_MESSAGE_FORMAT, Email.class.getSimpleName());
         assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
     }
 
     @Test
     public void toModelType_invalidAddress_throwsIllegalValueException() {
-        JsonAdaptedPerson person =
-                new JsonAdaptedPerson(VALID_NAME, VALID_PHONE, VALID_EMAIL, INVALID_ADDRESS, VALID_TAGS);
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            VALID_NAME,
+            VALID_PHONE,
+            VALID_EMAIL,
+            INVALID_ADDRESS,
+            VALID_TAGS,
+            VALID_MODULES,
+            VALID_FACULTIES,
+            VALID_FAVORITE);
         String expectedMessage = Address.MESSAGE_CONSTRAINTS;
         assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
     }
 
     @Test
     public void toModelType_nullAddress_throwsIllegalValueException() {
-        JsonAdaptedPerson person = new JsonAdaptedPerson(VALID_NAME, VALID_PHONE, VALID_EMAIL, null, VALID_TAGS);
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            VALID_NAME,
+            VALID_PHONE,
+            VALID_EMAIL,
+            null,
+            VALID_TAGS,
+            VALID_MODULES,
+            VALID_FACULTIES,
+            VALID_FAVORITE);
         String expectedMessage = String.format(MISSING_FIELD_MESSAGE_FORMAT, Address.class.getSimpleName());
         assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
     }
@@ -102,8 +171,47 @@ public class JsonAdaptedPersonTest {
     public void toModelType_invalidTags_throwsIllegalValueException() {
         List<JsonAdaptedTag> invalidTags = new ArrayList<>(VALID_TAGS);
         invalidTags.add(new JsonAdaptedTag(INVALID_TAG));
-        JsonAdaptedPerson person =
-                new JsonAdaptedPerson(VALID_NAME, VALID_PHONE, VALID_EMAIL, VALID_ADDRESS, invalidTags);
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            VALID_NAME,
+            VALID_PHONE,
+            VALID_EMAIL,
+            VALID_ADDRESS,
+            invalidTags,
+            VALID_MODULES,
+            VALID_FACULTIES,
+            VALID_FAVORITE);
+        assertThrows(IllegalValueException.class, person::toModelType);
+    }
+
+    @Test
+    public void toModelType_invalidModules_throwsIllegalValueException() {
+        List<JsonAdaptedModule> invalidModules = new ArrayList<>(VALID_MODULES);
+        invalidModules.add(new JsonAdaptedModule(INVALID_MODULE));
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            VALID_NAME,
+            VALID_PHONE,
+            VALID_EMAIL,
+            VALID_ADDRESS,
+            VALID_TAGS,
+            invalidModules,
+            VALID_FACULTIES,
+            VALID_FAVORITE);
+        assertThrows(IllegalValueException.class, person::toModelType);
+    }
+
+    @Test
+    public void toModelType_invalidFaculties_throwsIllegalValueException() {
+        List<JsonAdaptedFaculty> invalidFaculties = new ArrayList<>(VALID_FACULTIES);
+        invalidFaculties.add(new JsonAdaptedFaculty(INVALID_FACULTY));
+        JsonAdaptedPerson person = new JsonAdaptedPerson(
+            VALID_NAME,
+            VALID_PHONE,
+            VALID_EMAIL,
+            VALID_ADDRESS,
+            VALID_TAGS,
+            VALID_MODULES,
+            invalidFaculties,
+            VALID_FAVORITE);
         assertThrows(IllegalValueException.class, person::toModelType);
     }
 

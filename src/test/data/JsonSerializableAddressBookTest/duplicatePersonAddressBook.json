@@ -4,7 +4,9 @@
     "phone": "94351253",
     "email": "alice@example.com",
     "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "tags": [ "friends" ],
+    "modules": [ "CS2103T" ],
+    "faculties": [ "Engineering" ]
   }, {
     "name": "Alice Pauline",
     "phone": "94351253",

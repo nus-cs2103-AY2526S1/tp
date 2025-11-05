@@ -2,10 +2,13 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
+import javafx.application.Platform;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.MultipleSelectionModel;
 import javafx.scene.layout.Region;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
@@ -27,6 +30,17 @@ public class PersonListPanel extends UiPart<Region> {
         super(FXML);
         personListView.setItems(personList);
         personListView.setCellFactory(listView -> new PersonListViewCell());
+
+        personList.addListener((ListChangeListener.Change<? extends Person> c) -> {
+            Platform.runLater(() -> {
+                personListView.getSelectionModel().selectFirst();
+                personListView.scrollTo(0);
+            });
+        });
+
+        Platform.runLater(() -> {
+            personListView.getSelectionModel().selectFirst();
+        });
     }
 
     /**
@@ -44,6 +58,17 @@ public class PersonListPanel extends UiPart<Region> {
                 setGraphic(new PersonCard(person, getIndex() + 1).getRoot());
             }
         }
+    }
+
+    public MultipleSelectionModel<Person> getSelectionModel() {
+        return personListView.getSelectionModel();
+    }
+
+    /**
+     * Returns the ListView component.
+     */
+    public ListView<Person> getListView() {
+        return personListView;
     }
 
 }

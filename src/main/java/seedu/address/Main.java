@@ -22,8 +22,9 @@ import seedu.address.commons.core.LogsCenter;
  * to be the entry point of the application, we avoid this issue.
  */
 public class Main {
-    private static Logger logger = LogsCenter.getLogger(Main.class);
 
+    private static Logger logger = LogsCenter.getLogger(Main.class);
+    // small change to make PR (DELETE LATER)
     public static void main(String[] args) {
 
         // As per https://github.com/openjdk/jfx/blob/master/doc-files/release-notes-16.md
@@ -37,5 +38,6 @@ public class Main {
 
         logger.warning("The warning about Unsupported JavaFX configuration below (if any) can be ignored.");
         Application.launch(MainApp.class, args);
+        // THIS IS NOTHING
     }
 }

@@ -7,6 +7,8 @@ import static seedu.address.logic.commands.CommandTestUtil.DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_EMAIL_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_FACULTY_COMPUTING;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_MODULE_GESS2109;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
@@ -55,6 +57,14 @@ public class EditPersonDescriptorTest {
         // different tags -> returns false
         editedAmy = new EditPersonDescriptorBuilder(DESC_AMY).withTags(VALID_TAG_HUSBAND).build();
         assertFalse(DESC_AMY.equals(editedAmy));
+
+        // different modules -> returns false
+        editedAmy = new EditPersonDescriptorBuilder(DESC_AMY).withModules(VALID_MODULE_GESS2109).build();
+        assertFalse(DESC_AMY.equals(editedAmy));
+
+        // different faculties -> returns false
+        editedAmy = new EditPersonDescriptorBuilder(DESC_AMY).withFaculties(VALID_FACULTY_COMPUTING).build();
+        assertFalse(DESC_AMY.equals(editedAmy));
     }
 
     @Test
@@ -65,7 +75,10 @@ public class EditPersonDescriptorTest {
                 + editPersonDescriptor.getPhone().orElse(null) + ", email="
                 + editPersonDescriptor.getEmail().orElse(null) + ", address="
                 + editPersonDescriptor.getAddress().orElse(null) + ", tags="
-                + editPersonDescriptor.getTags().orElse(null) + "}";
+                + editPersonDescriptor.getTags().orElse(null) + ", modules="
+                + editPersonDescriptor.getModules().orElse(null) + ", faculties="
+                + editPersonDescriptor.getFaculties().orElse(null) + ", favorite="
+                + editPersonDescriptor.getFavorite().orElse(null) + "}";
         assertEquals(expected, editPersonDescriptor.toString());
     }
 }
