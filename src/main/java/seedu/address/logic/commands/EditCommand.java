@@ -1,12 +1,16 @@
 package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ACTIVITIES;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_COMMENT;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CONTACT;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_OPENING_HOURS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PRICE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PRIORITY;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
+import static seedu.address.model.Model.PREDICATE_SHOW_ALL_ATTRACTIONS;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -21,87 +25,113 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
+import seedu.address.model.attraction.Activities;
+import seedu.address.model.attraction.Address;
+import seedu.address.model.attraction.Attraction;
+import seedu.address.model.attraction.Comment;
+import seedu.address.model.attraction.Contact;
+import seedu.address.model.attraction.Name;
+import seedu.address.model.attraction.OpeningHours;
+import seedu.address.model.attraction.Price;
+import seedu.address.model.attraction.Priority;
 import seedu.address.model.tag.Tag;
 
 /**
- * Edits the details of an existing person in the address book.
+ * Edits the details of an existing attraction in the Maplet.
  */
 public class EditCommand extends Command {
 
     public static final String COMMAND_WORD = "edit";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the person identified "
-            + "by the index number used in the displayed person list. "
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the attraction identified "
+            + "by the index number used in the displayed attraction list. "
             + "Existing values will be overwritten by the input values.\n"
             + "Parameters: INDEX (must be a positive integer) "
-            + "[" + PREFIX_NAME + "NAME] "
-            + "[" + PREFIX_PHONE + "PHONE] "
-            + "[" + PREFIX_EMAIL + "EMAIL] "
+            + "[" + PREFIX_NAME + "ATTRACTION_NAME] "
+            + "[" + PREFIX_PRIORITY + "PRIORITY_LEVEL] "
+            + "[" + PREFIX_CONTACT + "CONTACT] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + "[" + PREFIX_ACTIVITIES + "DESCRIPTION/ACTIVITY] "
+            + "[" + PREFIX_OPENING_HOURS + "OPENING_HOURS] "
+            + "[" + PREFIX_PRICE + "PRICE] "
+            + "[" + PREFIX_TAG + "TAG]... "
+            + "[" + PREFIX_COMMENT + "COMMENT]...\n"
             + "Example: " + COMMAND_WORD + " 1 "
-            + PREFIX_PHONE + "91234567 "
-            + PREFIX_EMAIL + "johndoe@example.com";
+            + PREFIX_PRIORITY + "5 "
+            + PREFIX_CONTACT + "info@example.com "
+            + PREFIX_ACTIVITIES + "Reserve tour "
+            + PREFIX_OPENING_HOURS + "1200 - 1300 "
+            + PREFIX_PRICE + "20";
 
-    public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
+    public static final String MESSAGE_EDIT_ATTRACTION_SUCCESS = "Edited Attraction: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_DUPLICATE_ATTRACTION = "This attraction already exists in the Maplet.";
 
     private final Index index;
-    private final EditPersonDescriptor editPersonDescriptor;
+    private final EditAttractionDescriptor editAttractionDescriptor;
 
     /**
-     * @param index of the person in the filtered person list to edit
-     * @param editPersonDescriptor details to edit the person with
+     * @param index of the attraction in the filtered attraction list to edit
+     * @param editAttractionDescriptor details to edit the attraction with
      */
-    public EditCommand(Index index, EditPersonDescriptor editPersonDescriptor) {
+    public EditCommand(Index index, EditAttractionDescriptor editAttractionDescriptor) {
         requireNonNull(index);
-        requireNonNull(editPersonDescriptor);
+        requireNonNull(editAttractionDescriptor);
 
         this.index = index;
-        this.editPersonDescriptor = new EditPersonDescriptor(editPersonDescriptor);
+        this.editAttractionDescriptor = new EditAttractionDescriptor(editAttractionDescriptor);
     }
 
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
-        List<Person> lastShownList = model.getFilteredPersonList();
+        List<Attraction> lastShownList = model.getFilteredAttractionList();
 
         if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+            throw new CommandException(Messages.MESSAGE_INVALID_ATTRACTION_DISPLAYED_INDEX);
         }
 
-        Person personToEdit = lastShownList.get(index.getZeroBased());
-        Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
+        Attraction attractionToEdit = lastShownList.get(index.getZeroBased());
+        Attraction editedAttraction = createEditedAttraction(attractionToEdit, editAttractionDescriptor);
 
-        if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
-            throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+        if (!attractionToEdit.isSameAttraction(editedAttraction) && model.hasAttraction(editedAttraction)) {
+            throw new CommandException(MESSAGE_DUPLICATE_ATTRACTION);
         }
 
-        model.setPerson(personToEdit, editedPerson);
-        model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+        model.setAttraction(attractionToEdit, editedAttraction);
+        model.updateFilteredAttractionList(PREDICATE_SHOW_ALL_ATTRACTIONS);
+        return new CommandResult(String.format(MESSAGE_EDIT_ATTRACTION_SUCCESS, Messages.format(editedAttraction)));
     }
 
     /**
-     * Creates and returns a {@code Person} with the details of {@code personToEdit}
-     * edited with {@code editPersonDescriptor}.
+     * Creates and returns a {@code Attraction} with the details of
+     * {@code attractionToEdit} edited with {@code editAttractionDescriptor}.
      */
-    private static Person createEditedPerson(Person personToEdit, EditPersonDescriptor editPersonDescriptor) {
-        assert personToEdit != null;
+    private static Attraction createEditedAttraction(
+            Attraction attractionToEdit, EditAttractionDescriptor editAttractionDescriptor) {
+        assert attractionToEdit != null;
 
-        Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
-        Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
-        Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
-        Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Name updatedName = editAttractionDescriptor.getName().orElse(attractionToEdit.getName());
+        Priority updatedPriority = editAttractionDescriptor.getPriority().orElse(attractionToEdit.getPriority());
+        Contact updatedContact = editAttractionDescriptor.getContact().orElse(attractionToEdit.getContact());
+        Address updatedAddress = editAttractionDescriptor.getAddress().orElse(attractionToEdit.getAddress());
+        Activities updatedActivities = editAttractionDescriptor
+                .getActivities().orElse(attractionToEdit.getActivities());
+        OpeningHours updatedOpeningHours = editAttractionDescriptor
+                .getOpeningHours().orElse(attractionToEdit.getOpeningHours());
+        Price updatedPrice = editAttractionDescriptor.getPrice().orElse(attractionToEdit.getPrice());
+        Set<Tag> updatedTags = editAttractionDescriptor.getTags().orElse(attractionToEdit.getTags());
+        Set<Comment> updatedComments = editAttractionDescriptor.getComments().orElse(attractionToEdit.getComments());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        return new Attraction(
+                updatedName,
+                updatedPriority,
+                updatedContact,
+                updatedAddress,
+                updatedActivities,
+                updatedOpeningHours,
+                updatedPrice,
+                updatedTags, updatedComments);
     }
 
     @Override
@@ -117,47 +147,58 @@ public class EditCommand extends Command {
 
         EditCommand otherEditCommand = (EditCommand) other;
         return index.equals(otherEditCommand.index)
-                && editPersonDescriptor.equals(otherEditCommand.editPersonDescriptor);
+                && editAttractionDescriptor.equals(otherEditCommand.editAttractionDescriptor);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
                 .add("index", index)
-                .add("editPersonDescriptor", editPersonDescriptor)
+                .add("editAttractionDescriptor", editAttractionDescriptor)
                 .toString();
     }
 
     /**
-     * Stores the details to edit the person with. Each non-empty field value will replace the
-     * corresponding field value of the person.
+     * Stores the details to edit the attraction with. Each non-empty field
+     * value will replace the corresponding field value of the attraction.
      */
-    public static class EditPersonDescriptor {
-        private Name name;
-        private Phone phone;
-        private Email email;
-        private Address address;
-        private Set<Tag> tags;
+    public static class EditAttractionDescriptor {
 
-        public EditPersonDescriptor() {}
+        private Name name;
+        private Priority priority;
+        private Contact contact;
+        private Address address;
+        private Activities activities;
+        private OpeningHours openingHours;
+        private Price price;
+        private Set<Tag> tags;
+        private Set<Comment> comments;
+
+        public EditAttractionDescriptor() {
+        }
 
         /**
-         * Copy constructor.
-         * A defensive copy of {@code tags} is used internally.
+         * Copy constructor. A defensive copy of {@code tags} is used
+         * internally.
          */
-        public EditPersonDescriptor(EditPersonDescriptor toCopy) {
+        public EditAttractionDescriptor(EditAttractionDescriptor toCopy) {
             setName(toCopy.name);
-            setPhone(toCopy.phone);
-            setEmail(toCopy.email);
+            setPriority(toCopy.priority);
+            setContact(toCopy.contact);
             setAddress(toCopy.address);
+            setActivities(toCopy.activities);
+            setOpeningHours(toCopy.openingHours);
+            setPrice(toCopy.price);
             setTags(toCopy.tags);
+            setComments(toCopy.comments);
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, priority, contact, address, activities, openingHours, price, tags,
+                    comments);
         }
 
         public void setName(Name name) {
@@ -168,20 +209,20 @@ public class EditCommand extends Command {
             return Optional.ofNullable(name);
         }
 
-        public void setPhone(Phone phone) {
-            this.phone = phone;
+        public void setPriority(Priority priority) {
+            this.priority = priority;
         }
 
-        public Optional<Phone> getPhone() {
-            return Optional.ofNullable(phone);
+        public Optional<Priority> getPriority() {
+            return Optional.ofNullable(priority);
         }
 
-        public void setEmail(Email email) {
-            this.email = email;
+        public void setContact(Contact contact) {
+            this.contact = contact;
         }
 
-        public Optional<Email> getEmail() {
-            return Optional.ofNullable(email);
+        public Optional<Contact> getContact() {
+            return Optional.ofNullable(contact);
         }
 
         public void setAddress(Address address) {
@@ -192,21 +233,64 @@ public class EditCommand extends Command {
             return Optional.ofNullable(address);
         }
 
+        public void setActivities(Activities activities) {
+            this.activities = activities;
+        }
+
+        public Optional<Activities> getActivities() {
+            return Optional.ofNullable(activities);
+        }
+
+        public void setOpeningHours(OpeningHours openingHours) {
+            this.openingHours = openingHours;
+        }
+
+        public Optional<OpeningHours> getOpeningHours() {
+            return Optional.ofNullable(openingHours);
+        }
+
+        public void setPrice(Price price) {
+            this.price = price;
+        }
+
+        public Optional<Price> getPrice() {
+            return Optional.ofNullable(price);
+        }
+
         /**
-         * Sets {@code tags} to this object's {@code tags}.
-         * A defensive copy of {@code tags} is used internally.
+         * Sets {@code tags} to this object's {@code tags}. A defensive copy of
+         * {@code tags} is used internally.
          */
         public void setTags(Set<Tag> tags) {
             this.tags = (tags != null) ? new HashSet<>(tags) : null;
         }
 
         /**
-         * Returns an unmodifiable tag set, which throws {@code UnsupportedOperationException}
-         * if modification is attempted.
+         * Sets {@code comments} to this object's {@code comments}. A defensive copy of
+         * {@code comments} is used internally.
+         */
+        public void setComments(Set<Comment> comments) {
+            this.comments = (comments != null) ? new HashSet<>(comments) : null;
+        }
+
+
+
+        /**
+         * Returns an unmodifiable tag set, which throws
+         * {@code UnsupportedOperationException} if modification is attempted.
          * Returns {@code Optional#empty()} if {@code tags} is null.
          */
         public Optional<Set<Tag>> getTags() {
             return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
+        }
+
+        /**
+         * Returns an unmodifiable comment set, which throws
+         * {@code UnsupportedOperationException} if modification is attempted.
+         * Returns {@code Optional#empty()} if {@code comment} is null.
+         */
+        public Optional<Set<Comment>> getComments() {
+            return (comments != null) ? Optional.of(Collections.unmodifiableSet(comments)) : Optional.empty();
         }
 
         @Override
@@ -216,26 +300,34 @@ public class EditCommand extends Command {
             }
 
             // instanceof handles nulls
-            if (!(other instanceof EditPersonDescriptor)) {
+            if (!(other instanceof EditAttractionDescriptor)) {
                 return false;
             }
 
-            EditPersonDescriptor otherEditPersonDescriptor = (EditPersonDescriptor) other;
-            return Objects.equals(name, otherEditPersonDescriptor.name)
-                    && Objects.equals(phone, otherEditPersonDescriptor.phone)
-                    && Objects.equals(email, otherEditPersonDescriptor.email)
-                    && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+            EditAttractionDescriptor otherEditAttractionDescriptor = (EditAttractionDescriptor) other;
+            return Objects.equals(name, otherEditAttractionDescriptor.name)
+                    && Objects.equals(priority, otherEditAttractionDescriptor.priority)
+                    && Objects.equals(contact, otherEditAttractionDescriptor.contact)
+                    && Objects.equals(address, otherEditAttractionDescriptor.address)
+                    && Objects.equals(activities, otherEditAttractionDescriptor.activities)
+                    && Objects.equals(openingHours, otherEditAttractionDescriptor.openingHours)
+                    && Objects.equals(price, otherEditAttractionDescriptor.price)
+                    && Objects.equals(tags, otherEditAttractionDescriptor.tags)
+                    && Objects.equals(comments, otherEditAttractionDescriptor.comments);
         }
 
         @Override
         public String toString() {
             return new ToStringBuilder(this)
                     .add("name", name)
-                    .add("phone", phone)
-                    .add("email", email)
+                    .add("priority", priority)
+                    .add("contact", contact)
                     .add("address", address)
+                    .add("activities", activities)
+                    .add("opening hours", openingHours)
+                    .add("price", price)
                     .add("tags", tags)
+                    .add("comments", comments)
                     .toString();
         }
     }

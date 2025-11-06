@@ -14,12 +14,14 @@ Class JsonUserPrefsStorage
 Class "<<interface>>\nStorage" as Storage
 Class StorageManager
 
-package "AddressBook Storage" #F4F6F6{
-Class "<<interface>>\nAddressBookStorage" as AddressBookStorage
-Class JsonAddressBookStorage
-Class JsonSerializableAddressBook
-Class JsonAdaptedPerson
-Class JsonAdaptedTag
+package "Maplet Storage" #F4F6F6{
+  Class "<<interface>>\nMapletStorage" as MapletStorage
+    Class JsonMapletStorage
+    Class JsonSerializableMaplet
+    Class JsonAdaptedAttraction
+    Class JsonAdaptedTag
+    Class JsonAdaptedLocation
+    Class JsonAdaptedItinerary
 }
 
 }
@@ -29,15 +31,17 @@ HiddenOutside ..> Storage
 
 StorageManager .up.|> Storage
 StorageManager -up-> "1" UserPrefsStorage
-StorageManager -up-> "1" AddressBookStorage
+StorageManager -up-> "1" MapletStorage
 
 Storage -left-|> UserPrefsStorage
-Storage -right-|> AddressBookStorage
+Storage -right-|> MapletStorage
 
 JsonUserPrefsStorage .up.|> UserPrefsStorage
-JsonAddressBookStorage .up.|> AddressBookStorage
-JsonAddressBookStorage ..> JsonSerializableAddressBook
-JsonSerializableAddressBook --> "*" JsonAdaptedPerson
-JsonAdaptedPerson --> "*" JsonAdaptedTag
+JsonMapletStorage .up.|> MapletStorage
+JsonMapletStorage ..> JsonSerializableMaplet
+JsonSerializableMaplet --> "*" JsonAdaptedAttraction
+JsonSerializableMaplet --> "*" JsonAdaptedLocation
+JsonSerializableMaplet --> "*" JsonAdaptedItinerary
+JsonAdaptedAttraction --> "*" JsonAdaptedTag
 
 @enduml

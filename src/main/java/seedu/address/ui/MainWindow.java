@@ -2,8 +2,11 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
@@ -12,14 +15,18 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.core.index.Index;
 import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.attraction.Attraction;
+import seedu.address.model.itinerary.Itinerary;
+import seedu.address.model.location.Location;
 
 /**
- * The Main Window. Provides the basic application layout containing
- * a menu bar and space where other JavaFX elements can be placed.
+ * The Main Window. Provides the basic application layout containing a menu bar
+ * and space where other JavaFX elements can be placed.
  */
 public class MainWindow extends UiPart<Stage> {
 
@@ -31,9 +38,12 @@ public class MainWindow extends UiPart<Stage> {
     private Logic logic;
 
     // Independent Ui parts residing in this Ui container
-    private PersonListPanel personListPanel;
+    private AttractionListPanel attractionListPanel;
+    private ItineraryListPanel itineraryListPanel;
+    private LocationListPanel locationListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private EditWindow editWindow;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -42,7 +52,19 @@ public class MainWindow extends UiPart<Stage> {
     private MenuItem helpMenuItem;
 
     @FXML
-    private StackPane personListPanelPlaceholder;
+    private StackPane attractionListPanelPlaceholder;
+
+    @FXML
+    private StackPane itineraryListPanelPlaceholder;
+
+    @FXML
+    private StackPane itineraryAttractionListPanelPlaceholder;
+
+    @FXML
+    private StackPane locationListPanelPlaceholder;
+
+    @FXML
+    private StackPane locationAttractionListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -51,7 +73,8 @@ public class MainWindow extends UiPart<Stage> {
     private StackPane statusbarPlaceholder;
 
     /**
-     * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
+     * Creates a {@code MainWindow} with the given {@code Stage} and
+     * {@code Logic}.
      */
     public MainWindow(Stage primaryStage, Logic logic) {
         super(FXML, primaryStage);
@@ -78,6 +101,7 @@ public class MainWindow extends UiPart<Stage> {
 
     /**
      * Sets the accelerator of a MenuItem.
+     *
      * @param keyCombination the KeyCombination value of the accelerator
      */
     private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
@@ -110,13 +134,22 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        attractionListPanel = new AttractionListPanel(logic.getFilteredAttractionList());
+        attractionListPanelPlaceholder.getChildren().add(attractionListPanel.getRoot());
+
+        itineraryListPanel = new ItineraryListPanel(logic.getFilteredItineraryList(), this::showItineraryDetails);
+        itineraryListPanelPlaceholder.getChildren().add(itineraryListPanel.getRoot());
+        showItineraryDetails(null);
+
+        locationListPanel = new LocationListPanel(logic.getLocationList(), this::showLocationDetails);
+        locationListPanelPlaceholder.getChildren().add(locationListPanel.getRoot());
+        showLocationDetails(null);
+
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
-        StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
+        StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getMapletFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
@@ -163,8 +196,61 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
-    public PersonListPanel getPersonListPanel() {
-        return personListPanel;
+    /**
+     * Displays edit window
+     * @return
+     */
+    @FXML
+    private void handleEditWindow(Index index) {
+        editWindow = new EditWindow(logic, this::executeCommand, index);
+        if (!editWindow.isShowing()) {
+            editWindow.show();
+        } else {
+            editWindow.focus();
+        }
+    }
+
+    public AttractionListPanel getAttractionListPanel() {
+        return attractionListPanel;
+    }
+
+    public LocationListPanel getLocationListPanel() {
+        return locationListPanel;
+    }
+
+    private void showLocationDetails(Location location) {
+        locationAttractionListPanelPlaceholder.getChildren().clear();
+        if (location == null) {
+            locationAttractionListPanelPlaceholder.getChildren()
+                    .add(new Label("Select a location to view its attractions."));
+            return;
+        }
+
+        ObservableList<Attraction> matchingAttractions = FXCollections.observableArrayList();
+        logic.getFilteredAttractionList().stream()
+                .filter(attraction -> location.getAttractionNames().contains(attraction.getName()))
+                .forEach(matchingAttractions::add);
+
+        if (matchingAttractions.isEmpty()) {
+            locationAttractionListPanelPlaceholder.getChildren()
+                    .add(new Label("No matching attractions found for this location."));
+            return;
+        }
+
+        AttractionListPanel locationAttractionListPanel = new AttractionListPanel(matchingAttractions);
+        locationAttractionListPanelPlaceholder.getChildren()
+                .add(locationAttractionListPanel.getRoot());
+    }
+
+    private void showItineraryDetails(Itinerary itinerary) {
+        itineraryAttractionListPanelPlaceholder.getChildren().clear();
+        if (itinerary == null) {
+            itineraryAttractionListPanelPlaceholder.getChildren()
+                    .add(new Label("Select an itinerary to view its attractions."));
+            return;
+        }
+        AttractionListPanel itineraryAttractionListPanel = new AttractionListPanel(itinerary.getAttractions());
+        itineraryAttractionListPanelPlaceholder.getChildren().add(itineraryAttractionListPanel.getRoot());
     }
 
     /**
@@ -184,6 +270,11 @@ public class MainWindow extends UiPart<Stage> {
 
             if (commandResult.isExit()) {
                 handleExit();
+            }
+
+            if (commandResult.isShowEditWindow()) {
+                Index index = commandResult.getIndex().get();
+                handleEditWindow(index);
             }
 
             return commandResult;

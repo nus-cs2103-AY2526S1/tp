@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_INDEX;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_ATTRACTION;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -14,25 +14,28 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
+import seedu.address.model.attraction.Address;
+import seedu.address.model.attraction.Comment;
+import seedu.address.model.attraction.Contact;
+import seedu.address.model.attraction.Name;
+import seedu.address.model.attraction.Priority;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
     private static final String INVALID_NAME = "R@chel";
-    private static final String INVALID_PHONE = "+651234";
+    private static final String INVALID_PRIORITY = "20";
     private static final String INVALID_ADDRESS = " ";
-    private static final String INVALID_EMAIL = "example.com";
+    private static final String INVALID_CONTACT = "example.com";
     private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_COMMENT = " ";
 
     private static final String VALID_NAME = "Rachel Walker";
-    private static final String VALID_PHONE = "123456";
+    private static final String VALID_PRIORITY = "5";
     private static final String VALID_ADDRESS = "123 Main Street #0505";
-    private static final String VALID_EMAIL = "rachel@example.com";
+    private static final String VALID_CONTACT = "rachel@example.com";
     private static final String VALID_TAG_1 = "friend";
     private static final String VALID_TAG_2 = "neighbour";
+    private static final String VALID_COMMENT = "This place is very expensive!!";
 
     private static final String WHITESPACE = " \t\r\n";
 
@@ -50,10 +53,10 @@ public class ParserUtilTest {
     @Test
     public void parseIndex_validInput_success() throws Exception {
         // No whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("1"));
+        assertEquals(INDEX_FIRST_ATTRACTION, ParserUtil.parseIndex("1"));
 
         // Leading and trailing whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("  1  "));
+        assertEquals(INDEX_FIRST_ATTRACTION, ParserUtil.parseIndex("  1  "));
     }
 
     @Test
@@ -80,26 +83,26 @@ public class ParserUtilTest {
     }
 
     @Test
-    public void parsePhone_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> ParserUtil.parsePhone((String) null));
+    public void parsePriority_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parsePriority((String) null));
     }
 
     @Test
-    public void parsePhone_invalidValue_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parsePhone(INVALID_PHONE));
+    public void parsePriority_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parsePriority(INVALID_PRIORITY));
     }
 
     @Test
-    public void parsePhone_validValueWithoutWhitespace_returnsPhone() throws Exception {
-        Phone expectedPhone = new Phone(VALID_PHONE);
-        assertEquals(expectedPhone, ParserUtil.parsePhone(VALID_PHONE));
+    public void parsePriority_validValueWithoutWhitespace_returnsPriority() throws Exception {
+        Priority expectedPriority = new Priority(VALID_PRIORITY);
+        assertEquals(expectedPriority, ParserUtil.parsePriority(VALID_PRIORITY));
     }
 
     @Test
-    public void parsePhone_validValueWithWhitespace_returnsTrimmedPhone() throws Exception {
-        String phoneWithWhitespace = WHITESPACE + VALID_PHONE + WHITESPACE;
-        Phone expectedPhone = new Phone(VALID_PHONE);
-        assertEquals(expectedPhone, ParserUtil.parsePhone(phoneWithWhitespace));
+    public void parsePriority_validValueWithWhitespace_returnsTrimmedPriority() throws Exception {
+        String priorityWithWhitespace = WHITESPACE + VALID_PRIORITY + WHITESPACE;
+        Priority expectedPriority = new Priority(VALID_PRIORITY);
+        assertEquals(expectedPriority, ParserUtil.parsePriority(priorityWithWhitespace));
     }
 
     @Test
@@ -126,26 +129,26 @@ public class ParserUtilTest {
     }
 
     @Test
-    public void parseEmail_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> ParserUtil.parseEmail((String) null));
+    public void parseContact_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseContact((String) null));
     }
 
     @Test
-    public void parseEmail_invalidValue_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parseEmail(INVALID_EMAIL));
+    public void parseContact_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseContact(INVALID_CONTACT));
     }
 
     @Test
-    public void parseEmail_validValueWithoutWhitespace_returnsEmail() throws Exception {
-        Email expectedEmail = new Email(VALID_EMAIL);
-        assertEquals(expectedEmail, ParserUtil.parseEmail(VALID_EMAIL));
+    public void parseContact_validValueWithoutWhitespace_returnsContact() throws Exception {
+        Contact expectedContact = new Contact(VALID_CONTACT);
+        assertEquals(expectedContact, ParserUtil.parseContact(VALID_CONTACT));
     }
 
     @Test
-    public void parseEmail_validValueWithWhitespace_returnsTrimmedEmail() throws Exception {
-        String emailWithWhitespace = WHITESPACE + VALID_EMAIL + WHITESPACE;
-        Email expectedEmail = new Email(VALID_EMAIL);
-        assertEquals(expectedEmail, ParserUtil.parseEmail(emailWithWhitespace));
+    public void parseContact_validValueWithWhitespace_returnsTrimmedContact() throws Exception {
+        String contactWithWhitespace = WHITESPACE + VALID_CONTACT + WHITESPACE;
+        Contact expectedContact = new Contact(VALID_CONTACT);
+        assertEquals(expectedContact, ParserUtil.parseContact(contactWithWhitespace));
     }
 
     @Test
@@ -193,4 +196,46 @@ public class ParserUtilTest {
 
         assertEquals(expectedTagSet, actualTagSet);
     }
+
+    @Test
+    public void parseComment_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseComment(null));
+    }
+
+    @Test
+    public void parseComment_validCommentWithWhiteSpace_returnsTrimmedComment() throws Exception {
+        String commentWithWhiteSpace = WHITESPACE + VALID_COMMENT + WHITESPACE;
+        assertEquals(ParserUtil.parseComment(commentWithWhiteSpace).toString(), VALID_COMMENT);
+    }
+
+    @Test
+    public void parseComment_validCommentWithoutWhiteSpace_returnsComment() throws Exception {
+        assertEquals(new Comment(VALID_COMMENT), ParserUtil.parseComment(VALID_COMMENT));
+    }
+
+    @Test
+    public void parseComments_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseComments(null));
+    }
+
+    @Test
+    public void parseComments_collectionWithInvalidComments_throwsParseException() {
+        assertThrows(ParseException.class, () ->
+                ParserUtil.parseComments(Arrays.asList(INVALID_COMMENT, INVALID_COMMENT)));
+    }
+
+    @Test
+    public void parseComments_emptyCollection_returnsEmptySet() throws Exception {
+        assertTrue(ParserUtil.parseComments(Collections.emptyList()).isEmpty());
+    }
+
+    @Test
+    public void parseComments_collectionWithValidComments_returnsTagSet() throws Exception {
+        Set<Comment> actualComments = ParserUtil.parseComments(Arrays.asList(VALID_COMMENT, VALID_COMMENT));
+        Set<Comment> expectedComments = new HashSet<Comment>(
+                Arrays.asList(new Comment(VALID_COMMENT), new Comment(VALID_COMMENT)));
+
+        assertEquals(expectedComments, actualComments);
+    }
+
 }

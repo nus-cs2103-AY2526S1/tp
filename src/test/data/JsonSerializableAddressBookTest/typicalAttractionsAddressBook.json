@@ -1,0 +1,67 @@
+{
+  "_comment": "AddressBook save file which contains the same Attraction values as in TypicalAttractions#getTypicalAddressBook()",
+  "attractions" : [ {
+    "name" : "Alice Pauline",
+    "priority" : "9",
+    "contact" : "alice@example.com",
+    "address" : "123, Jurong West Ave 6, #08-111",
+    "activities": "Sightseeing",
+    "opening hours": "1200 - 1500",
+    "price": "20",
+    "tags" : [ "friends" ]
+  }, {
+    "name" : "Benson Meier",
+    "priority" : "8",
+    "contact" : "johnd@example.com",
+    "address" : "311, Clementi Ave 2, #02-25",
+    "activities": "Sightseeing",
+    "opening hours": "1200 - 1500",
+    "price": "20",
+    "tags" : [ "owesMoney", "friends" ]
+  }, {
+    "name" : "Carl Kurz",
+    "priority" : "7",
+    "contact": "heinz@example.com",
+    "address" : "wall street",
+    "activities": "Sightseeing",
+    "opening hours": "1200 - 1500",
+    "price": "20",
+    "tags" : [ ]
+  }, {
+    "name" : "Daniel Meier",
+    "priority" : "6",
+    "contact" : "cornelia@example.com",
+    "address" : "10th street",
+    "activities": "Sightseeing",
+    "opening hours": "1200 - 1500",
+    "price": "20",
+    "tags" : [ "friends" ]
+  }, {
+    "name" : "Elle Meyer",
+    "priority" : "5",
+    "contact" : "werner@example.com",
+    "address" : "michegan ave",
+    "activities": "Sightseeing",
+    "opening hours": "1200 - 1500",
+    "price": "20",
+    "tags" : [ ]
+  }, {
+    "name" : "Fiona Kunz",
+    "priority" : "4",
+    "contact" : "lydia@example.com",
+    "address" : "little tokyo",
+    "activities": "Sightseeing",
+    "opening hours": "1200 - 1500",
+    "price": "20",
+    "tags" : [ ]
+  }, {
+    "name" : "George Best",
+    "priority" : "3",
+    "contact" : "anna@example.com",
+    "address" : "4th street",
+    "activities": "Sightseeing",
+    "openingHours": "1200 - 1500",
+    "price": "20",
+    "tags" : [ ]
+  } ]
+}
