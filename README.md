@@ -1,14 +1,33 @@
-[![CI Status](https://github.com/se-edu/addressbook-level3/workflows/Java%20CI/badge.svg)](https://github.com/se-edu/addressbook-level3/actions)
+[![Java CI](https://github.com/AY2526S1-CS2103T-W14-3/tp/actions/workflows/gradle.yml/badge.svg)](https://github.com/AY2526S1-CS2103T-W14-3/tp/actions/workflows/gradle.yml)
+[![codecov](https://codecov.io/github/AY2526S1-CS2103T-W14-3/tp/graph/badge.svg?token=C1BS3MZXE8)](https://codecov.io/github/AY2526S1-CS2103T-W14-3/tp)
+# Furiends
+Furiends is a simple contact-management app designed for NUS cat caretakers.
+![Ui](docs/images/homepage.png)
+It helps caretakers keep track of feeding duties, medical updates, and other important notes about campus cats.
 
-![Ui](docs/images/Ui.png)
+## 👥 Target User Profile
+Our primary users are **cat lovers, specifically individuals who are tasked to feed stray cats** who prefer to use a **desktop app**. These individuals are passionate about feeding and keeping track of animals around them.
 
-* This is **a sample project for Software Engineering (SE) students**.<br>
-  Example usages:
-  * as a starting point of a course project (as opposed to writing everything from scratch)
-  * as a case study
-* The project simulates an ongoing software project for a desktop application (called _AddressBook_) used for managing contact details.
-  * It is **written in OOP fashion**. It provides a **reasonably well-written** code base **bigger** (around 6 KLoC) than what students usually write in beginner-level SE modules, without being overwhelmingly big.
-  * It comes with a **reasonable level of user and developer documentation**.
-* It is named `AddressBook Level 3` (`AB3` for short) because it was initially created as a part of a series of `AddressBook` projects (`Level 1`, `Level 2`, `Level 3` ...).
-* For the detailed documentation of this project, see the **[Address Book Product Website](https://se-education.org/addressbook-level3)**.
-* This project is a **part of the se-education.org** initiative. If you would like to contribute code to this project, see [se-education.org](https://se-education.org/#contributing-to-se-edu) for more info.
+They often have a large number of cats and other caretakers to keep track of. Information can come from various resources like face-to-face interactions, emails and phone calls, thus, managing these data can be time and energy consuming.
+
+Our **Command Line Interface (CLI)** is tailored for them to reduce errors, by providing a more efficient and organised way to store their data, allowing better care towards stray animals.
+
+## 🎯 Value Proposition
+With the lack of such a platform present in NUS for individuals to consolidate their own personal records of the cats, information, and also the records of other similar caretakers on one platform. They currently rely on multiple telegram group chats which can be confusing.
+
+Now with Furiends, **our target users can...**
+### Features
+- Add, Edit, Delete contacts
+  - person: contacts of other caretakers
+  - animal: contacts of cats to track their profiles
+- Assignment of feeding sessions to the respective people and the cat they are feeding
+- Prevent duplicate entries
+  - Names of cats and people are unique
+  - Names are case-insensitive to prevent double recording
+- Easy search and retrieval of caretaker and cat information
+  - Searching of contacts by name keywords
+- Easy viewing of contacts
+  - New window to better display each contact
+
+## Acknowledgements
+This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org).

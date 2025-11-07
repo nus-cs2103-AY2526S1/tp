@@ -8,6 +8,8 @@ import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.animal.Animal;
+import seedu.address.model.feedingsession.FeedingSession;
 import seedu.address.model.person.Person;
 
 /**
@@ -30,8 +32,20 @@ public interface Logic {
      */
     ReadOnlyAddressBook getAddressBook();
 
+    /** Returns an unmodifiable view of the list of persons */
+    ObservableList<Person> getPersonList();
+
     /** Returns an unmodifiable view of the filtered list of persons */
     ObservableList<Person> getFilteredPersonList();
+
+    /** Returns an unmodifiable view of the list of animals */
+    ObservableList<Animal> getAnimalList();
+
+    /** Returns an unmodifiable view of the filtered list of persons */
+    ObservableList<Animal> getFilteredAnimalList();
+
+    /** Returns an unmodifiable view of the feeding session list */
+    ObservableList<FeedingSession> getFeedingSessionList();
 
     /**
      * Returns the user prefs' address book file path.

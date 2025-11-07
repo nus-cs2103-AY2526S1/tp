@@ -1,0 +1,135 @@
+* {
+    -fx-background-color: #f9f3ec;
+}
+
+#profileContainer {
+    -fx-background-color: #f9f3ec;
+    -fx-padding: 8 8;
+}
+
+#infoContainer {
+    -fx-padding: 8 8;
+}
+
+.label {
+    -fx-text-fill: black;
+    -fx-font-size: 13px;
+    -fx-font-family: "Segoe UI", sans-serif;
+}
+
+#name {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+}
+
+#phone, #email, #location, #description {
+    -fx-font-size: 16px;
+}
+
+#copy, #copyEmail {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 12px;
+    -fx-border-radius: 3;
+    -fx-border-color: transparent;
+}
+
+#copy ImageView, #copyEmail ImageView {
+    -fx-effect: none;
+    -fx-opacity: 1;
+    -fx-scale-x: 1;
+    -fx-scale-y: 1;
+    -fx-transition: all 0.2s ease;
+}
+
+#copy:hover, #copyEmail:hover {
+    -fx-background-color: #faf9ed;
+    -fx-border-color: #a66117;
+    -fx-border-width: 1;
+}
+
+#copy:hover ImageView, #copyEmail:hover ImageView {
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+    -fx-opacity: 0.85;
+}
+
+#copy:pressed, #copyEmail:pressed {
+    -fx-background-color: #7b4a0f;
+    -fx-border-color: #5b350b;
+}
+
+#copy:pressed ImageView, #copyEmail:pressed ImageView {
+    -fx-scale-x: 0.95;
+    -fx-scale-y: 0.95;
+    -fx-opacity: 1;
+}
+
+/* Tag labels */
+#tags .label {
+    -fx-background-color: derive(#bf7a0b, 50%);
+    -fx-text-fill: black;
+    -fx-padding: 3 6 3 6;
+    -fx-background-radius: 4;
+    -fx-font-size: 11px;
+}
+
+#feedingSessionScrollPane {
+    -fx-background-color: #f9f3ec;
+    -fx-border-color: transparent;
+    -fx-padding: 0 0 0 4; /* top right bottom left: add 4px left padding */
+    -fx-max-width: Infinity;
+}
+
+/* Ensure viewport and corner areas match background to avoid right-side color seam/padding */
+#feedingSessionScrollPane .viewport {
+    -fx-background-color: #f9f3ec;
+}
+#feedingSessionScrollPane .corner {
+    -fx-background-color: #f9f3ec;
+}
+
+#feedingSessionsContainer {
+    -fx-background-color: #f9f3ec;
+    -fx-padding: 8 0 8 4; /* top right bottom left: left padding reduced to 4px */
+}
+
+/* Bordered feeding session row */
+.feeding-session-box {
+    -fx-border-color: black;
+    -fx-border-width: 1;
+    -fx-background-color: white;
+    -fx-padding: 6 8;
+    -fx-background-radius: 4;
+    -fx-border-radius: 4;
+    -fx-alignment: CENTER_LEFT;
+}
+
+/* Bold date and time labels */
+.session-date, .session-time {
+    -fx-font-weight: bold;
+    -fx-background-color: transparent;
+    /* Avoid ellipsis even under tight space; controller also prevents shrinking */
+    -fx-text-overrun: clip;
+}
+
+/* Animal name remains normal weight; optional spacing adjust */
+.session-animal {
+    -fx-font-weight: normal;
+    -fx-background-color: transparent;
+}
+
+#feedingSessionScrollPane .scroll-bar:vertical {
+    -fx-pref-width: 8px;
+    -fx-background-color: #f9f3ec;
+    -fx-padding: 0 0 0 4; /* top right bottom left: add 4px left padding to scrollbar */
+}
+#feedingSessionScrollPane .scroll-bar:vertical .track {
+    -fx-background-color: #f9f3ec; /* match background so it doesn't look like extra padding */
+}
+#feedingSessionScrollPane .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(0,0,0,0.25);
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+}

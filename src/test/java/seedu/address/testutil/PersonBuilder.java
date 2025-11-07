@@ -2,10 +2,10 @@ package seedu.address.testutil;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
-import seedu.address.model.person.Address;
+import seedu.address.model.Name;
 import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
@@ -19,23 +19,24 @@ public class PersonBuilder {
     public static final String DEFAULT_NAME = "Amy Bee";
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
-    public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
 
+    private UUID id;
     private Name name;
     private Phone phone;
     private Email email;
-    private Address address;
     private Set<Tag> tags;
+    private Set<UUID> feedingSessionIds;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
      */
     public PersonBuilder() {
+        id = null; // Will auto-generate when build() is called
         name = new Name(DEFAULT_NAME);
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
-        address = new Address(DEFAULT_ADDRESS);
         tags = new HashSet<>();
+        feedingSessionIds = new HashSet<>();
     }
 
     /**
@@ -45,8 +46,9 @@ public class PersonBuilder {
         name = personToCopy.getName();
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
-        address = personToCopy.getAddress();
         tags = new HashSet<>(personToCopy.getTags());
+        id = personToCopy.getId();
+        feedingSessionIds = new HashSet<>(personToCopy.getFeedingSessionIds());
     }
 
     /**
@@ -66,14 +68,6 @@ public class PersonBuilder {
     }
 
     /**
-     * Sets the {@code Address} of the {@code Person} that we are building.
-     */
-    public PersonBuilder withAddress(String address) {
-        this.address = new Address(address);
-        return this;
-    }
-
-    /**
      * Sets the {@code Phone} of the {@code Person} that we are building.
      */
     public PersonBuilder withPhone(String phone) {
@@ -89,8 +83,30 @@ public class PersonBuilder {
         return this;
     }
 
-    public Person build() {
-        return new Person(name, phone, email, address, tags);
+    /**
+     * Sets the {@code Set<UUID>} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withFeedingSessionIds(Set<UUID> feedingSessionIds) {
+        this.feedingSessionIds = new HashSet<>(feedingSessionIds);
+        return this;
     }
 
+    /**
+     * Builds and returns a {@link Person} using the values configured in this builder.
+     * <p>
+     * If this builder was initialized from an existing person (or explicitly provided an ID),
+     * the same identifier will be used. Otherwise, the constructed person will have an
+     * auto-generated identifier.
+     * <p>
+     * The returned person will include the configured {@code name}, {@code phone}, {@code email},
+     * {@code tags}, and {@code feedingSessionIds}.
+     *
+     * @return a new {@link Person} instance based on the current builder state
+     */
+    public Person build() {
+        if (id != null) {
+            return new Person(id, name, phone, email, tags, feedingSessionIds);
+        }
+        return new Person(name, phone, email, tags, feedingSessionIds);
+    }
 }

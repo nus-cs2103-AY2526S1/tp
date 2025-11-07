@@ -6,6 +6,8 @@ import static seedu.address.testutil.Assert.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.model.Name;
+
 public class NameTest {
 
     @Test
@@ -21,6 +23,9 @@ public class NameTest {
 
     @Test
     public void isValidName() {
+        // Create a PersonName instance to call non-static method
+        Name testName = new Name("test");
+
         // null name
         assertThrows(NullPointerException.class, () -> Name.isValidName(null));
 
@@ -40,10 +45,10 @@ public class NameTest {
 
     @Test
     public void equals() {
-        Name name = new Name("Valid Name");
+        Name name = new Name("Valid PersonName");
 
         // same values -> returns true
-        assertTrue(name.equals(new Name("Valid Name")));
+        assertTrue(name.equals(new Name("Valid PersonName")));
 
         // same object -> returns true
         assertTrue(name.equals(name));
@@ -55,6 +60,6 @@ public class NameTest {
         assertFalse(name.equals(5.0f));
 
         // different values -> returns false
-        assertFalse(name.equals(new Name("Other Valid Name")));
+        assertFalse(name.equals(new Name("Other Valid PersonName")));
     }
 }
