@@ -1,6 +1,6 @@
 .background {
-    -fx-background-color: derive(#1d1d1d, 20%);
-    background-color: #383838; /* Used in the default.html file */
+    -fx-background-color: derive(#090C0F, 20%);
+    background-color: #2C343F; /* Used in the default.html file */
 }
 
 .label {
@@ -40,9 +40,9 @@
 }
 
 .table-view {
-    -fx-base: #1d1d1d;
-    -fx-control-inner-background: #1d1d1d;
-    -fx-background-color: #1d1d1d;
+    -fx-base: #090C0F;
+    -fx-control-inner-background: #090C0F;
+    -fx-background-color: #090C0F;
     -fx-table-cell-border-color: transparent;
     -fx-table-header-border-color: transparent;
     -fx-padding: 5;
@@ -57,10 +57,10 @@
     -fx-border-width: 0 0 1 0;
     -fx-background-color: transparent;
     -fx-border-color:
-        transparent
-        transparent
-        derive(-fx-base, 80%)
-        transparent;
+            transparent
+            transparent
+            derive(-fx-base, 80%)
+            transparent;
     -fx-border-insets: 0 10 1 0;
 }
 
@@ -77,20 +77,20 @@
 }
 
 .split-pane:horizontal .split-pane-divider {
-    -fx-background-color: derive(#1d1d1d, 20%);
+    -fx-background-color: derive(#090C0F, 20%);
     -fx-border-color: transparent transparent transparent #4d4d4d;
 }
 
 .split-pane {
     -fx-border-radius: 1;
     -fx-border-width: 1;
-    -fx-background-color: derive(#1d1d1d, 20%);
+    -fx-background-color: derive(#090C0F, 20%);
 }
 
 .list-view {
     -fx-background-insets: 0;
     -fx-padding: 0;
-    -fx-background-color: derive(#1d1d1d, 20%);
+    -fx-background-color: derive(#090C0F, 20%);
 }
 
 .list-cell {
@@ -100,11 +100,11 @@
 }
 
 .list-cell:filled:even {
-    -fx-background-color: #3c3e3f;
+    -fx-background-color: #2C343F;
 }
 
 .list-cell:filled:odd {
-    -fx-background-color: #515658;
+    -fx-background-color: derive(#2C343F, 20%);
 }
 
 .list-cell:filled:selected {
@@ -120,6 +120,14 @@
     -fx-text-fill: white;
 }
 
+.title-label {
+    -fx-font-family: "Segoe UI";
+    -fx-font-weight: bold;
+    -fx-font-size: 32px;
+    -fx-text-fill: white;
+
+}
+
 .cell_big_label {
     -fx-font-family: "Segoe UI Semibold";
     -fx-font-size: 16px;
@@ -133,17 +141,24 @@
 }
 
 .stack-pane {
-     -fx-background-color: derive(#1d1d1d, 20%);
+    -fx-background-color: derive(#090C0F, 30%);
 }
 
 .pane-with-border {
-     -fx-background-color: derive(#1d1d1d, 20%);
-     -fx-border-color: derive(#1d1d1d, 10%);
-     -fx-border-top-width: 1px;
+    -fx-background-color: derive(#090C0F, 20%);
+}
+
+.title-box {
+    -fx-background-color: derive(#090C0F, 30%);
+    -fx-border-color: transparent transparent derive(#090C0F, 20%) transparent;
+}
+
+.light-pane {
+    -fx-background-color: derive(#090C0F, 30%);
 }
 
 .status-bar {
-    -fx-background-color: derive(#1d1d1d, 30%);
+    -fx-background-color: derive(#090C0F, 30%);
 }
 
 .result-display {
@@ -165,8 +180,8 @@
 }
 
 .status-bar-with-border {
-    -fx-background-color: derive(#1d1d1d, 30%);
-    -fx-border-color: derive(#1d1d1d, 25%);
+    -fx-background-color: derive(#090C0F, 30%);
+    -fx-border-color: derive(#090C0F, 25%);
     -fx-border-width: 1px;
 }
 
@@ -175,25 +190,33 @@
 }
 
 .grid-pane {
-    -fx-background-color: derive(#1d1d1d, 30%);
-    -fx-border-color: derive(#1d1d1d, 30%);
+    -fx-background-color: derive(#090C0F, 30%);
+    -fx-border-color: derive(#090C0F, 30%);
     -fx-border-width: 1px;
 }
 
 .grid-pane .stack-pane {
-    -fx-background-color: derive(#1d1d1d, 30%);
+    -fx-background-color: derive(#090C0F, 30%);
 }
 
 .context-menu {
-    -fx-background-color: derive(#1d1d1d, 50%);
+    -fx-background-color: derive(#090C0F, 50%);
 }
 
 .context-menu .label {
     -fx-text-fill: white;
 }
 
+.menu-item .label {
+    -fx-text-fill: white !important;
+}
+
+.menu-item:focused .label {
+    -fx-text-fill: white !important;
+}
+
 .menu-bar {
-    -fx-background-color: derive(#1d1d1d, 20%);
+    -fx-background-color: derive(#090C0F, 30%);
 }
 
 .menu-bar .label {
@@ -217,7 +240,7 @@
     -fx-border-color: #e2e2e2;
     -fx-border-width: 2;
     -fx-background-radius: 0;
-    -fx-background-color: #1d1d1d;
+    -fx-background-color: #090C0F;
     -fx-font-family: "Segoe UI", Helvetica, Arial, sans-serif;
     -fx-font-size: 11pt;
     -fx-text-fill: #d8d8d8;
@@ -229,8 +252,8 @@
 }
 
 .button:pressed, .button:default:hover:pressed {
-  -fx-background-color: white;
-  -fx-text-fill: #1d1d1d;
+    -fx-background-color: white;
+    -fx-text-fill: #090C0F;
 }
 
 .button:focused {
@@ -243,7 +266,7 @@
 
 .button:disabled, .button:default:disabled {
     -fx-opacity: 0.4;
-    -fx-background-color: #1d1d1d;
+    -fx-background-color: #090C0F;
     -fx-text-fill: white;
 }
 
@@ -257,11 +280,11 @@
 }
 
 .dialog-pane {
-    -fx-background-color: #1d1d1d;
+    -fx-background-color: #090C0F;
 }
 
 .dialog-pane > *.button-bar > *.container {
-    -fx-background-color: #1d1d1d;
+    -fx-background-color: #090C0F;
 }
 
 .dialog-pane > *.label.content {
@@ -271,7 +294,7 @@
 }
 
 .dialog-pane:header *.header-panel {
-    -fx-background-color: derive(#1d1d1d, 25%);
+    -fx-background-color: derive(#090C0F, 25%);
 }
 
 .dialog-pane:header *.header-panel *.label {
@@ -282,11 +305,11 @@
 }
 
 .scroll-bar {
-    -fx-background-color: derive(#1d1d1d, 20%);
+    -fx-background-color: derive(#090C0F, 20%);
 }
 
 .scroll-bar .thumb {
-    -fx-background-color: derive(#1d1d1d, 50%);
+    -fx-background-color: derive(#090C0F, 50%);
     -fx-background-insets: 3;
 }
 
@@ -317,23 +340,31 @@
     -fx-text-fill: #F70D1A;
 }
 
-#commandTextField {
-    -fx-background-color: transparent #383838 transparent #383838;
-    -fx-background-insets: 0;
-    -fx-border-color: #383838 #383838 #ffffff #383838;
-    -fx-border-insets: 0;
-    -fx-border-width: 1;
+#commandTextArea {
     -fx-font-family: "Segoe UI Light";
     -fx-font-size: 13pt;
     -fx-text-fill: white;
+    -fx-border-color: transparent transparent #ffffff transparent;
+    -fx-border-width: 1;
+    -fx-background-color: transparent;
 }
 
-#filterField, #personListPanel, #personWebpage {
+/* Required to remove white default backrgound of TextArea */
+#commandTextArea .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Required to remove white default backrgound of TextArea */
+#commandTextArea .content {
+    -fx-background-color: transparent;
+}
+
+#filterField, #recruitListPanel, #recruitWebpage {
     -fx-effect: innershadow(gaussian, black, 10, 0, 0, 0);
 }
 
 #resultDisplay .content {
-    -fx-background-color: transparent, #383838, transparent, #383838;
+    -fx-background-color: transparent, #2C343F, transparent, #2C343F;
     -fx-background-radius: 0;
 }
 
@@ -349,4 +380,36 @@
     -fx-border-radius: 2;
     -fx-background-radius: 2;
     -fx-font-size: 11;
+}
+
+.isArchivedFlair {
+    -fx-text-fill: white;
+    -fx-background-color: #f66666;
+    -fx-padding: 1 3 1 3;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
+    -fx-font-size: 11;
+}
+
+.copy_id_button,
+.copy_id_button:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-cursor: hand;
+    -fx-padding: 6;
+    -fx-opacity: 0.6;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.copy_id_button:hover {
+    -fx-opacity: 0.85;
+    -fx-background-color: rgba(62, 123, 145, 0.15);
+}
+
+.copy_id_button:pressed {
+    -fx-opacity: 1;
+    -fx-background-color: rgba(62, 123, 145, 0.25);
 }

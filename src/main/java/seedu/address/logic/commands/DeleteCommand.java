@@ -3,13 +3,15 @@ package seedu.address.logic.commands;
 import static java.util.Objects.requireNonNull;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
-import seedu.address.model.person.Person;
+import seedu.address.model.recruit.Recruit;
 
 /**
  * Deletes a person identified using it's displayed index from the address book.
@@ -17,32 +19,58 @@ import seedu.address.model.person.Person;
 public class DeleteCommand extends Command {
 
     public static final String COMMAND_WORD = "delete";
+    public static final String OPERATION_DESCRIPTOR = "deletion of recruit:\n%s";
 
     public static final String MESSAGE_USAGE = COMMAND_WORD
-            + ": Deletes the person identified by the index number used in the displayed person list.\n"
-            + "Parameters: INDEX (must be a positive integer)\n"
-            + "Example: " + COMMAND_WORD + " 1";
+            + ": Deletes the recruit identified by recruit's INDEX|UUID.\n"
+            + "Parameters: INDEX|UUID\n"
+            + "Example: " + COMMAND_WORD + " 2\n"
+            + "Example: " + COMMAND_WORD + " eac9b117-2ded-42c3-9264-ccf3dfaaa950";
 
-    public static final String MESSAGE_DELETE_PERSON_SUCCESS = "Deleted Person: %1$s";
+    public static final String MESSAGE_DELETE_RECRUIT_SUCCESS = "Deleted Recruit:\n%1$s";
 
-    private final Index targetIndex;
-
-    public DeleteCommand(Index targetIndex) {
-        this.targetIndex = targetIndex;
+    private final Optional<UUID> targetId;
+    private final Optional<Index> targetIndex;
+    /**
+     * Creates a DeleteCommand to delete the specified recruit by {@code id}
+     */
+    public DeleteCommand(UUID id) {
+        this.targetId = Optional.of(id);
+        this.targetIndex = Optional.empty();
+    }
+    /**
+     * Creates a DeleteCommand to delete the specified recruit by {@code index}
+     */
+    public DeleteCommand(Index index) {
+        this.targetIndex = Optional.of(index);
+        this.targetId = Optional.empty();
     }
 
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
-        List<Person> lastShownList = model.getFilteredPersonList();
-
-        if (targetIndex.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        List<Recruit> lastShownList = model.getFilteredRecruitList();
+        Recruit targetRecruit;
+        if (targetId.isPresent()) {
+            Optional<Recruit> recruitToDelete = lastShownList.stream()
+                    .filter(recruit -> targetId.get().equals(recruit.getID()))
+                    .findFirst();
+            if (recruitToDelete.isEmpty()) {
+                throw new CommandException(Messages.MESSAGE_INVALID_RECRUIT_ID);
+            }
+            targetRecruit = recruitToDelete.get();
+        } else if (targetIndex.isPresent()) {
+            if (targetIndex.get().getZeroBased() < 0 || targetIndex.get().getZeroBased() >= lastShownList.size()) {
+                throw new CommandException(
+                        String.format(Messages.MESSAGE_INVALID_RECRUIT_DISPLAYED_INDEX, lastShownList.size()));
+            }
+            targetRecruit = lastShownList.get(targetIndex.get().getZeroBased());
+        } else {
+            throw new CommandException(Messages.MESSAGE_NO_ID_OR_INDEX);
         }
-
-        Person personToDelete = lastShownList.get(targetIndex.getZeroBased());
-        model.deletePerson(personToDelete);
-        return new CommandResult(String.format(MESSAGE_DELETE_PERSON_SUCCESS, Messages.format(personToDelete)));
+        model.deleteRecruit(targetRecruit);
+        model.commitAddressBook(String.format(OPERATION_DESCRIPTOR, Messages.format(targetRecruit)));
+        return new CommandResult(String.format(MESSAGE_DELETE_RECRUIT_SUCCESS, Messages.format(targetRecruit)));
     }
 
     @Override
@@ -57,13 +85,13 @@ public class DeleteCommand extends Command {
         }
 
         DeleteCommand otherDeleteCommand = (DeleteCommand) other;
-        return targetIndex.equals(otherDeleteCommand.targetIndex);
+        return targetId.equals(otherDeleteCommand.targetId);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .add("targetIndex", targetIndex)
+                .add("targetID", targetId)
                 .toString();
     }
 }

@@ -1,39 +1,43 @@
 package seedu.address.logic.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_INDEX;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_RECRUIT;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
+import seedu.address.model.recruit.data.Address;
+import seedu.address.model.recruit.data.Email;
+import seedu.address.model.recruit.data.Name;
+import seedu.address.model.recruit.data.Phone;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
-    private static final String INVALID_NAME = "R@chel";
-    private static final String INVALID_PHONE = "+651234";
+    private static final String INVALID_NAME = "$hun";
+    private static final String INVALID_PHONE = "+64";
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
 
     private static final String VALID_NAME = "Rachel Walker";
+    private static final String VALID_NAME_2 = "Rory Nyte";
     private static final String VALID_PHONE = "123456";
     private static final String VALID_ADDRESS = "123 Main Street #0505";
     private static final String VALID_EMAIL = "rachel@example.com";
     private static final String VALID_TAG_1 = "friend";
     private static final String VALID_TAG_2 = "neighbour";
 
+    private static final Prefix PREFIX_NAME = new Prefix("n/");
     private static final String WHITESPACE = " \t\r\n";
 
     @Test
@@ -50,10 +54,10 @@ public class ParserUtilTest {
     @Test
     public void parseIndex_validInput_success() throws Exception {
         // No whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("1"));
+        assertEquals(INDEX_FIRST_RECRUIT, ParserUtil.parseIndex("1"));
 
         // Leading and trailing whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("  1  "));
+        assertEquals(INDEX_FIRST_RECRUIT, ParserUtil.parseIndex("  1  "));
     }
 
     @Test
@@ -192,5 +196,49 @@ public class ParserUtilTest {
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    @Test
+    void extractValuesFromMultimap_prefixNotPresent_returnsNull() throws Exception {
+        ArgumentMultimap map = new ArgumentMultimap();
+
+        List<String> result = ParserUtil.extractValuesFromMultimap(
+                PREFIX_NAME, map, s -> s);
+
+        assertNull(result);
+    }
+
+    @Test
+    void extractValuesFromMultimap_validPrefix_successfulParseReturnsParsedList() throws Exception {
+        ArgumentMultimap map = new ArgumentMultimap();
+        map.put(PREFIX_NAME, VALID_NAME);
+        map.put(PREFIX_NAME, VALID_NAME_2);
+
+        List<Name> result = ParserUtil.extractValuesFromMultimap(
+                PREFIX_NAME, map, ParserUtil::parseName);
+
+        assertEquals(List.of(new Name(VALID_NAME), new Name(VALID_NAME_2)), result);
+    }
+
+    @Test
+    void extractValuesFromMultimap_parseFailure_throwsParseException() {
+        ArgumentMultimap map = new ArgumentMultimap();
+        map.put(PREFIX_NAME, "%-$-&-#");
+
+        assertThrows(ParseException.class, () ->
+                ParserUtil.extractValuesFromMultimap(
+                        PREFIX_NAME, map, ParserUtil::parseName));
+    }
+
+    @Test
+    void extractValueFromMultimap_validPrefix_returnsLastValueParsed() throws Exception {
+        ArgumentMultimap map = new ArgumentMultimap();
+        map.put(PREFIX_NAME, VALID_NAME);
+        map.put(PREFIX_NAME, VALID_NAME_2);
+
+        Name result = ParserUtil.extractValueFromMultimap(
+                PREFIX_NAME, map, ParserUtil::parseName);
+
+        assertEquals(new Name(VALID_NAME_2), result);
     }
 }

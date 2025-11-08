@@ -4,6 +4,9 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -11,7 +14,8 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
-import seedu.address.model.person.Person;
+import seedu.address.model.recruit.Recruit;
+import seedu.address.model.recruit.UniqueRecruitList;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -19,9 +23,10 @@ import seedu.address.model.person.Person;
 public class ModelManager implements Model {
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
 
-    private final AddressBook addressBook;
+    private final VersionedAddressBook addressBook;
     private final UserPrefs userPrefs;
-    private final FilteredList<Person> filteredPersons;
+    private final FilteredList<Recruit> filteredRecruits;
+    private Predicate<Recruit> currPredicate = PREDICATE_SHOW_UNARCHVIED_RECRUITS;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -31,9 +36,10 @@ public class ModelManager implements Model {
 
         logger.fine("Initializing with address book: " + addressBook + " and user prefs " + userPrefs);
 
-        this.addressBook = new AddressBook(addressBook);
+        this.addressBook = new VersionedAddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
-        filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        filteredRecruits = new FilteredList<>(this.addressBook.getRecruitList())
+                .filtered(PREDICATE_SHOW_UNARCHVIED_RECRUITS);
     }
 
     public ModelManager() {
@@ -88,27 +94,32 @@ public class ModelManager implements Model {
     }
 
     @Override
-    public boolean hasPerson(Person person) {
-        requireNonNull(person);
-        return addressBook.hasPerson(person);
+    public boolean hasRecruit(Recruit recruit) {
+        requireNonNull(recruit);
+        return addressBook.hasRecruit(recruit);
     }
 
     @Override
-    public void deletePerson(Person target) {
-        addressBook.removePerson(target);
+    public void deleteRecruit(Recruit target) {
+        addressBook.removeRecruit(target);
     }
 
     @Override
-    public void addPerson(Person person) {
-        addressBook.addPerson(person);
-        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    public void addRecruit(Recruit recruit) {
+        addressBook.addRecruit(recruit);
+        updateFilteredRecruitList(PREDICATE_SHOW_UNARCHVIED_RECRUITS);
     }
 
     @Override
-    public void setPerson(Person target, Person editedPerson) {
-        requireAllNonNull(target, editedPerson);
+    public void setRecruit(Recruit target, Recruit editedRecruit) {
+        requireAllNonNull(target, editedRecruit);
 
-        addressBook.setPerson(target, editedPerson);
+        addressBook.setRecruit(target, editedRecruit);
+    }
+
+    @Override
+    public void sortRecruits(Comparator<Recruit> comparator) {
+        addressBook.sortRecruits(comparator);
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -118,14 +129,30 @@ public class ModelManager implements Model {
      * {@code versionedAddressBook}
      */
     @Override
-    public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+    public ObservableList<Recruit> getFilteredRecruitList() {
+        return filteredRecruits;
     }
 
     @Override
-    public void updateFilteredPersonList(Predicate<Person> predicate) {
+    public void updateFilteredRecruitList(Predicate<Recruit> predicate) {
         requireNonNull(predicate);
-        filteredPersons.setPredicate(predicate);
+        filteredRecruits.setPredicate(predicate);
+        this.currPredicate = predicate;
+    }
+
+    @Override
+    public void refreshFilteredRecruitList() {
+        updateFilteredRecruitList(this.currPredicate);
+    }
+
+    @Override
+    public Optional<Recruit> getFilteredRecruitByID(UUID id) {
+        return this.filteredRecruits.stream().filter(x -> x.getID().equals(id)).findFirst();
+    }
+
+    @Override
+    public Optional<Recruit> getUnfilteredRecruitByID(UUID id) {
+        return this.getAddressBook().getRecruitList().stream().filter(x -> x.getID().equals(id)).findFirst();
     }
 
     @Override
@@ -140,9 +167,42 @@ public class ModelManager implements Model {
         }
 
         ModelManager otherModelManager = (ModelManager) other;
-        return addressBook.equals(otherModelManager.addressBook)
+
+        UniqueRecruitList filteredRecruitsList = new UniqueRecruitList();
+        filteredRecruitsList.setRecruits(filteredRecruits.stream().toList());
+        UniqueRecruitList otherFilteredRecruitsList = new UniqueRecruitList();
+        otherFilteredRecruitsList.setRecruits(otherModelManager.filteredRecruits.stream().toList());
+        return (addressBook.equals(otherModelManager.addressBook)
+                || addressBook.hasSameRecruits(otherModelManager.addressBook))
                 && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+                && (filteredRecruits.equals(otherModelManager.filteredRecruits)
+                || filteredRecruitsList.hasSameRecruits(otherFilteredRecruitsList));
     }
 
+    @Override
+    public void commitAddressBook(String descriptor) {
+        addressBook.commit(descriptor);
+    }
+
+    @Override
+    public String undoAddressBook() {
+        String undoneCommand = addressBook.undo();
+        return undoneCommand;
+    }
+
+    @Override
+    public String redoAddressBook() {
+        String redoneCommand = addressBook.redo();
+        return redoneCommand;
+    }
+
+    @Override
+    public boolean canUndoAddressBook() {
+        return addressBook.canUndoAddressBook();
+    }
+
+    @Override
+    public boolean canRedoAddressBook() {
+        return addressBook.canRedoAddressBook();
+    }
 }

@@ -1,5 +1,8 @@
 package seedu.address.ui;
 
+import java.awt.Desktop;
+import java.io.IOException;
+import java.net.URI;
 import java.util.logging.Logger;
 
 import javafx.fxml.FXML;
@@ -15,8 +18,59 @@ import seedu.address.commons.core.LogsCenter;
  */
 public class HelpWindow extends UiPart<Stage> {
 
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
-    public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
+    public static final String USERGUIDE_URL = "https://ay2526s1-cs2103t-f09-3.github.io/tp/UserGuide.html";
+    public static final String COMMAND_HELP_MESSAGE = """
+            Command Summary:
+            \s
+            1. Create recruit
+            add n/NAME... [p/PHONE_NUMBER]... [e/EMAIL]... [a/ADDRESS]... [d/DESCRIPTION] [t/TAG]...
+            \s
+            2. View recruit
+            view INDEX|UUID
+            \s
+            3. Edit recruit's details
+            edit INDEX|UUID [OPERATION] [n/NAME]... [p/PHONE_NUMBER]... [e/EMAIL]... [a/ADDRESS]... [d/DESCRIPTION] \
+            [t/TAG]...
+            \s
+            4. Delete recruit
+            delete INDEX|UUID
+            \s
+            5. Search recruits
+            find NAME [id/KEYWORDS] [n/KEYWORDS] [p/KEYWORDS] [e/KEYWORDS] [a/KEYWORDS] [t/KEYWORDS]
+            \s
+            6. List recruits
+            list [-archived] [-all]
+            \s
+            7. Sort recruits
+            sort [-n ORDER] [-p ORDER] [-e ORDER] [-a ORDER]
+            \s
+            8. Archive recruit
+            archive INDEX|UUID
+            \s
+            9. Unarchive recruit
+            unarchive INDEX|UUID
+            \s
+            10. Undo command
+            undo
+            \s
+            11. Redo command
+            redo
+            \s
+            12. Export recruits
+            export [FILEPATH]
+            \s
+            13. Clear all recruits
+            clear
+            \s
+            14. Dismiss displayed results after executing a command
+            dismiss
+            \s
+            15. Exit application
+            exit
+            \s
+            16. Open help menu
+            help
+           """;
 
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
     private static final String FXML = "HelpWindow.fxml";
@@ -27,6 +81,9 @@ public class HelpWindow extends UiPart<Stage> {
     @FXML
     private Label helpMessage;
 
+    @FXML
+    private Label userGuideLabel;
+
     /**
      * Creates a new HelpWindow.
      *
@@ -34,7 +91,10 @@ public class HelpWindow extends UiPart<Stage> {
      */
     public HelpWindow(Stage root) {
         super(FXML, root);
-        helpMessage.setText(HELP_MESSAGE);
+        // Header of help window
+        userGuideLabel.setText("Refer to the user guide: " + USERGUIDE_URL);
+        // Body of help window
+        helpMessage.setText(COMMAND_HELP_MESSAGE);
     }
 
     /**
@@ -98,5 +158,19 @@ public class HelpWindow extends UiPart<Stage> {
         final ClipboardContent url = new ClipboardContent();
         url.putString(USERGUIDE_URL);
         clipboard.setContent(url);
+    }
+
+    /**
+     * Opens the user guide in the user's browser.
+     */
+    @FXML
+    private void openUserGuide() {
+        new Thread(() -> {
+            try {
+                Desktop.getDesktop().browse(URI.create(USERGUIDE_URL));
+            } catch (IOException e) {
+                logger.warning("Failed to open default browser.");
+            }
+        }).start();
     }
 }

@@ -3,19 +3,25 @@ package seedu.address.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
+import static seedu.address.logic.parser.CliSyntax.SEARCH_PREFIX_NAME;
+import static seedu.address.model.Model.PREDICATE_SHOW_ALL_RECRUITS;
+import static seedu.address.model.Model.PREDICATE_SHOW_UNARCHVIED_RECRUITS;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.ALICE;
-import static seedu.address.testutil.TypicalPersons.BENSON;
+import static seedu.address.testutil.TypicalRecruits.ALICE;
+import static seedu.address.testutil.TypicalRecruits.AMY;
+import static seedu.address.testutil.TypicalRecruits.BENSON;
+import static seedu.address.testutil.TypicalRecruits.BOB;
+import static seedu.address.testutil.TypicalRecruits.getTypicalAddressBook;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Comparator;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.recruit.FieldContainsKeywordsPredicate;
 import seedu.address.testutil.AddressBookBuilder;
 
 public class ModelManagerTest {
@@ -74,28 +80,114 @@ public class ModelManagerTest {
 
     @Test
     public void hasPerson_nullPerson_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> modelManager.hasPerson(null));
+        assertThrows(NullPointerException.class, () -> modelManager.hasRecruit(null));
     }
 
     @Test
     public void hasPerson_personNotInAddressBook_returnsFalse() {
-        assertFalse(modelManager.hasPerson(ALICE));
+        assertFalse(modelManager.hasRecruit(ALICE));
     }
 
     @Test
     public void hasPerson_personInAddressBook_returnsTrue() {
-        modelManager.addPerson(ALICE);
-        assertTrue(modelManager.hasPerson(ALICE));
+        modelManager.addRecruit(ALICE);
+        assertTrue(modelManager.hasRecruit(ALICE));
     }
 
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
-        assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
+        assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredRecruitList().remove(0));
+    }
+
+    @Test
+    public void undoAddressBook_undoableOperationExists_success() {
+        modelManager = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        modelManager.addRecruit(AMY);
+        modelManager.commitAddressBook("add Amy");
+        modelManager.undoAddressBook();
+
+        ModelManager expectedModelManager = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        assertEquals(expectedModelManager, modelManager);
+    }
+
+
+    @Test
+    public void undoAddressBook_noUndoableOperationExists_failure() {
+        assertThrows(IllegalStateException.class, () -> modelManager.undoAddressBook());
+    }
+
+    @Test
+    public void canUndoAddressBook_undoableOperationExists_returnsTrue() {
+        modelManager = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        modelManager.addRecruit(AMY);
+        modelManager.commitAddressBook("add Amy");
+        assertTrue(modelManager.canUndoAddressBook());
+    }
+
+    @Test
+    public void canUndoAddressBook_noUndoableOperationExists_returnsFalse() {
+        assertFalse(modelManager.canUndoAddressBook());
+    }
+
+    @Test
+    public void redoAddressBook_redoableOperationExists_success() {
+        modelManager = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        modelManager.addRecruit(AMY);
+        modelManager.commitAddressBook("add Amy");
+        modelManager.undoAddressBook();
+        modelManager.redoAddressBook();
+
+        AddressBook expectedAddressBook = getTypicalAddressBook();
+        expectedAddressBook.addRecruit(AMY);
+        ModelManager expectedModelManager = new ModelManager(expectedAddressBook, new UserPrefs());
+
+        assertEquals(expectedModelManager, modelManager);
+    }
+
+
+    @Test
+    public void redoAddressBook_noRedoableOperationExists_failure() {
+        assertThrows(IllegalStateException.class, () -> modelManager.redoAddressBook());
+    }
+
+    @Test
+    public void canRedoAddressBook_redoableOperationExists_returnsTrue() {
+        modelManager = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        modelManager.addRecruit(AMY);
+        modelManager.commitAddressBook("add Amy");
+        modelManager.undoAddressBook();
+        assertTrue(modelManager.canRedoAddressBook());
+    }
+
+    @Test
+    public void canRedoAddressBook_noRedoableOperationExists_returnsFalse() {
+        modelManager = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        modelManager.addRecruit(AMY);
+        modelManager.commitAddressBook("add Amy");
+
+        modelManager.undoAddressBook();
+
+        modelManager.addRecruit(BOB);
+        modelManager.commitAddressBook("add Bob");
+
+        assertFalse(modelManager.canRedoAddressBook());
+    }
+
+    @Test
+    public void sortRecruits_success() {
+        modelManager = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        modelManager.sortRecruits(Comparator.comparing(r -> r.getName().value));
+
+        ModelManager expectedModelManager = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        expectedModelManager.updateFilteredRecruitList(PREDICATE_SHOW_ALL_RECRUITS);
+        expectedModelManager.sortRecruits(Comparator.comparing(r -> r.getName().value));
+
+        assertEquals(expectedModelManager, modelManager);
     }
 
     @Test
     public void equals() {
-        AddressBook addressBook = new AddressBookBuilder().withPerson(ALICE).withPerson(BENSON).build();
+        AddressBook addressBook = new AddressBookBuilder().withRecruit(ALICE).withRecruit(BENSON).build();
         AddressBook differentAddressBook = new AddressBook();
         UserPrefs userPrefs = new UserPrefs();
 
@@ -117,12 +209,13 @@ public class ModelManagerTest {
         assertFalse(modelManager.equals(new ModelManager(differentAddressBook, userPrefs)));
 
         // different filteredList -> returns false
-        String[] keywords = ALICE.getName().fullName.split("\\s+");
-        modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
+        String[] keywords = ALICE.getName().value.split("\\s+");
+        modelManager.updateFilteredRecruitList(
+                new FieldContainsKeywordsPredicate(Arrays.asList(keywords), SEARCH_PREFIX_NAME));
         assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
 
         // resets modelManager to initial state for upcoming tests
-        modelManager.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+        modelManager.updateFilteredRecruitList(PREDICATE_SHOW_UNARCHVIED_RECRUITS);
 
         // different userPrefs -> returns false
         UserPrefs differentUserPrefs = new UserPrefs();
