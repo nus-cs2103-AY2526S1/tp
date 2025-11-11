@@ -11,8 +11,9 @@ public class Phone {
 
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Phone numbers should only contain numbers and the symbol +, and must be between 3 and 30 digits long.";
+    public static final String VALIDATION_REGEX = "^\\+?\\d{3,30}$";
+    public static final Phone EMPTY = new Phone();
     public final String value;
 
     /**
@@ -24,6 +25,13 @@ public class Phone {
         requireNonNull(phone);
         checkArgument(isValidPhone(phone), MESSAGE_CONSTRAINTS);
         value = phone;
+    }
+
+    /**
+     * Constructs an empty {@code Phone}.
+     */
+    private Phone() {
+        value = "";
     }
 
     /**

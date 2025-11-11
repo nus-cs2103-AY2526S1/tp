@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<HBox id="cardPane" fx:id="cardPane" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+    <GridPane HBox.hgrow="ALWAYS">
+        <columnConstraints>
+            <ColumnConstraints hgrow="SOMETIMES" minWidth="10" prefWidth="150" />
+        </columnConstraints>
+        <VBox alignment="CENTER_LEFT" minHeight="75" GridPane.columnIndex="0">
+            <padding>
+                <Insets top="3" right="5" bottom="3" left="10" />
+            </padding>
+            <HBox spacing="5" alignment="CENTER_LEFT">
+                <Label fx:id="id" styleClass="reminder_id_label" />
+                <Label fx:id="date" styleClass="reminder_date_label" text="\$date" />
+            </HBox>
+            <Label fx:id="personName" styleClass="reminder_person_label" text="\$personName" maxWidth="Infinity" wrapText="true"/>
+            <Label fx:id="message" styleClass="reminder_message_label" text="\$message" maxWidth="Infinity" wrapText="true"/>
+        </VBox>
+    </GridPane>
+</HBox>
