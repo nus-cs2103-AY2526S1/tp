@@ -7,6 +7,7 @@ import java.util.List;
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Student;
 import seedu.address.model.person.UniquePersonList;
 
 /**
@@ -44,7 +45,7 @@ public class AddressBook implements ReadOnlyAddressBook {
      * Replaces the contents of the person list with {@code persons}.
      * {@code persons} must not contain duplicate persons.
      */
-    public void setPersons(List<Person> persons) {
+    public void setPersons(List<? extends Person> persons) {
         this.persons.setPersons(persons);
     }
 
@@ -93,6 +94,49 @@ public class AddressBook implements ReadOnlyAddressBook {
     public void removePerson(Person key) {
         persons.remove(key);
     }
+
+    /**
+     * Checks if a student has a lesson.
+     * @param student
+     * @return true for having an upcoming lesson and false for not.
+     */
+    public boolean hasLesson(Student student) {
+        for (Person p : persons.asUnmodifiableObservableList()) {
+            if (p instanceof Student && p.getName().equals(student.getName())) {
+                Student s = (Student) p;
+                return s.getNextLesson() != null && !s.getNextLesson().equals(Lesson.getEmpty());
+            }
+        }
+        return false; // Student not found or no lesson
+    }
+
+    /**
+     * Adds a new lesson to a student.
+     * @param student the student to have a new upcoming lesson
+     * @param lesson details of the lesson to be added.
+     */
+    public void addLesson(Student student, Lesson lesson) {
+        for (Person p : persons.asUnmodifiableObservableList()) {
+            if (p.equals(student) && p instanceof Student) {
+                Student s = (Student) p;
+                Student updatedStudent = new Student(
+                        s.getName(),
+                        s.getPhone(),
+                        s.getEmail(),
+                        s.getAddress(),
+                        s.getTags(),
+                        lesson,
+                        s.getPaymentStatus(),
+                        s.getEducationLevel()
+                );
+                persons.setPerson(s, updatedStudent);
+                break;
+            }
+        }
+
+    }
+
+
 
     //// util methods
 
