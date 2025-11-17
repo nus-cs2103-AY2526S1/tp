@@ -2,6 +2,7 @@ package seedu.address.model.person;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
+import static seedu.address.commons.util.ValidationConstants.PRINTABLE_ASCII_REGEX;
 
 /**
  * Represents a Person's phone number in the address book.
@@ -10,9 +11,17 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Phone {
 
 
+
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Phone numbers should be 3 to 15 digits.";
+    /*
+     * The phone number must be between 3 and 15 digits long.
+     * Shortcodes are usually 3 to 5 digits long.
+     * International numbers are usually up to 15 digits long by ITU-T E.164 standard.
+     * Thus, we set the minimum length to 3 and maximum length to 15.
+     * The phone number should only contain digits.
+     */
+    public static final String VALIDATION_REGEX = "\\d{3,15}";
     public final String value;
 
     /**
@@ -30,7 +39,9 @@ public class Phone {
      * Returns true if a given string is a valid phone number.
      */
     public static boolean isValidPhone(String test) {
-        return test.matches(VALIDATION_REGEX);
+
+        return test.matches(PRINTABLE_ASCII_REGEX)
+                && test.matches(VALIDATION_REGEX);
     }
 
     @Override

@@ -4,14 +4,29 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.Stack;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.logic.commands.Command;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.FeatureTag;
+import seedu.address.model.tag.Tag;
+import seedu.address.model.tag.TagFolder;
+import seedu.address.storage.SidebarFolderPrefs;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -22,22 +37,40 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final HashMap<FeatureTag, Set<Tag>> bizTags;
+
+    // Stacks for undo and redo functionality
+    private final Stack<Command> undoStack = new Stack<>();
+    private final Stack<Command> redoStack = new Stack<>();
+
+    // Sidebar state
+    private final ObservableList<TagFolder> activeFolders =
+            FXCollections.observableArrayList();
+    private final LinkedHashMap<String, Integer> folderIndex =
+            new LinkedHashMap<>();
+
+    // --- constructors must come before any methods ---
+    public ModelManager() {
+        this(new AddressBook(), new UserPrefs());
+    }
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
      */
     public ModelManager(ReadOnlyAddressBook addressBook, ReadOnlyUserPrefs userPrefs) {
-        requireAllNonNull(addressBook, userPrefs);
-
         logger.fine("Initializing with address book: " + addressBook + " and user prefs " + userPrefs);
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
-    }
+        this.bizTags = new HashMap<>();
 
-    public ModelManager() {
-        this(new AddressBook(), new UserPrefs());
+        requireAllNonNull(addressBook, userPrefs);
+        // call this at the end of ModelManager constructor after addressBook is set:
+        bootstrapAllTags();
+        loadUserSavedFoldersFromPrefs();
+        refreshActiveTagFolderCounts();
+        sortFolders();
     }
 
     //=========== UserPrefs ==================================================================================
@@ -80,6 +113,11 @@ public class ModelManager implements Model {
     @Override
     public void setAddressBook(ReadOnlyAddressBook addressBook) {
         this.addressBook.resetData(addressBook);
+        activeFolders.clear();
+        folderIndex.clear();
+        bootstrapAllTags();
+        refreshActiveTagFolderCounts();
+        persistUserFoldersToPrefs();
     }
 
     @Override
@@ -96,19 +134,28 @@ public class ModelManager implements Model {
     @Override
     public void deletePerson(Person target) {
         addressBook.removePerson(target);
+        refreshActiveTagFolderCounts();
     }
 
     @Override
     public void addPerson(Person person) {
         addressBook.addPerson(person);
         updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+        ensureFoldersExistForTags(person.getTags());
+        refreshActiveTagFolderCounts();
     }
 
     @Override
     public void setPerson(Person target, Person editedPerson) {
         requireAllNonNull(target, editedPerson);
-
         addressBook.setPerson(target, editedPerson);
+        ensureFoldersExistForTags(editedPerson.getTags());
+        refreshActiveTagFolderCounts();
+    }
+
+    @Override
+    public int getSize() {
+        return addressBook.getSize();
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -123,9 +170,38 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public ObservableList<Person> getPersonListCopy() {
+        return addressBook.getPersonList();
+    }
+
+    @Override
     public void updateFilteredPersonList(Predicate<Person> predicate) {
         requireNonNull(predicate);
         filteredPersons.setPredicate(predicate);
+    }
+
+    @Override
+    public boolean isBizFeature(FeatureTag field) {
+        return bizTags.containsKey(field);
+    }
+
+    @Override
+    public void addBizTags(FeatureTag field, Set<Tag> tags) {
+        this.bizTags.put(field, tags);
+    }
+
+    @Override
+    public void removeBizFeature(FeatureTag field) {
+        this.bizTags.remove(field);
+    }
+
+    @Override
+    public HashMap<FeatureTag, Set<Tag>> getBizTags() {
+        HashMap<FeatureTag, Set<Tag>> deepCopy = new HashMap<>();
+        for (Map.Entry<FeatureTag, Set<Tag>> entry : bizTags.entrySet()) {
+            deepCopy.put(entry.getKey(), new LinkedHashSet<>(entry.getValue()));
+        }
+        return deepCopy;
     }
 
     @Override
@@ -145,4 +221,341 @@ public class ModelManager implements Model {
                 && filteredPersons.equals(otherModelManager.filteredPersons);
     }
 
+    //=========== Undo/Redo ==================================================================================
+    @Override
+    public void pushMutableCommandHistory(Command command) {
+        if (command.isMutable()) {
+            undoStack.push(command);
+            redoStack.clear(); // Clear redo stack on new command
+        }
+    }
+
+    @Override
+    public Optional<Command> popLastMutableCommand() {
+        if (undoStack.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(undoStack.pop());
+    }
+
+    @Override
+    public void pushUndoCommandHistory(Command command) {
+        if (command.isMutable()) {
+            redoStack.push(command);
+        }
+    }
+
+    @Override
+    public Optional<Command> popLastUndoCommand() {
+        if (redoStack.isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.of(redoStack.pop());
+    }
+
+    // =========== Tag Folders (sidebar) ==================================================
+
+    @Override
+    public ObservableList<TagFolder> getActiveTagFolders() {
+        return FXCollections.unmodifiableObservableList(activeFolders);
+    }
+
+    private void copyTagFolderList(ObservableList<TagFolder> source,
+                                      ObservableList<TagFolder> target) {
+        target.clear();
+        for (TagFolder f : source) {
+            // copy query tags (shallow copy of String elements)
+            List<String> q = new ArrayList<>(f.getQueryTags());
+
+            TagFolder c;
+            if (f.isUserCreated()) {
+                // preserve user-created flag using user factory methods
+                // single/composite based on query tag count
+                c = (q.size() < 2)
+                        ? TagFolder.userSingle(f.getName())
+                        : TagFolder.userComposite(f.getName(), q);
+            } else {
+                // non-user folders: use constructors/factory for composite/single
+                c = (q.size() < 2)
+                        ? new TagFolder(f.getName(), f.getCount())
+                        : TagFolder.composite(f.getName(), q);
+            }
+
+            // preserve the count
+            c.setCount(f.getCount());
+            target.add(c);
+        }
+    }
+
+    @Override
+    public ObservableList<TagFolder> getActiveTagFoldersCopy() {
+        ObservableList<TagFolder> copy =
+                FXCollections.observableArrayList();
+
+        copyTagFolderList(activeFolders, copy);
+
+        return FXCollections.unmodifiableObservableList(copy);
+    }
+
+
+    @Override
+    public void setActiveTagFolders(ObservableList<TagFolder> newTagFolders) {
+        activeFolders.clear();
+        if (newTagFolders == null || newTagFolders.isEmpty()) {
+            refreshActiveTagFolderCounts();
+            sortFolders();
+            persistUserFoldersToPrefs();
+            return;
+        }
+
+        copyTagFolderList(newTagFolders, activeFolders);
+
+        refreshActiveTagFolderCounts();
+        sortFolders();
+        persistUserFoldersToPrefs();
+    }
+
+    @Override
+    public void addActiveTagFolders(List<String> tagNames) {
+        if (tagNames == null || tagNames.isEmpty()) {
+            return;
+        }
+        boolean added = false;
+        for (String raw : tagNames) {
+            String display = raw == null ? "" : raw.trim();
+            if (display.isEmpty()) {
+                continue;
+            }
+
+            // Use display name to check duplicates
+            if (hasTagFolder(display)) {
+                continue;
+            }
+
+            // Start with count 0; we'll recompute counts below
+            activeFolders.add(new TagFolder(display, 0)); // single-tag folder
+            added = true;
+        }
+
+        if (added) {
+            refreshActiveTagFolderCounts();
+            sortFolders(); // rebuilds folderIndex keyed by display names
+        }
+    }
+
+    @Override
+    public void refreshActiveTagFolderCounts() {
+        var people = getAddressBook().getPersonList();
+
+        for (TagFolder tagFolder : activeFolders) {
+            int count = (int) people.stream()
+                    .filter(p -> tagFolder.getQueryTags().stream()
+                            .allMatch(qt -> p.getTags().stream()
+                                    .anyMatch(t -> t.tagName.equals(qt))))
+                    .count();
+            tagFolder.setCount(count);
+        }
+
+        // Remove folders with zero count
+        boolean removedAny = activeFolders.removeIf(f -> !f.isUserCreated() && f.getCount() == 0);
+
+        if (removedAny) {
+            sortFolders();
+        }
+    }
+
+    @Override
+    public void addCompositeTagFolder(List<String> tagNames) {
+        if (tagNames == null || tagNames.isEmpty()) {
+            return;
+        }
+
+        // Normalise: trim, lower-case, distinct, sorted (stable display ordering)
+        List<String> norm = tagNames.stream()
+                .map(s -> s == null ? "" : s.trim().toLowerCase())
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .sorted()
+                .toList();
+
+        if (norm.isEmpty()) {
+            return;
+        }
+
+        // Display name like "friends & colleagues"
+        String display = String.join(" & ", norm);
+
+        if (hasTagFolder(display)) {
+            // already saved; just refresh counts and return
+            refreshActiveTagFolderCounts();
+            return;
+        }
+
+        // TagFolder must carry query tags of a composite
+        TagFolder folder = TagFolder.composite(display, norm);
+        activeFolders.add(folder);
+
+        refreshActiveTagFolderCounts();
+        sortFolders(); // rebuild folderIndex keyed by display names
+    }
+
+    private void bootstrapAllTags() {
+        java.util.Set<String> all = new java.util.HashSet<>();
+        getAddressBook().getPersonList().forEach(p ->
+                p.getTags().forEach(t -> all.add(t.tagName)));
+        addActiveTagFolders(new java.util.ArrayList<>(all));
+    }
+
+    private void loadUserSavedFoldersFromPrefs() {
+        var saved = userPrefs.getSavedSidebarFolders();
+        for (var sf : saved) {
+            List<String> tags = (sf.getQueryTags() == null)
+                    ? java.util.List.<String>of()
+                    : sf.getQueryTags();
+
+            List<String> norm = tags.stream()
+                    .map(s -> s == null ? "" : s.trim().toLowerCase())
+                    .filter(s -> !s.isEmpty())
+                    .distinct()
+                    .sorted()
+                    .toList();
+
+            if (norm.isEmpty()) {
+                continue;
+            }
+
+            String display = String.join(" & ", norm);
+
+            if (display.isEmpty() || hasTagFolder(display)) {
+                continue;
+            }
+
+            TagFolder folder = (norm.size() <= 1)
+                    ? TagFolder.userSingle(display)
+                    : TagFolder.userComposite(display, norm);
+
+            activeFolders.add(folder);
+        }
+    }
+
+
+    // Ensures every tag has a corresponding TagFolder.
+    private void ensureFoldersExistForTags(java.util.Collection<? extends Tag> tags) {
+        if (tags == null) {
+            return;
+        }
+        boolean added = false;
+        for (Tag t : tags) {
+            String display = t.tagName;
+            if (!hasTagFolder(display)) {
+                activeFolders.add(new TagFolder(display, 0));
+                added = true;
+            }
+        }
+        if (added) {
+            sortFolders();
+        }
+    }
+
+    private void sortFolders() {
+        FXCollections.sort(activeFolders);
+        folderIndex.clear();
+        for (int i = 0; i < activeFolders.size(); i++) {
+            folderIndex.put(activeFolders.get(i).getName().toLowerCase(), i);
+        }
+    }
+
+    @Override
+    public boolean hasTagFolder(String name) {
+        if (name == null) {
+            return false;
+        }
+        String target = name.trim().toLowerCase();
+        for (TagFolder f : activeFolders) {
+            if (f.getName().toLowerCase().equals(target)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public void addActiveTagFoldersFromUser(List<String> tagNames) {
+        if (tagNames == null || tagNames.isEmpty()) {
+            return;
+        }
+
+        boolean added = false;
+        for (String raw : tagNames) {
+            String display = raw == null ? "" : raw.trim();
+            if (display.isEmpty()) {
+                continue;
+            }
+            if (hasTagFolder(display)) {
+                continue;
+            }
+            activeFolders.add(TagFolder.userSingle(display));
+            added = true;
+        }
+        if (added) {
+            refreshActiveTagFolderCounts();
+            sortFolders();
+            persistUserFoldersToPrefs();
+        }
+    }
+
+    @Override
+    public void addCompositeTagFolderFromUser(List<String> tagNames) {
+        if (tagNames == null || tagNames.isEmpty()) {
+            return;
+        }
+
+        List<String> norm = tagNames.stream()
+                .map(s -> s == null ? "" : s.trim().toLowerCase())
+                .filter(s -> !s.isEmpty())
+                .distinct()
+                .sorted()
+                .toList();
+        if (norm.isEmpty()) {
+            return;
+        }
+
+        String display = String.join(" & ", norm);
+        if (hasTagFolder(display)) {
+            refreshActiveTagFolderCounts();
+            return;
+        }
+
+        activeFolders.add(TagFolder.userComposite(display, norm));
+        refreshActiveTagFolderCounts();
+        sortFolders();
+        persistUserFoldersToPrefs();
+    }
+
+    @Override
+    public boolean removeTagFolderByName(String name) {
+        if (name == null) {
+            return false;
+        }
+        String target = name.trim().toLowerCase();
+
+        for (int i = 0; i < activeFolders.size(); i++) {
+            if (activeFolders.get(i).getName().toLowerCase().equals(target)) {
+                activeFolders.remove(i);
+                sortFolders();
+                persistUserFoldersToPrefs();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void persistUserFoldersToPrefs() {
+        var saved = activeFolders.stream()
+                .filter(TagFolder::isUserCreated)
+                .map(f -> new SidebarFolderPrefs(f.getQueryTags()))
+                .toList();
+        userPrefs.setSavedSidebarFolders(saved);
+    }
 }

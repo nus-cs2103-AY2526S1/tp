@@ -1,11 +1,19 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.logic.commands.Command;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.FeatureTag;
+import seedu.address.model.tag.Tag;
+import seedu.address.model.tag.TagFolder;
 
 /**
  * The API of the Model component.
@@ -76,12 +84,82 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
+    /**
+     * Returns number of people in {@code Model}
+     */
+    int getSize();
+
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();
+
+    /** Returns a copy of the filtered person list */
+    ObservableList<Person> getPersonListCopy();
 
     /**
      * Updates the filter of the filtered person list to filter by the given {@code predicate}.
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Returns True if Field is present inside the {@code bizTags} in Model.
+     */
+    boolean isBizFeature(FeatureTag feature);
+
+    /**
+     * Declares the {@code bizTags} inside Model.
+     */
+    void addBizTags(FeatureTag feature, Set<Tag> tags);
+
+    /**
+     * Undeclares the {@code Field} from the {@code bizTags} inside Model.
+     * @param feature Field to undeclare
+     */
+    void removeBizFeature(FeatureTag feature);
+
+    /**
+     * Returns a copy of all the {@code bizTags} inside Model.
+     */
+    HashMap<FeatureTag, Set<Tag>> getBizTags();
+
+    /**
+     * Saves the mutable command history to support undo.
+     */
+    void pushMutableCommandHistory(Command command);
+
+    /**
+     * Saves the undo history to support redo.
+     */
+    void pushUndoCommandHistory(Command command);
+
+    /**
+     * Returns the last mutable command in the history.
+     */
+    Optional<Command> popLastMutableCommand();
+
+    /**
+     * Returns the last undo command in the history.
+     */
+    Optional<Command> popLastUndoCommand();
+
+    ObservableList<TagFolder> getActiveTagFolders();
+
+    ObservableList<TagFolder> getActiveTagFoldersCopy();
+
+    void setActiveTagFolders(ObservableList<TagFolder> newTagFolders);
+
+    void addActiveTagFolders(List<String> tagNames);
+
+    void addCompositeTagFolder(List<String> tagNames);
+
+    /** Recompute the badge counts for all active folders. */
+    void refreshActiveTagFolderCounts();
+
+    boolean hasTagFolder(String name);
+
+    void addActiveTagFoldersFromUser(List<String> tagNames);
+
+    void addCompositeTagFolderFromUser(List<String> tagNames);
+
+    boolean removeTagFolderByName(String name);
 }

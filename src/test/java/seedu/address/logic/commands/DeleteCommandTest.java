@@ -2,6 +2,7 @@ package seedu.address.logic.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandFailure;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.logic.Messages;
+import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.UserPrefs;
@@ -109,6 +111,38 @@ public class DeleteCommandTest {
         assertEquals(expected, deleteCommand.toString());
     }
 
+    @Test
+    public void undoCommand_deleteCommand_returnsUndoMessage() throws CommandException {
+        Person personToDelete = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
+        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+        // Simulate execution
+
+        CommandResult initialResult = deleteCommand.execute(model);
+        // Call undo and check the result
+        String undoMessage = deleteCommand.undo(model);
+        assertFalse(undoMessage.isEmpty());
+
+        // Check redo again
+        assertEquals(initialResult, deleteCommand.execute(model));
+    }
+
+    @Test
+    public void undoCommand_deleteCommand_restoresDeletedPerson() throws Exception {
+        Person personToDelete = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
+        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+        deleteCommand.execute(model);
+        deleteCommand.undo(model);
+        boolean found = model.getAddressBook().getPersonList().stream()
+                .anyMatch(p -> p.isSamePerson(personToDelete));
+        assertTrue(found);
+    }
+
+    @Test
+    public void undoCommand_failed_whenNoPersonDeleted() {
+        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+        assertThrows(IllegalStateException.class, () -> deleteCommand.undo(model));
+    }
+
     /**
      * Updates {@code model}'s filtered list to show no one.
      */
@@ -116,5 +150,19 @@ public class DeleteCommandTest {
         model.updateFilteredPersonList(p -> false);
 
         assertTrue(model.getFilteredPersonList().isEmpty());
+    }
+
+    @Test
+    public void is_mutable() {
+        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+        assertTrue(deleteCommand.isMutable());
+    }
+
+    @Test
+    public void man_returnsManualString() {
+        DeleteCommand cmd = new DeleteCommand(INDEX_FIRST_PERSON);
+        String manual = cmd.man();
+        assertTrue(manual.contains("delete"));
+        assertTrue(manual.contains("EXAMPLES"));
     }
 }

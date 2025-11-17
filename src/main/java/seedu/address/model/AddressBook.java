@@ -17,18 +17,21 @@ public class AddressBook implements ReadOnlyAddressBook {
 
     private final UniquePersonList persons;
 
-    /*
-     * The 'unusual' code block below is a non-static initialization block, sometimes used to avoid duplication
-     * between constructors. See https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
-     *
-     * Note that non-static init blocks are not recommended to use. There are other ways to avoid duplication
-     *   among constructors.
+    /**
+     * Creates an empty AddressBook.
      */
-    {
+    public AddressBook() {
         persons = new UniquePersonList();
     }
 
-    public AddressBook() {}
+    /**
+     * Creates an AddressBook using the Persons in the {@code persons} list.
+     */
+    public AddressBook(ObservableList<Person> newPersons) {
+        // Create a deep copy of persons to ensure immutability
+        requireNonNull(newPersons);
+        persons = new UniquePersonList(newPersons);
+    }
 
     /**
      * Creates an AddressBook using the Persons in the {@code toBeCopied}
@@ -76,6 +79,14 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     /**
+     * Inserts a person at the specified index in the address book.
+     * The person must not already exist in the address book.
+     */
+    public void insertPerson(int index, Person p) {
+        persons.insert(index, p);
+    }
+
+    /**
      * Replaces the given person {@code target} in the list with {@code editedPerson}.
      * {@code target} must exist in the address book.
      * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
@@ -106,6 +117,13 @@ public class AddressBook implements ReadOnlyAddressBook {
     @Override
     public ObservableList<Person> getPersonList() {
         return persons.asUnmodifiableObservableList();
+    }
+
+    /**
+     * Returns number of people in {@code AddressBook}.
+     */
+    public int getSize() {
+        return persons.size();
     }
 
     @Override

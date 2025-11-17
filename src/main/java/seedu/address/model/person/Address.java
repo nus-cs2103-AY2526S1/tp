@@ -2,6 +2,7 @@ package seedu.address.model.person;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
+import static seedu.address.commons.util.ValidationConstants.PRINTABLE_ASCII_REGEX;
 
 /**
  * Represents a Person's address in the address book.
@@ -9,13 +10,15 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Address {
 
-    public static final String MESSAGE_CONSTRAINTS = "Addresses can take any values, and it should not be blank";
+    public static final String MESSAGE_CONSTRAINTS = "Address can contain any printable characters. "
+            + "However, it must not be blank and cannot exceed 254 characters.";
 
     /*
      * The first character of the address must not be a whitespace,
      * otherwise " " (a blank string) becomes a valid input.
      */
     public static final String VALIDATION_REGEX = "[^\\s].*";
+    public static final int MAX_LENGTH = 254;
 
     public final String value;
 
@@ -31,10 +34,14 @@ public class Address {
     }
 
     /**
-     * Returns true if a given string is a valid email.
-     */
+    * Returns true if a given string is a valid email.
+    */
     public static boolean isValidAddress(String test) {
-        return test.matches(VALIDATION_REGEX);
+        // printable ASCII AND not starting with whitespace AND not ending with a space
+        return test.length() <= MAX_LENGTH
+                && test.matches(PRINTABLE_ASCII_REGEX)
+                && test.matches(VALIDATION_REGEX)
+                && !test.endsWith(" ");
     }
 
     @Override

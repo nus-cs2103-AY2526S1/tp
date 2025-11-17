@@ -2,6 +2,7 @@ package seedu.address.model.tag;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
+import static seedu.address.commons.util.ValidationConstants.PRINTABLE_ASCII_REGEX;
 
 /**
  * Represents a Tag in the address book.
@@ -9,8 +10,12 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Tag {
 
-    public static final String MESSAGE_CONSTRAINTS = "Tags names should be alphanumeric";
-    public static final String VALIDATION_REGEX = "\\p{Alnum}+";
+    public static final String MESSAGE_CONSTRAINTS =
+            "A tag name should contain only English letters, digits, or '-'(dash)."
+                    + "It must start and end with a letter or digit and must not exceed 40 characters.";
+
+    public static final String VALIDATION_REGEX = "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$";
+    public static final int MAX_LENGTH = 40;
 
     public final String tagName;
 
@@ -21,15 +26,18 @@ public class Tag {
      */
     public Tag(String tagName) {
         requireNonNull(tagName);
+        String normalized = tagName.trim().toUpperCase();
         checkArgument(isValidTagName(tagName), MESSAGE_CONSTRAINTS);
-        this.tagName = tagName;
+        this.tagName = normalized;
     }
 
     /**
-     * Returns true if a given string is a valid tag name.
+     * Returns true if a given string is a valid tag names.
      */
     public static boolean isValidTagName(String test) {
-        return test.matches(VALIDATION_REGEX);
+        return test.length() <= MAX_LENGTH
+                && test.matches(VALIDATION_REGEX)
+                && test.matches(PRINTABLE_ASCII_REGEX);
     }
 
     @Override
@@ -43,20 +51,20 @@ public class Tag {
             return false;
         }
 
-        Tag otherTag = (Tag) other;
-        return tagName.equals(otherTag.tagName);
+        Tag o = (Tag) other;
+        return this.tagName.equals(o.tagName);
     }
 
     @Override
     public int hashCode() {
-        return tagName.hashCode();
+        return tagName.toLowerCase().hashCode();
     }
 
     /**
      * Format state as text for viewing.
      */
     public String toString() {
-        return '[' + tagName + ']';
+        return tagName;
     }
 
 }

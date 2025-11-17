@@ -2,6 +2,7 @@ package seedu.address.logic;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.logging.Logger;
 
@@ -16,6 +17,7 @@ import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.TagFolder;
 import seedu.address.storage.Storage;
 
 /**
@@ -50,11 +52,29 @@ public class LogicManager implements Logic {
         Command command = addressBookParser.parseCommand(commandText);
         commandResult = command.execute(model);
 
+        // Only save the address book if the command mutates the data
+        if (command.isMutable()) {
+            model.pushMutableCommandHistory(command);
+        }
+
         try {
             storage.saveAddressBook(model.getAddressBook());
+            storage.saveUserPrefs(model.getUserPrefs());
         } catch (AccessDeniedException e) {
             throw new CommandException(String.format(FILE_OPS_PERMISSION_ERROR_FORMAT, e.getMessage()), e);
         } catch (IOException ioe) {
+            Path filePath = storage.getAddressBookFilePath();
+            logger.severe("Could not save data to file due to insufficient permission: " + filePath);
+
+            // check permission of filePath
+            Path parentPath = (filePath != null) ? filePath.getParent() : null;
+            boolean isParentPathNotWritable = (parentPath != null) && !Files.isWritable(parentPath);
+            boolean isFilePathNotWritable = (filePath != null) && !Files.isWritable(filePath);
+            if (isParentPathNotWritable || isFilePathNotWritable) {
+                throw new CommandException(
+                        String.format(FILE_OPS_PERMISSION_ERROR_FORMAT, filePath), ioe);
+            }
+
             throw new CommandException(String.format(FILE_OPS_ERROR_FORMAT, ioe.getMessage()), ioe);
         }
 
@@ -85,4 +105,10 @@ public class LogicManager implements Logic {
     public void setGuiSettings(GuiSettings guiSettings) {
         model.setGuiSettings(guiSettings);
     }
+
+    @Override
+    public ObservableList<TagFolder> getActiveTagFolders() {
+        return model.getActiveTagFolders();
+    }
+
 }

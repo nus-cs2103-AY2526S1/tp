@@ -2,6 +2,7 @@ package seedu.address.model.person;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
+import static seedu.address.commons.util.ValidationConstants.PRINTABLE_ASCII_REGEX;
 
 /**
  * Represents a Person's name in the address book.
@@ -10,13 +11,21 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names may only contain English letters (A–Z, a–z), spaces and these special characters: , ( ) / . @ - '\n"
+                    + "Names must not contain numbers and must not start with a space. \n"
+                    + "A name should also not exceed 100 characters.";
 
     /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+     * First char cannot be a space.
+     * Only the allowed ASCII set is permitted. Digits are excluded.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    // Allowed special characters need escaping in regex where applicable.
+    public static final int MAX_LENGTH = 100;
+    private static final String ALLOWED_FIRST_CHAR_CLASS = "[A-Za-z(),/\\.@\\-']";
+    private static final String ALLOWED_REST_CLASS = "[A-Za-z(),/\\.@\\-' ]";
+
+    public static final String VALIDATION_REGEX =
+            "^" + ALLOWED_FIRST_CHAR_CLASS + ALLOWED_REST_CLASS + "*$";
 
     public final String fullName;
 
@@ -35,9 +44,10 @@ public class Name {
      * Returns true if a given string is a valid name.
      */
     public static boolean isValidName(String test) {
-        return test.matches(VALIDATION_REGEX);
+        return test.length() <= MAX_LENGTH
+                && test.matches(PRINTABLE_ASCII_REGEX)
+                && test.matches(VALIDATION_REGEX);
     }
-
 
     @Override
     public String toString() {

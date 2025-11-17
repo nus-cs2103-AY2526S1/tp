@@ -2,21 +2,41 @@ package seedu.address.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_FIELD;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_CATEGORY;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BENSON;
 
+import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.logic.commands.Command;
+import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.exceptions.CommandException;
+import seedu.address.model.person.ClientMatchesPredicate;
+import seedu.address.model.tag.FeatureTag;
+import seedu.address.model.tag.Tag;
+import seedu.address.model.tag.TagFolder;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.PersonBuilder;
 
 public class ModelManagerTest {
 
@@ -89,6 +109,57 @@ public class ModelManagerTest {
     }
 
     @Test
+    public void manipulate_bizTags_successful() throws CommandException {
+        modelManager.addPerson(ALICE);
+        FeatureTag feature = new FeatureTag(VALID_FIELD);
+        Tag category = new Tag(VALID_TAG_CATEGORY);
+        Set<Tag> tags = new HashSet<>(List.of(category));
+        modelManager.addBizTags(feature, tags);
+
+        assertTrue(modelManager.isBizFeature(feature));
+        assertEquals(tags, modelManager.getBizTags().get(feature));
+
+        modelManager.removeBizFeature(feature);
+        assertFalse(modelManager.isBizFeature(feature));
+        assertNull(modelManager.getBizTags().get(feature));
+    }
+
+    @Test
+    public void checkSize_emptyList_returnsTrue() {
+        assertEquals(0, modelManager.getSize());
+    }
+
+    @Test
+    public void checkSize_onePerson_returnsTrue() {
+        modelManager.addPerson(ALICE);
+        assertEquals(1, modelManager.getSize());
+    }
+
+    @Test
+    public void notMutableCommand_notPushedToStack() {
+        // an not mutable command
+        Command notMutableCommand = new Command() {
+            @Override
+            public CommandResult execute(Model model) {
+                return null;
+            }
+
+            @Override
+            public String man() {
+                return "";
+            }
+        };
+
+        // push it to the history stack
+        modelManager.pushMutableCommandHistory(notMutableCommand);
+        assertTrue(modelManager.popLastMutableCommand().isEmpty());
+
+        // push it to the undo stack
+        modelManager.pushUndoCommandHistory(notMutableCommand);
+        assertTrue(modelManager.popLastUndoCommand().isEmpty());
+    }
+
+    @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
     }
@@ -102,24 +173,21 @@ public class ModelManagerTest {
         // same values -> returns true
         modelManager = new ModelManager(addressBook, userPrefs);
         ModelManager modelManagerCopy = new ModelManager(addressBook, userPrefs);
-        assertTrue(modelManager.equals(modelManagerCopy));
+        assertEquals(modelManagerCopy, modelManager);
 
         // same object -> returns true
-        assertTrue(modelManager.equals(modelManager));
+        assertEquals(modelManager, modelManager);
 
         // null -> returns false
-        assertFalse(modelManager.equals(null));
-
-        // different types -> returns false
-        assertFalse(modelManager.equals(5));
+        assertNotEquals(null, modelManager);
 
         // different addressBook -> returns false
-        assertFalse(modelManager.equals(new ModelManager(differentAddressBook, userPrefs)));
+        assertNotEquals(new ModelManager(differentAddressBook, userPrefs), modelManager);
 
         // different filteredList -> returns false
         String[] keywords = ALICE.getName().fullName.split("\\s+");
-        modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
-        assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
+        modelManager.updateFilteredPersonList(new ClientMatchesPredicate(Arrays.asList(keywords)));
+        assertNotEquals(new ModelManager(addressBook, userPrefs), modelManager);
 
         // resets modelManager to initial state for upcoming tests
         modelManager.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
@@ -127,6 +195,114 @@ public class ModelManagerTest {
         // different userPrefs -> returns false
         UserPrefs differentUserPrefs = new UserPrefs();
         differentUserPrefs.setAddressBookFilePath(Paths.get("differentFilePath"));
-        assertFalse(modelManager.equals(new ModelManager(addressBook, differentUserPrefs)));
+        assertNotEquals(new ModelManager(addressBook, differentUserPrefs), modelManager);
     }
+
+    @Test
+    void addActiveTagFolders_handlesNullEmptyAndAdds() {
+
+        modelManager.addActiveTagFolders(null);
+        modelManager.addActiveTagFolders(Collections.emptyList());
+        assertTrue(modelManager.getActiveTagFolders().isEmpty());
+
+        // need to have those tags first
+        modelManager.addPerson(new PersonBuilder().withTags("friends", "colleagues").build());
+
+        modelManager.addActiveTagFolders(List.of("friends", "colleagues"));
+        assertEquals(2, modelManager.getActiveTagFolders().size());
+    }
+
+    @Test
+    void addCompositeTagFolder_coversAllBranches() {
+
+        // null → return
+        modelManager.addCompositeTagFolder(null);
+        // empty → return
+        modelManager.addCompositeTagFolder(Collections.emptyList());
+
+        modelManager.addPerson(new PersonBuilder().withTags("friend").build());
+
+        // valid add
+        // first add friends
+        modelManager.addCompositeTagFolder(List.of("Friend", " Colleagues ", "friend"));
+        assertEquals(1, modelManager.getActiveTagFolders().size());
+
+        // duplicate key path triggers refresh (no add)
+        modelManager.addCompositeTagFolder(List.of("colleagues", "friends"));
+        assertEquals(1, modelManager.getActiveTagFolders().size());
+    }
+
+    @Test
+    void ensureFoldersExistForTags_handlesNullAndAddsNewFolders() throws Exception {
+        Method method = ModelManager.class.getDeclaredMethod(
+                "ensureFoldersExistForTags", Collection.class);
+        method.setAccessible(true);
+
+        // null → return
+        method.invoke(modelManager, (Object) null);
+        assertTrue(modelManager.getActiveTagFolders().isEmpty());
+
+        // add new tags
+        var tags = List.of(new Tag("alpha"), new Tag("beta"));
+        method.invoke(modelManager, tags);
+        assertEquals(2, modelManager.getActiveTagFolders().size());
+    }
+
+    @Test
+    void bootstrapAllTags_populatesFoldersFromPeople() throws Exception {
+        Method bootstrap = ModelManager.class.getDeclaredMethod("bootstrapAllTags");
+        bootstrap.setAccessible(true);
+        bootstrap.invoke(modelManager);
+        assertNotNull(modelManager.getActiveTagFolders());
+    }
+
+    @Test
+    void getActiveTagFoldersCopy_isIndependentDeepCopy() {
+        // Add a person to ensure a tag folder exists
+        modelManager.addPerson(new PersonBuilder().withTags("friends").build());
+
+        ObservableList<TagFolder> copy = modelManager.getActiveTagFoldersCopy();
+        assertFalse(copy.isEmpty());
+
+        // Modify the count on the copy and verify original is unaffected
+        TagFolder copyFolder = copy.get(0);
+        copyFolder.setCount(999);
+
+        TagFolder originalFolder = modelManager.getActiveTagFolders().get(0);
+        assertNotEquals(999, originalFolder.getCount());
+
+        // Modify the original and verify copy is unaffected
+        originalFolder.setCount(1000);
+        assertNotEquals(1000, copyFolder.getCount());
+    }
+
+    @Test
+    void setActiveTagFolders_replacesListAndHandlesNull() {
+        // Prepare a user-created folder list
+        ObservableList<TagFolder> newFolders = FXCollections.observableArrayList();
+        newFolders.add(TagFolder.userSingle("custom"));
+
+        modelManager.setActiveTagFolders(newFolders);
+        assertTrue(modelManager.hasTagFolder("custom"));
+        assertEquals(1, modelManager.getActiveTagFolders().size());
+
+        // Passing null should clear active folders
+        modelManager.setActiveTagFolders(null);
+        assertTrue(modelManager.getActiveTagFolders().isEmpty());
+
+        // passing empty list should also clear active folders
+        modelManager.setActiveTagFolders(newFolders);
+        modelManager.setActiveTagFolders(FXCollections.observableArrayList());
+        assertTrue(modelManager.getActiveTagFolders().isEmpty());
+
+    }
+
+
+    @Test
+    void equals_returnsFalse_whenOtherIsNotModelManager() {
+        ModelManager mm = new ModelManager(new AddressBook(), new UserPrefs());
+        assertFalse(mm.equals("not-a-model-manager"));
+    }
+
+
 }

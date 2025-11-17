@@ -31,19 +31,23 @@ public class PhoneTest {
         assertFalse(Phone.isValidPhone("phone")); // non-numeric
         assertFalse(Phone.isValidPhone("9011p041")); // alphabets within digits
         assertFalse(Phone.isValidPhone("9312 1534")); // spaces within digits
+        assertFalse(Phone.isValidPhone("91")); // exactly 2 numbers
+        assertFalse(Phone.isValidPhone("一二三四五六七八")); // non-ascii characters
+        assertFalse(Phone.isValidPhone("1234567890123456")); // exactly 16 numbers
 
         // valid phone numbers
-        assertTrue(Phone.isValidPhone("911")); // exactly 3 numbers
-        assertTrue(Phone.isValidPhone("93121534"));
-        assertTrue(Phone.isValidPhone("124293842033123")); // long phone numbers
+        assertTrue(Phone.isValidPhone("93121534")); // exactly 8 numbers (Singapore number)
+        assertTrue(Phone.isValidPhone("6593121534")); // exactly 10 numbers (Singapore number with country code)
+        assertTrue(Phone.isValidPhone("999")); // exactly 3 numbers
+        assertTrue(Phone.isValidPhone("123456789012345")); // exactly 15 numbers
     }
 
     @Test
     public void equals() {
-        Phone phone = new Phone("999");
+        Phone phone = new Phone("99999999");
 
         // same values -> returns true
-        assertTrue(phone.equals(new Phone("999")));
+        assertTrue(phone.equals(new Phone("99999999")));
 
         // same object -> returns true
         assertTrue(phone.equals(phone));
@@ -55,6 +59,6 @@ public class PhoneTest {
         assertFalse(phone.equals(5.0f));
 
         // different values -> returns false
-        assertFalse(phone.equals(new Phone("995")));
+        assertFalse(phone.equals(new Phone("88888888")));
     }
 }

@@ -6,8 +6,8 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
-import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -15,6 +15,9 @@ import seedu.address.model.tag.Tag;
  * Guarantees: details are present and not null, field values are validated, immutable.
  */
 public class Person {
+
+    // Restrains
+    public static final int MAX_TAGS_PER_PERSON = 15;
 
     // Identity fields
     private final Name name;
@@ -30,6 +33,13 @@ public class Person {
      */
     public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
         requireAllNonNull(name, phone, email, address, tags);
+
+        if (tags.size() > MAX_TAGS_PER_PERSON) {
+            throw new IllegalArgumentException(String.format(
+                    "A person can have at most %d tags. You provided %d.",
+                    MAX_TAGS_PER_PERSON, tags.size()));
+        }
+
         this.name = name;
         this.phone = phone;
         this.email = email;
@@ -71,7 +81,8 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getName().toString().equalsIgnoreCase(getName().toString())
+                && otherPerson.getPhone().equals(getPhone());
     }
 
     /**
@@ -105,13 +116,31 @@ public class Person {
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .add("name", name)
-                .add("phone", phone)
-                .add("email", email)
-                .add("address", address)
-                .add("tags", tags)
-                .toString();
+
+        return "Name: " + name
+                + "\nPhone: " + phone
+                + "\nEmail: " + email
+                + "\nAddress: " + address
+                + "\nTags: " + tags.stream()
+                .map(Tag::toString)
+                .collect(Collectors.joining(", "));
+    }
+
+    /**
+     * Creates and returns a deep copy of this Person.
+     *
+     * @return A deep copy of this Person.
+     */
+    public Person copy() {
+        Name copiedName = new Name(name.toString());
+        Phone copiedPhone = new Phone(phone.toString());
+        Email copiedEmail = new Email(email.toString());
+        Address copiedAddress = new Address(address.toString());
+        Set<Tag> copiedTags = new HashSet<>();
+        for (Tag tag : tags) {
+            copiedTags.add(new Tag(tag.tagName));
+        }
+        return new Person(copiedName, copiedPhone, copiedEmail, copiedAddress, copiedTags);
     }
 
 }
