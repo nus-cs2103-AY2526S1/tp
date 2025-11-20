@@ -198,7 +198,8 @@ Adds a new contact to the address book. Does not allow duplicate names.
 > 💡 **Tip:** Use `c/7` or `c/14` to set regular follow-ups automatically — perfect for staying in touch with leads or clients.
 
 ---
-
+<!-- @@author Arshelle9912 -->
+<!-- First draft written by Arshelle; later maintained/formatted by Tjin Yao -->
 ### Deleting a person : `delete`
 
 Deletes the specified person from the address book.
@@ -217,7 +218,7 @@ Deletes the specified person from the address book.
 <p align="left">
 <img src="images/deleteCommandExample.png" alt="Deleted Bernice Yu as a contact" width="600"/>
 </p>
-
+<!-- @@author -->
 ---
 
 ### Editing a person : `edit`
@@ -361,7 +362,7 @@ Adds an interaction (call / email / meeting / note) to a person’s history.
 </p>
 
 ---
-
+<!-- @@author Arshelle9912 -->
 ### Exporting contacts : `export`
 
 Exports the current or filtered contact list to a CSV file for use in Excel, Numbers, or Google Sheets.
@@ -427,7 +428,7 @@ Duplicate entries (based on `Person#equals`) are skipped automatically.
 <img src="images/importCommandExample.png" alt="Imported contacts from mycontacts.csv" width="600"/>
 </p>
 ---
-
+<!-- @@author -->
 ### Viewing tag statistics : `stats`
 
 Displays a summary of how many contacts belong to each tag in the address book.
