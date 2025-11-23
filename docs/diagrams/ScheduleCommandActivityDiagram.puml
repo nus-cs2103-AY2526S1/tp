@@ -1,0 +1,30 @@
+@startuml
+skin rose
+skinparam ActivityFontSize 15
+skinparam ArrowFontSize 12
+start
+:User enters command to schedule a lesson;
+:Logic parses index, times, date, subject;
+:Create and execute ScheduleCommand;
+if () then ([invalid index])
+  :Display invalid index error;
+  stop
+else ([valid index])
+  :Retrieve target person;
+endif
+if () then ([lesson exists])
+  :Display duplicate lesson error;
+  stop
+else ([lesson does not exist])
+  :Check for overlapping lessons;
+endif
+if () then ([has overlap])
+  :Display overlapping lesson error;
+  stop
+else ([no overlap])
+  :Add lesson to person's schedule;
+  :Update filtered list;
+  :Display success to user;
+  stop
+endif
+@enduml

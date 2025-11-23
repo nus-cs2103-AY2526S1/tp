@@ -19,6 +19,12 @@ Class Email
 Class Name
 Class Phone
 Class Tag
+Class Remark
+Class Lesson
+Class LessonList
+Class Grade
+Class GradeList
+Class Attribute
 
 Class I #FFFFFF
 }
@@ -42,6 +48,12 @@ Person *--> Phone
 Person *--> Email
 Person *--> Address
 Person *--> "*" Tag
+Person *--> "*" Attribute
+Person *--> Remark
+Person *--> LessonList
+LessonList *--> "*" Lesson
+Person *--> GradeList
+GradeList *--> "*" Grade
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I

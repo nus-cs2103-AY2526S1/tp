@@ -3,13 +3,16 @@ package seedu.address.ui;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Region;
+import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
  * The UI component that is responsible for receiving user command inputs.
+ * (No longer contains live search; search is now a standard command.)
  */
 public class CommandBox extends UiPart<Region> {
 
@@ -27,22 +30,48 @@ public class CommandBox extends UiPart<Region> {
     public CommandBox(CommandExecutor commandExecutor) {
         super(FXML);
         this.commandExecutor = commandExecutor;
-        // calls #setStyleToDefault() whenever there is a change to the text of the command box.
-        commandTextField.textProperty().addListener((unused1, unused2, unused3) -> setStyleToDefault());
+        initializeListeners();
     }
 
     /**
-     * Handles the Enter button pressed event.
+     * Creates a {@code CommandBox} with the given {@code CommandExecutor} and {@code Logic}.
+     * Logic reference is retained for potential future features (e.g. autocomplete).
+     */
+    public CommandBox(CommandExecutor commandExecutor, Logic logic) {
+        super(FXML);
+        this.commandExecutor = commandExecutor;
+        initializeListeners();
+    }
+
+    /**
+     * Initializes key and style listeners.
+     */
+    private void initializeListeners() {
+        // Remove error style when user starts typing again
+        commandTextField.textProperty().addListener((unused1,
+                                                     unused2, unused3) -> setStyleToDefault());
+
+        // Allow ESC key to clear the command box
+        commandTextField.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                commandTextField.clear();
+            }
+        });
+    }
+
+    /**
+     * Handles the Enter key press to execute a command.
      */
     @FXML
     private void handleCommandEntered() {
-        String commandText = commandTextField.getText();
-        if (commandText.equals("")) {
+        String commandText = commandTextField.getText().trim();
+        if (commandText.isEmpty()) {
             return;
         }
 
         try {
-            commandExecutor.execute(commandText);
+            CommandResult commandResult = commandExecutor.execute(commandText);
+            setStyleToDefault();
             commandTextField.setText("");
         } catch (CommandException | ParseException e) {
             setStyleToIndicateCommandFailure();
@@ -50,22 +79,20 @@ public class CommandBox extends UiPart<Region> {
     }
 
     /**
-     * Sets the command box style to use the default style.
+     * Resets command box style to default.
      */
     private void setStyleToDefault() {
         commandTextField.getStyleClass().remove(ERROR_STYLE_CLASS);
     }
 
     /**
-     * Sets the command box style to indicate a failed command.
+     * Sets command box style to indicate a failed command.
      */
     private void setStyleToIndicateCommandFailure() {
         ObservableList<String> styleClass = commandTextField.getStyleClass();
-
         if (styleClass.contains(ERROR_STYLE_CLASS)) {
             return;
         }
-
         styleClass.add(ERROR_STYLE_CLASS);
     }
 
@@ -74,12 +101,7 @@ public class CommandBox extends UiPart<Region> {
      */
     @FunctionalInterface
     public interface CommandExecutor {
-        /**
-         * Executes the command and returns the result.
-         *
-         * @see seedu.address.logic.Logic#execute(String)
-         */
         CommandResult execute(String commandText) throws CommandException, ParseException;
     }
-
 }
+

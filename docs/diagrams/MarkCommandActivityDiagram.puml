@@ -1,0 +1,30 @@
+@startuml
+skin rose
+skinparam ActivityFontSize 15
+skinparam ArrowFontSize 12
+start
+:User enters "mark" command with indices;
+:Logic parses arguments into person and lesson indices;
+:Create and execute MarkCommand;
+if () then ([invalid person index])
+  :Display invalid person index error;
+  stop
+else ([valid person index])
+  :Retrieve target person;
+endif
+if () then ([invalid lesson index])
+  :Display invalid lesson index error;
+  stop
+else ([valid lesson index])
+  :Retrieve target lesson;
+endif
+if () then ([lesson marked])
+  :Display "already marked" error;
+  stop
+else ([lesson not marked])])
+  :Update lesson attendance in model;
+  :Format success message;
+  :Display success to user;
+  stop
+endif
+@enduml

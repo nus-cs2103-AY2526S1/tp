@@ -1,0 +1,30 @@
+@startuml
+skin rose
+skinparam ActivityFontSize 15
+skinparam ArrowFontSize 12
+start
+:User enters "unmark" command with indices;
+:Logic parses arguments into person and lesson indices;
+:Create and execute UnmarkCommand;
+if () then ([invalid index])
+  :Display invalid person index error;
+  stop
+else ([valid index])
+  :Retrieve target person;
+endif
+if () then ([invalid lesson index])
+  :Display invalid lesson index error;
+  stop
+else ([valid lesson index])
+  :Retrieve target lesson;
+endif
+if () then ([lesson unmarked])
+  :Display "already unmarked" error;
+  stop
+else ([lesson marked])
+  :Update lesson attendance in model;
+  :Format success message;
+  :Display success to user;
+  stop
+endif
+@enduml

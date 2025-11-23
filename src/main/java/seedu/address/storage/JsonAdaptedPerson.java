@@ -11,10 +11,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Attribute;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.Grade;
+import seedu.address.model.person.GradeList;
+import seedu.address.model.person.Lesson;
+import seedu.address.model.person.LessonList;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -28,21 +34,38 @@ class JsonAdaptedPerson {
     private final String phone;
     private final String email;
     private final String address;
+    private final String remark;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
+    private final List<JsonAdaptedAttribute> attributes = new ArrayList<>();
+    private final List<JsonAdaptedLesson> lessonList = new ArrayList<>();
+    private final List<JsonAdaptedGrade> grades = new ArrayList<>();
 
     /**
      * Constructs a {@code JsonAdaptedPerson} with the given person details.
      */
     @JsonCreator
     public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
-            @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+                             @JsonProperty("email") String email, @JsonProperty("address") String address,
+                             @JsonProperty("remark") String remark, @JsonProperty("tags") List<JsonAdaptedTag> tags,
+                             @JsonProperty("attributes") List<JsonAdaptedAttribute> attributes,
+                             @JsonProperty("lessonList") List<JsonAdaptedLesson> lessonList,
+                             @JsonProperty("grades") List<JsonAdaptedGrade> grades) {
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.remark = remark;
         if (tags != null) {
             this.tags.addAll(tags);
+        }
+        if (attributes != null) {
+            this.attributes.addAll(attributes);
+        }
+        if (lessonList != null) {
+            this.lessonList.addAll(lessonList);
+        }
+        if (grades != null) {
+            this.grades.addAll(grades);
         }
     }
 
@@ -54,8 +77,18 @@ class JsonAdaptedPerson {
         phone = source.getPhone().value;
         email = source.getEmail().value;
         address = source.getAddress().value;
+        remark = source.getRemark().value;
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
+                .collect(Collectors.toList()));
+        attributes.addAll(source.getAttributes().stream()
+                .map(JsonAdaptedAttribute::new)
+                .collect(Collectors.toList()));
+        lessonList.addAll(source.getLessonList().getLessons().stream()
+                .map(JsonAdaptedLesson::new)
+                .collect(Collectors.toList()));
+        grades.addAll(source.getGradeList().getGrades().values().stream()
+                .map(JsonAdaptedGrade::new)
                 .collect(Collectors.toList()));
     }
 
@@ -68,6 +101,21 @@ class JsonAdaptedPerson {
         final List<Tag> personTags = new ArrayList<>();
         for (JsonAdaptedTag tag : tags) {
             personTags.add(tag.toModelType());
+        }
+
+        final List<Attribute> personAttributes = new ArrayList<>();
+        for (JsonAdaptedAttribute attribute : attributes) {
+            personAttributes.add(attribute.toModelType());
+        }
+
+        final ArrayList<Lesson> personLessons = new ArrayList<>();
+        for (JsonAdaptedLesson lesson : lessonList) {
+            personLessons.add(lesson.toModelType());
+        }
+
+        final ArrayList<Grade> personGrades = new ArrayList<>();
+        for (JsonAdaptedGrade grade : grades) {
+            personGrades.add(grade.toModelType());
         }
 
         if (name == null) {
@@ -102,8 +150,26 @@ class JsonAdaptedPerson {
         }
         final Address modelAddress = new Address(address);
 
-        final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
-    }
+        if (remark == null) {
+            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Remark.class.getSimpleName()));
+        }
 
+        final Remark modelRemark = new Remark(remark);
+        final LessonList modelLessonList = new LessonList(personLessons);
+
+        final Set<Tag> modelTags = new HashSet<>(personTags);
+        final Set<Attribute> modelAttributes = new HashSet<>(personAttributes);
+        for (JsonAdaptedAttribute attribute : attributes) {
+            modelAttributes.add(attribute.toModelType());
+        }
+
+        // Create GradeList with grades
+        GradeList modelGradeList = new GradeList();
+        for (Grade grade : personGrades) {
+            modelGradeList = modelGradeList.addGrade(grade);
+        }
+
+        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelRemark, modelTags,
+                modelAttributes, modelLessonList, modelGradeList);
+    }
 }

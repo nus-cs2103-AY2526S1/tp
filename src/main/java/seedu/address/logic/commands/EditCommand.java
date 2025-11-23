@@ -22,10 +22,13 @@ import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Attribute;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.LessonList;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -85,7 +88,17 @@ public class EditCommand extends Command {
 
         model.setPerson(personToEdit, editedPerson);
         model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+
+        String successMessage = String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+        if (editPersonDescriptor.getPhone().isPresent()) {
+            if (!Phone.hasDigits(editedPerson.getPhone().value)) { // Prioritize no-digit warning
+                successMessage += "\n" + Phone.MESSAGE_WARNING_NO_DIGITS;
+            } else if (Phone.containsNonStandardChars(editedPerson.getPhone().value)) {
+                successMessage += "\n" + Phone.MESSAGE_WARNING_INVALID_CHARACTERS;
+            }
+        }
+
+        return new CommandResult(successMessage);
     }
 
     /**
@@ -99,9 +112,20 @@ public class EditCommand extends Command {
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
+        Remark updatedRemark = personToEdit.getRemark(); // edit command does not allow editing remarks
         Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Set<Attribute> updatedAttributes = editPersonDescriptor.getAttributes().orElse(personToEdit.getAttributes());
+        LessonList updatedLessonList = personToEdit.getLessonList();
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        return new Person(updatedName,
+                updatedPhone,
+                updatedEmail,
+                updatedAddress,
+                updatedRemark,
+                updatedTags,
+                updatedAttributes,
+                updatedLessonList,
+                personToEdit.getGradeList());
     }
 
     @Override
@@ -138,6 +162,7 @@ public class EditCommand extends Command {
         private Email email;
         private Address address;
         private Set<Tag> tags;
+        private Set<Attribute> attributes;
 
         public EditPersonDescriptor() {}
 
@@ -150,6 +175,7 @@ public class EditCommand extends Command {
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
+            setAttributes(toCopy.attributes);
             setTags(toCopy.tags);
         }
 
@@ -157,7 +183,7 @@ public class EditCommand extends Command {
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags, attributes);
         }
 
         public void setName(Name name) {
@@ -190,6 +216,14 @@ public class EditCommand extends Command {
 
         public Optional<Address> getAddress() {
             return Optional.ofNullable(address);
+        }
+
+        public void setAttributes(Set<Attribute> attributes) {
+            this.attributes = attributes != null ? new HashSet<>(attributes) : null;
+        }
+
+        public Optional<Set<Attribute>> getAttributes() {
+            return Optional.ofNullable(attributes);
         }
 
         /**
@@ -225,7 +259,8 @@ public class EditCommand extends Command {
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(tags, otherEditPersonDescriptor.tags)
+                    && Objects.equals(attributes, otherEditPersonDescriptor.attributes);
         }
 
         @Override
@@ -236,7 +271,9 @@ public class EditCommand extends Command {
                     .add("email", email)
                     .add("address", address)
                     .add("tags", tags)
+                    .add("attributes", (attributes == null || attributes.isEmpty()) ? null : attributes)
                     .toString();
         }
     }
+
 }
