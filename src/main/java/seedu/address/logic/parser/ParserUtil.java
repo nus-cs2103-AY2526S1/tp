@@ -10,9 +10,11 @@ import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Cadence;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Role;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -21,19 +23,31 @@ import seedu.address.model.tag.Tag;
 public class ParserUtil {
 
     public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
+    public static final String MESSAGE_MISSING_INDEX = "Missing person index.";
+    public static final String MESSAGE_INDEX_NOT_NUMBER = "Index must be a number.";
+    public static final String MESSAGE_INDEX_NOT_POSITIVE = "Index must be a positive number.";
+    private static final int MAX_CADENCE_DAYS = Integer.MAX_VALUE;
 
     /**
      * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
      * trimmed.
      * @throws ParseException if the specified index is invalid (not non-zero unsigned integer).
      */
-    public static Index parseIndex(String oneBasedIndex) throws ParseException {
-        String trimmedIndex = oneBasedIndex.trim();
-        if (!StringUtil.isNonZeroUnsignedInteger(trimmedIndex)) {
+    static Index parseIndex(String oneBasedIndex) throws ParseException {
+        requireNonNull(oneBasedIndex);
+        String trimmed = oneBasedIndex.trim();
+
+        if (trimmed.isEmpty()) {
+            throw new ParseException(MESSAGE_MISSING_INDEX);
+        }
+
+        if (!StringUtil.isNonZeroUnsignedInteger(trimmed)) {
             throw new ParseException(MESSAGE_INVALID_INDEX);
         }
-        return Index.fromOneBased(Integer.parseInt(trimmedIndex));
+
+        return Index.fromOneBased(Integer.parseInt(trimmed));
     }
+
 
     /**
      * Parses a {@code String name} into a {@code Name}.
@@ -121,4 +135,45 @@ public class ParserUtil {
         }
         return tagSet;
     }
+
+    /**
+     * Parses a {@code String role} into a {@code Role}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code role} is invalid.
+     */
+    public static Role parseRole(String role) throws ParseException {
+        requireNonNull(role);
+        String trimmedRole = role.trim();
+        if (!Role.isValidRole(trimmedRole)) {
+            throw new ParseException(Role.MESSAGE_CONSTRAINTS);
+        }
+        return new Role(trimmedRole);
+    }
+    /**
+     * Parses a {@code String cadenceDays} into a {@code Cadence}.
+     */
+    public static Cadence parseCadence(String cadenceDays) throws ParseException {
+        requireNonNull(cadenceDays);
+        String trimmed = cadenceDays.trim();
+        if (trimmed.isEmpty()) {
+            throw new ParseException("Cadence must be a positive integer number of days");
+        }
+        final long value;
+        try {
+            // Use long to avoid Integer.parseInt overflow
+            value = Long.parseLong(trimmed);
+        } catch (NumberFormatException e) {
+            // Clearly signal the overflow / non-integer case
+            throw new ParseException("Cadence value is too large. Maximum allowed is " + MAX_CADENCE_DAYS + " days.");
+        }
+        if (value <= 0) {
+            throw new ParseException("Cadence must be a positive integer number of days");
+        }
+        if (value > MAX_CADENCE_DAYS) {
+            throw new ParseException("Cadence value is too large. Maximum allowed is " + MAX_CADENCE_DAYS + " days.");
+        }
+        return new Cadence((int) value);
+    }
+
 }

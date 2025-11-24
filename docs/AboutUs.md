@@ -5,55 +5,50 @@ title: About Us
 
 We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Teng Tjin Yao
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/tjinyao.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/tjinyao)]
 
 * Role: Project Advisor
+* Responsibilities: CTO
 
-### Jane Doe
+### Rhysmond Cheng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/rhysmond.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/Rhysmond)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: DevOps
 
-### Jean Doe
+### Muhammad Zayyan Putra Akbar
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/zayyankece.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/zayyankece)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Data + Product Manager
+
+### Aryaman Bansal
+
+<img src="images/ary-ban.png" width="200px">
+
+[[github](http://github.com/ary-ban)]
+
+* Role: Developer
+* Responsibilities: DevOps
+
+### Arshelle Raheja
+
+<img src="images/arshelle9912.png" width="200px">
+
+[[github](https://github.com/Arshelle9912)]
+
+* Role: Developer
+* Responsibilities: Tech Head

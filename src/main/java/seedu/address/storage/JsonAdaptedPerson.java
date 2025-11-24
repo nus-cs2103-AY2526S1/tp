@@ -10,11 +10,14 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import seedu.address.commons.exceptions.IllegalValueException;
+import seedu.address.model.interaction.Interaction;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Cadence;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Role;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -23,6 +26,7 @@ import seedu.address.model.tag.Tag;
 class JsonAdaptedPerson {
 
     public static final String MISSING_FIELD_MESSAGE_FORMAT = "Person's %s field is missing!";
+    public static final String MESSAGE_INVALID_CADENCE = "Cadence must be a positive integer (days).";
 
     private final String name;
     private final String phone;
@@ -30,13 +34,23 @@ class JsonAdaptedPerson {
     private final String address;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
 
+    // Keep both features
+    private final List<JsonAdaptedInteraction> interactions = new ArrayList<>();
+    private final String role;
+    private final Integer cadence;
+
     /**
      * Constructs a {@code JsonAdaptedPerson} with the given person details.
      */
     @JsonCreator
-    public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
-            @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+    public JsonAdaptedPerson(@JsonProperty("name") String name,
+                             @JsonProperty("phone") String phone,
+                             @JsonProperty("email") String email,
+                             @JsonProperty("address") String address,
+                             @JsonProperty("tags") List<JsonAdaptedTag> tags,
+                             @JsonProperty("role") String role,
+                             @JsonProperty("cadence") Integer cadence,
+                             @JsonProperty("interactions") List<JsonAdaptedInteraction> interactions) {
         this.name = name;
         this.phone = phone;
         this.email = email;
@@ -44,6 +58,22 @@ class JsonAdaptedPerson {
         if (tags != null) {
             this.tags.addAll(tags);
         }
+        if (interactions != null) {
+            this.interactions.addAll(interactions);
+        }
+        this.role = role;
+        this.cadence = cadence;
+    }
+
+    // Backward-compatible overload used by tests and older code paths.
+    // Delegates to the @JsonCreator constructor with interactions = null.
+    public JsonAdaptedPerson(String name,
+                             String phone,
+                             String email,
+                             String address,
+                             List<JsonAdaptedTag> tags,
+                             String role) {
+        this(name, phone, email, address, tags, role, null, null);
     }
 
     /**
@@ -55,8 +85,16 @@ class JsonAdaptedPerson {
         email = source.getEmail().value;
         address = source.getAddress().value;
         tags.addAll(source.getTags().stream()
-                .map(JsonAdaptedTag::new)
-                .collect(Collectors.toList()));
+            .map(JsonAdaptedTag::new)
+            .collect(Collectors.toList()));
+        // Interactions snapshot
+        this.interactions.addAll(source.getInteractions()
+            .stream().map(JsonAdaptedInteraction::new).collect(Collectors.toList()));
+        // Role may be null in legacy persons; guard accordingly
+        role = source.getRole().value;
+        cadence = source.getCadence()
+                .map(Cadence::getIntervalDays)
+                .orElse(null);
     }
 
     /**
@@ -70,6 +108,7 @@ class JsonAdaptedPerson {
             personTags.add(tag.toModelType());
         }
 
+        // --- Name ---
         if (name == null) {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Name.class.getSimpleName()));
         }
@@ -78,6 +117,7 @@ class JsonAdaptedPerson {
         }
         final Name modelName = new Name(name);
 
+        // --- Phone ---
         if (phone == null) {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Phone.class.getSimpleName()));
         }
@@ -86,6 +126,7 @@ class JsonAdaptedPerson {
         }
         final Phone modelPhone = new Phone(phone);
 
+        // --- Email ---
         if (email == null) {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Email.class.getSimpleName()));
         }
@@ -94,6 +135,7 @@ class JsonAdaptedPerson {
         }
         final Email modelEmail = new Email(email);
 
+        // --- Address ---
         if (address == null) {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Address.class.getSimpleName()));
         }
@@ -102,8 +144,34 @@ class JsonAdaptedPerson {
         }
         final Address modelAddress = new Address(address);
 
+        // Tags
         final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
-    }
 
+        // Interactions (may be empty)
+        final List<Interaction> modelInteractions = this.interactions.stream()
+            .map(JsonAdaptedInteraction::toModelType)
+            .collect(Collectors.toList());
+
+        // --- Role (REQUIRED by tests) ---
+        if (role == null) {
+            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Role.class.getSimpleName()));
+        }
+        if (!Role.isValidRole(role)) {
+            throw new IllegalValueException(Role.MESSAGE_CONSTRAINTS);
+        }
+        final Role modelRole = new Role(role);
+
+        final Cadence modelCadence;
+        if (cadence == null) {
+            modelCadence = null;
+        } else if (cadence <= 0) {
+            throw new IllegalValueException(MESSAGE_INVALID_CADENCE);
+        } else {
+            modelCadence = new Cadence(cadence);
+        }
+
+        // Always construct with role; pass interactions list
+        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags,
+            modelRole, modelCadence, modelInteractions);
+    }
 }
