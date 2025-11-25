@@ -11,15 +11,20 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.tag.Tag;
 
 /**
- * Represents a Person in the address book.
+ * Represents a child's record in the address book.
  * Guarantees: details are present and not null, field values are validated, immutable.
  */
 public class Person {
+    // Static counter for generating unique IDs
+    private static int idCounter = 0;
 
     // Identity fields
-    private final Name name;
-    private final Phone phone;
-    private final Email email;
+    private final Name childName;
+    private final Name parentName;
+    private final Phone parentPhone;
+    private final Email parentEmail;
+    private final AllergyList allergies;
+    private final int uniqueId;
 
     // Data fields
     private final Address address;
@@ -28,29 +33,67 @@ public class Person {
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
-        this.name = name;
-        this.phone = phone;
-        this.email = email;
+    public Person(Name childName, Name parentName, Phone parentPhone, Email parentEmail, AllergyList allergies,
+                  Address address, Set<Tag> tags) {
+        requireAllNonNull(childName, parentName, parentPhone, parentEmail, allergies, address, tags);
+        this.childName = childName;
+        this.parentName = parentName;
+        this.parentPhone = parentPhone;
+        this.parentEmail = parentEmail;
+        this.allergies = allergies;
         this.address = address;
         this.tags.addAll(tags);
+        this.uniqueId = idCounter;
+        idCounter++;
     }
 
-    public Name getName() {
-        return name;
+    /**
+     * Alternative constructor to create an existing Person with a known uniqueId.
+     */
+    public Person(Name childName, Name parentName, Phone parentPhone, Email parentEmail, AllergyList allergies,
+                  Address address, Set<Tag> tags, int uniqueId) {
+        requireAllNonNull(childName, parentName, parentPhone, parentEmail, allergies, address, tags);
+        this.childName = childName;
+        this.parentName = parentName;
+        this.parentPhone = parentPhone;
+        this.parentEmail = parentEmail;
+        this.allergies = allergies;
+        this.address = address;
+        this.tags.addAll(tags);
+        this.uniqueId = uniqueId;
+        idCounter = Math.max(idCounter, uniqueId + 1);
     }
 
-    public Phone getPhone() {
-        return phone;
+    public Name getChildName() {
+        return childName;
     }
 
-    public Email getEmail() {
-        return email;
+    public Name getParentName() {
+        return parentName;
+    }
+
+    public Phone getParentPhone() {
+        return parentPhone;
+    }
+
+    public Email getParentEmail() {
+        return parentEmail;
     }
 
     public Address getAddress() {
         return address;
+    }
+
+    public AllergyList getAllergies() {
+        return allergies;
+    }
+
+    public Set<Allergy> getAllergyList() {
+        return allergies.getAllergyList();
+    }
+
+    public int getUniqueId() {
+        return uniqueId;
     }
 
     /**
@@ -71,7 +114,8 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getChildName().equals(getChildName())
+                && otherPerson.getParentName().equals(getParentName());
     }
 
     /**
@@ -90,25 +134,30 @@ public class Person {
         }
 
         Person otherPerson = (Person) other;
-        return name.equals(otherPerson.name)
-                && phone.equals(otherPerson.phone)
-                && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+        return this.getChildName().equals(otherPerson.getChildName())
+                && this.getParentName().equals(otherPerson.getParentName())
+                && this.getParentPhone().equals(otherPerson.getParentPhone())
+                && this.getParentEmail().equals(otherPerson.getParentEmail())
+                && this.getTags().equals(otherPerson.getTags())
+                && this.getAddress().equals(otherPerson.getAddress())
+                && this.getAllergyList().equals(otherPerson.getAllergyList());
+        //return this.getUniqueId() == otherPerson.getUniqueId();
+
     }
 
     @Override
     public int hashCode() {
-        // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(uniqueId);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .add("name", name)
-                .add("phone", phone)
-                .add("email", email)
+                .add("child", childName)
+                .add("parent", parentName)
+                .add("parentPhone", parentPhone)
+                .add("parentEmail", parentEmail)
+                .add("allergies", allergies)
                 .add("address", address)
                 .add("tags", tags)
                 .toString();

@@ -1,0 +1,21 @@
+{
+  "_comment": "Missing score field",
+  "persons": [
+    {
+      "childName": "Hoon heh",
+      "parentName": "Elle egh",
+      "parentPhone": "84824249",
+      "parentEmail": "elle@example.com",
+      "address": "Little India",
+      "allergies": ["Soy"],
+      "tags": [],
+      "uniqueId": "0"
+    }
+  ],
+  "subjectScores": {
+    "MATH": [
+      { "personName": "Hoon heh" }
+    ]
+  }
+}
+

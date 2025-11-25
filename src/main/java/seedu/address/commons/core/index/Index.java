@@ -18,10 +18,6 @@ public class Index {
      * {@link Index#fromOneBased(int)}.
      */
     private Index(int zeroBasedIndex) {
-        if (zeroBasedIndex < 0) {
-            throw new IndexOutOfBoundsException();
-        }
-
         this.zeroBasedIndex = zeroBasedIndex;
     }
 
@@ -60,6 +56,11 @@ public class Index {
 
         Index otherIndex = (Index) other;
         return zeroBasedIndex == otherIndex.zeroBasedIndex;
+    }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(zeroBasedIndex);
     }
 
     @Override
