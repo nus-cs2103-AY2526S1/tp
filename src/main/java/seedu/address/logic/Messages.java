@@ -42,10 +42,20 @@ public class Messages {
                 .append("; Email: ")
                 .append(person.getEmail())
                 .append("; Address: ")
-                .append(person.getAddress())
+                .append(person.getAddress());
+        if (!person.getCompany().value.isEmpty()) {
+            builder.append("; Company: ")
+                    .append(person.getCompany());
+        }
+        builder.append("; Next meeting: ")
+                .append(person.getNextMeeting())
                 .append("; Tags: ");
         person.getTags().forEach(builder::append);
         return builder.toString();
+    }
+
+    public static String getMessageForPersonListShownSummary(int count) {
+        return String.format(MESSAGE_PERSONS_LISTED_OVERVIEW, count);
     }
 
 }

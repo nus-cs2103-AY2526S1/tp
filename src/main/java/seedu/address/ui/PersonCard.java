@@ -7,6 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import seedu.address.model.person.NextMeeting;
 import seedu.address.model.person.Person;
 
 /**
@@ -39,6 +40,10 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label email;
     @FXML
+    private Label company;
+    @FXML
+    private Label nextMeeting;
+    @FXML
     private FlowPane tags;
 
     /**
@@ -52,8 +57,48 @@ public class PersonCard extends UiPart<Region> {
         phone.setText(person.getPhone().value);
         address.setText(person.getAddress().value);
         email.setText(person.getEmail().value);
+        renderCompany(person.getCompany().value);
+        nextMeeting.setText(getNextMeetingText(person));
         person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
                 .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+    }
+
+    /**
+     * Gets the formatted next meeting text for the given person.
+     * This method encapsulates the logic for displaying next meeting information.
+     * Package-private for testing.
+     */
+    static String getNextMeetingText(Person person) {
+        return formatNextMeetingLabel(person.getNextMeeting());
+    }
+
+    /**
+     * Formats a NextMeeting object into a display string.
+     * Package-private for testing.
+     */
+    static String formatNextMeetingLabel(NextMeeting nextMeeting) {
+        return "Next meeting: " + nextMeeting.value;
+    }
+
+    /**
+     * Determines if the company label should be shown.
+     * Package-private for testing.
+     */
+    static boolean shouldShowCompany(String companyValue) {
+        return companyValue != null && !companyValue.trim().isEmpty();
+    }
+
+    private void renderCompany(String companyValue) {
+        boolean show = shouldShowCompany(companyValue);
+        if (show) {
+            company.setText("Company: " + companyValue);
+            company.setVisible(true);
+            company.setManaged(true);
+        } else {
+            company.setText("");
+            company.setVisible(false);
+            company.setManaged(false); // do not occupy space when hidden
+        }
     }
 }

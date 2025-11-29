@@ -10,6 +10,7 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,7 @@ import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.TagRegistry;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -76,6 +78,33 @@ public class AddCommandTest {
         // different person -> returns false
         assertFalse(addAliceCommand.equals(addBobCommand));
     }
+
+    @Test
+    public void execute_personWithAllowedTags_success() throws Exception {
+        // Arrange: create model stub with default allowed tags and a valid person
+        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
+        Person validPerson = new PersonBuilder().withTags("friend", "colleague").build();
+
+        // Act: execute AddCommand
+        CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
+
+        // Assert: verify command result and person successfully added
+        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
+                commandResult.getFeedbackToUser());
+        assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+    }
+
+    @Test
+    public void execute_personWithDisallowedTag_throwsCommandException() {
+        // Arrange: create model stub and person with disallowed tag
+        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
+        Person invalidPerson = new PersonBuilder().withTags("mentor").build();
+        AddCommand addCommand = new AddCommand(invalidPerson);
+
+        // Act + Assert: executing should throw CommandException
+        assertThrows(CommandException.class, () -> addCommand.execute(modelStub));
+    }
+
 
     @Test
     public void toStringMethod() {
@@ -155,6 +184,17 @@ public class AddCommandTest {
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public TagRegistry getTagRegistry() {
+            return new TagRegistry(Set.of("friend", "family", "colleague", "classmate",
+                    "client", "friends", "owesmoney"));
+        }
+
+        @Override
+        public void addAllowedTag(String tagName) {
             throw new AssertionError("This method should not be called.");
         }
     }

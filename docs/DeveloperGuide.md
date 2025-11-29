@@ -1,15 +1,21 @@
 ---
-layout: page
-title: Developer Guide
+  layout: default.md
+  title: "Developer Guide"
+  pageNav: 3
 ---
-* Table of Contents
-{:toc}
+
+# MeetCLI Developer Guide
+
+<page-nav-print />
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+We have used AI tools to help us with the ideation phase and to assist us in some parts of the codebase. 
+Some of the localized logic (i.e the parsing logic for AddTagCommandParser, TagRegistry constructor)
+and some of the tests have been inspired and/or adapted. However, before commiting, 
+we always manually verified all code pushed to ensure no regressions.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -21,22 +27,15 @@ Refer to the guide [_Setting up and getting started_](SettingUp.md).
 
 ## **Design**
 
-<div markdown="span" class="alert alert-primary">
-
-:bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
-</div>
-
 ### Architecture
 
-<img src="images/ArchitectureDiagram.png" width="280" />
+<puml src="diagrams/ArchitectureDiagram.puml" width="280" />
 
-The ***Architecture Diagram*** given above explains the high-level design of the App.
-
-Given below is a quick overview of main components and how they interact with each other.
+The ***Architecture Diagram*** above explains the high-level design of the App.
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
+**`Main`** (consisting of classes [`Main`](https://github.com/AY2526S1-CS2103T-F15A-3/tp/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/AY2526S1-CS2103T-F15A-3/tp/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
 * At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
 * At shut down, it shuts down the other components and invokes cleanup methods where necessary.
 
@@ -49,200 +48,45 @@ The bulk of the app's work is done by the following four components:
 
 [**`Commons`**](#common-classes) represents a collection of classes used by multiple other components.
 
-**How the architecture components interact with each other**
-
-The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `delete 1`.
-
-<img src="images/ArchitectureSequenceDiagram.png" width="574" />
-
-Each of the four main components (also shown in the diagram above),
-
-* defines its *API* in an `interface` with the same name as the Component.
-* implements its functionality using a concrete `{Component Name}Manager` class (which follows the corresponding API `interface` mentioned in the previous point.
-
-For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the implementation of a component), as illustrated in the (partial) class diagram below.
-
-<img src="images/ComponentManagers.png" width="300" />
-
-The sections below give more details of each component.
-
-### UI component
-
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
-
-![Structure of the UI Component](images/UiClassDiagram.png)
-
-The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
-
-The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
-
-The `UI` component,
-
-* executes user commands using the `Logic` component.
-* listens for changes to `Model` data so that the UI can be updated with the modified data.
-* keeps a reference to the `Logic` component, because the `UI` relies on the `Logic` to execute commands.
-* depends on some classes in the `Model` component, as it displays `Person` object residing in the `Model`.
-
-### Logic component
-
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
-
-Here's a (partial) class diagram of the `Logic` component:
-
-<img src="images/LogicClassDiagram.png" width="550"/>
-
-The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete 1")` API call as an example.
-
-![Interactions Inside the Logic Component for the `delete 1` Command](images/DeleteSequenceDiagram.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
-</div>
-
-How the `Logic` component works:
-
-1. When `Logic` is called upon to execute a command, it is passed to an `AddressBookParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
-1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g., `DeleteCommand`) which is executed by the `LogicManager`.
-1. The command can communicate with the `Model` when it is executed (e.g. to delete a person).<br>
-   Note that although this is shown as a single step in the diagram above (for simplicity), in the code it can take several interactions (between the command object and the `Model`) to achieve.
-1. The result of the command execution is encapsulated as a `CommandResult` object which is returned back from `Logic`.
-
-Here are the other classes in `Logic` (omitted from the class diagram above) that are used for parsing a user command:
-
-<img src="images/ParserClasses.png" width="600"/>
-
-How the parsing works:
-* When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
-* All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
-
-### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
-
-<img src="images/ModelClassDiagram.png" width="450" />
-
-
-The `Model` component,
-
-* stores the address book data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
-* stores the currently 'selected' `Person` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
-* stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
-* does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
-
-<img src="images/BetterModelClassDiagram.png" width="450" />
-
-</div>
-
-
-### Storage component
-
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
-
-<img src="images/StorageClassDiagram.png" width="550" />
-
-The `Storage` component,
-* can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
-* inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
-* depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects that belong to the `Model`)
-
-### Common classes
-
-Classes used by multiple components are in the `seedu.address.commons` package.
-
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Implementation**
 
-This section describes some noteworthy details on how certain features are implemented.
+### Next meeting field
 
-### \[Proposed\] Undo/redo feature
+The next meeting information is modelled as a dedicated value object (`seedu.address.model.person.NextMeeting`) so that validation, defaults, and equality checks stay consistent across the code base.
 
-#### Proposed Implementation
+**Parsing workflow**
+- `CliSyntax.PREFIX_NEXT_MEETING (m/)` marks the optional input.
+- `AddCommandParser` falls back to `NextMeeting.DEFAULT_VALUE` (`"No meeting scheduled"`) when the prefix is absent, while `ParserUtil.parseNextMeeting` trims and validates non-empty input.
+- `EditCommandParser` maps the prefix into `EditCommand.EditPersonDescriptor`, enabling partial updates during `edit`.
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+**Model and storage**
+- `Person` stores a `NextMeeting` instance alongside existing identity and data fields.
+- `JsonAdaptedPerson` serialises/deserialises the value, substituting the default string when the JSON omits the field so older save files continue to load.
+- `SampleDataUtil` provides illustrative values so that the UI demonstrates the field out of the box.
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+**UI**
+- `PersonCard` now renders a `nextMeeting` label inside `PersonListCard.fxml`, showing `Next meeting: <value>` so users can see at-a-glance follow-up details.
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
+> **Scope decision (v1.5):** We experimented with a richer `Meeting` aggregate in v1.4 but removed it after integration issues. Keeping `NextMeeting` as a single value object lets us ship a reliable reminder while we refine the structured design for a later release.
 
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
+Automated coverage lives in `AddCommandParserTest`, `EditCommandParserTest`, `ParserUtilTest`, and `PersonTest`, ensuring the prefix behaves correctly, invalid values are rejected, and equality semantics include the new field.
 
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
+### Tag commands (`addtag` and `listtag`)
 
-![UndoRedoState0](images/UndoRedoState0.png)
+MeetCLI extends the base AddressBook3 logic to support tag management commands.  
+Users can now add new tags to specific contacts and view all existing tags in alphabetical order.
 
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
+<puml src="diagrams/LogicTagCommandsClassDiagram.puml" width="600" />
 
-![UndoRedoState1](images/UndoRedoState1.png)
+The diagram above illustrates how the new `AddTagCommand` and `ListTagCommand` integrate with the existing architecture:
+- Both inherit from the abstract `Command` class.
+- `LogicManager` orchestrates their execution via the `Model` interface.
+- `ModelManager` implements the tag-related operations, delegating to the `TagRegistry` and `Person` classes.
+- `AddTagCommand` updates a contact’s tag list, while `ListTagCommand` queries and aggregates unique tags.
 
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
-
-![UndoRedoState2](images/UndoRedoState2.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
-
-</div>
-
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
-
-![UndoRedoState3](images/UndoRedoState3.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
-
-</div>
-
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
-
-</div>
-
-Similarly, how an undo operation goes through the `Model` component is shown below:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
-
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
-
-</div>
-
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
-
-![UndoRedoState4](images/UndoRedoState4.png)
-
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
-
-![UndoRedoState5](images/UndoRedoState5.png)
-
-The following activity diagram summarizes what happens when a user executes a new command:
-
-<img src="images/CommitActivityDiagram.png" width="250" />
-
-#### Design considerations:
-
-**Aspect: How undo & redo executes:**
-
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
-
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
-
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
+This separation maintains the command pattern used throughout the app and keeps the tag functionality modular and testable.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -261,122 +105,225 @@ _{Explain here how the data archiving feature will be implemented}_
 ### Product scope
 
 **Target user profile**:
+* NUS students or working professionals who need to manage a significant number of contacts
+* Prefer desktop apps over mobile/web apps
+* Can type fast and prefer CLI over GUI
+* Want to group contacts by tags (e.g., modules, CCAs, work projects)
+* Comfortable with keyboard-based apps
 
-* has a need to manage a significant number of contacts
-* prefer desktop apps over other types
-* can type fast
-* prefers typing to mouse interactions
-* is reasonably comfortable using CLI apps
+**Value proposition**: Manage and retrieve contacts faster than typical GUI apps, with features tailored for grouping, filtering, and organizing by context (academic modules, CCAs, or work projects).
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
-
+---
 
 ### User stories
 
-Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
+Priorities: High (must have) - `***`, Medium (nice to have) - `**`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
+| Priority | As a …​                | I want to …​                           | So that I can …​                           |
+|----------|-------------------------|-----------------------------------------|--------------------------------------------|
+| `***`    | new user                | see usage instructions                  | learn how to use the app quickly            |
+| `***`    | user                    | add a new contact                       | keep track of people I know                 |
+| `***`    | user                    | delete a contact                        | remove outdated or irrelevant entries       |
+| `***`    | user                    | search for a contact by name            | find details quickly                        |
+| `***`    | user                    | tag contacts by group/module            | organize contacts into categories           |
+| `**`     | student                 | filter contacts by tag                  | view only project/module teammates          |
+| `**`     | user with many contacts | sort contacts by name                   | locate people easily                        |
+| `**`     | busy user               | import/export contacts from a file      | avoid retyping data                         |
+| `*`      | user                    | set reminders for specific contacts     | remember to follow up                       |
 
-*{More to be added}*
+---
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+#### UC-01: Add a contact
+**Main Success Scenario (MSS):**
+1. User enters `add n/<name> p/<phone> e/<email> a/<address> [c/<company>] [m/<meeting>] [t/<tag>...]`.
+2. MeetCLI validates all fields and saves the contact.
+3. MeetCLI shows “New person added: <name>”.
+4. Use case ends.
 
-**Use case: Delete a person**
+**Extensions:**
+- 1a. A required field is missing → MeetCLI shows the usage message and rejects the command; UC resumes at step 1.
+- 2a. Any field fails validation (e.g., invalid email, phone, or duplicate tag) → MeetCLI shows the relevant error; UC resumes at step 1.
 
-**MSS**
+---
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+#### UC-02: Edit a contact
+**Main Success Scenario (MSS):**
+1. User enters `edit INDEX [n/<name>] [p/<phone>] [e/<email>] [a/<address>] [c/<company>] [m/<meeting>] [t/<tag>...]`.
+2. MeetCLI validates the updated fields.
+3. MeetCLI updates the contact and shows “Edited Person: <name>”.
+4. Use case ends.
 
-    Use case ends.
+**Extensions:**
+- 1a. The given index is invalid → MeetCLI shows an error and the list remains unchanged.
+- 1b. No fields provided → MeetCLI shows the command usage; UC resumes at step 1.
+- 2a. Any updated field fails validation → MeetCLI shows the validation error; UC resumes at step 1.
 
-**Extensions**
+---
 
-* 2a. The list is empty.
+#### UC-03: Find contacts by name/tag/company
+**Main Success Scenario (MSS):**
+1. User enters `find [KEYWORD…] [t/<tag>...] [c/<company>...]`.
+2. MeetCLI validates requested tags against the tag registry and builds the filters.
+3. MeetCLI lists contacts matching the combined criteria.
+4. Use case ends.
 
-  Use case ends.
+**Extensions:**
+- 2a. A requested tag is not in the registry → MeetCLI shows a warning and the filtered list is not updated.
+- 3a. No contacts match → MeetCLI shows “0 persons listed!”; UC ends.
 
-* 3a. The given index is invalid.
+---
 
-    * 3a1. AddressBook shows an error message.
+#### UC-04: List all tags
+**Main Success Scenario (MSS):**
+1. User enters `listtag`.
+2. MeetCLI reads the tag registry and shows the alphabetical list of allowed tags.
+3. Use case ends.
 
-      Use case resumes at step 2.
+**Extensions:**
+- 2a. The registry has no tags → MeetCLI shows “There are currently no tags.”; UC ends.
 
-*{More to be added}*
+---
+
+#### UC-05: Clear the address book
+**Main Success Scenario (MSS):**
+1. User enters `clear`.
+2. MeetCLI deletes all contacts and shows “Address book has been cleared!”.
+3. Use case ends.
+
+**Extensions:**
+- 1a. The address book is already empty → MeetCLI still reports success; UC ends.
+
+---
+
+#### UC-06: Delete a contact
+**Main Success Scenario (MSS):**
+1. User requests to list all contacts.
+2. MeetCLI shows the list of contacts.
+3. User requests to delete a specific contact in the list.
+4. MeetCLI deletes the contact.
+5. Use case ends.
+
+**Extensions:**
+- 2a. The list is empty → Use case ends.
+- 3a. The given index is invalid → MeetCLI shows an error; UC resumes at step 2.
+
+---
+
+#### UC-07: Tag contacts by module
+**Main Success Scenario (MSS):**
+1. User requests to add a tag (e.g., `t/CS2103T`) to a specific contact.
+2. MeetCLI updates the contact with the new tag.
+3. The updated contact is shown in the contact list.
+4. Use case ends.
+
+**Extensions:**
+- 1a. Tag already exists for the contact → MeetCLI prevents duplication and shows a message.
+- 1b. Invalid tag format → MeetCLI shows an error; UC resumes at step 1.
+
+---
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
+1. Should work on any mainstream OS (Windows, Linux, macOS) with Java 17+.
+2. Should handle up to 1,000 contacts without noticeable performance issues.
+3. A user with above-average typing speed should be able to complete core tasks faster using CLI than with a GUI-based app.
+4. Data should be saved automatically after any modification.
+5. The app should start up within 2 seconds on a typical laptop.
+6. The system should be extensible for future modules/features (e.g., linking contacts to events).
 
-*{More to be added}*
+---
 
 ### Glossary
 
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
+* **CLI**: Command Line Interface.
+* **Contact**: A record representing a person with fields such as name, phone, and email.
+* **Tag**: A label assigned to contacts for grouping (e.g., "CS2103T", "Family").
+* **Command**: A textual instruction input by the user.
+* **Predicate**: A functional interface in Java that evaluates a condition on an object and returns true or false. In MeetCLI, `Predicate<Person>` is used extensively in filtering operations (e.g., `find` command) to determine which contacts match user-specified criteria. Multiple predicates can be combined with logical AND/OR to create complex filters.
+* **TagRegistry**: A runtime component that maintains the allowed set of tag names for validation. It ensures consistency across `add`, `edit`, and `find` commands by rejecting tags not in the registry. 
+* **NextMeeting**: A value object that encapsulates a contact's next scheduled meeting It defaults to `"No meeting scheduled"` when omitted. This field allows users to maintain a single, free-form reminder per contact for lightweight follow-up tracking.
+* * **Property Agent**: A professional who manages and communicates with clients, buyers, and sellers. They can use MeetCLI to track clients, property listings, and follow-up meetings efficiently.
+* **Sales Professional**:	A user who manages a network of leads and customers. MeetCLI helps them tag and organise prospects, follow up on meetings, and maintain contact records.
+* **Business Developer**:	A user who focuses on expanding client relationships and partnerships. MeetCLI assists them in maintaining structured records of contacts and upcoming meetings.
+* **GUI (Graphical User Interface)**: A visual interface that allows users to interact with the app using buttons, menus, and forms. GUI-based apps are typically more intuitive for users unfamiliar with text commands.
 
 --------------------------------------------------------------------------------------------------------------------
 
-## **Appendix: Instructions for manual testing**
+### Find command — multi-criteria search & allowed-tag validation
 
-Given below are instructions to test the app manually.
+The `find` feature was extended to support **name**, **tag**, and **company** filtering in one command, plus a **registry check** that prevents searching with disallowed tags.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** These instructions only provide a starting point for testers to work on;
-testers are expected to do more *exploratory* testing.
+#### Overview
 
-</div>
+* **Syntax:** `find [KEYWORD…] [t/TAG…] [c/COMPANY…]`
+* **Semantics:**
 
-### Launch and shutdown
+  * **Name:** case-insensitive **substring**, multiple keywords are **OR** (match any).
+  * **Tags:** exact, case-insensitive; multiple `t/` are **AND** (must have all).
+  * **Company:** case-insensitive substring; multiple `c/` are **OR** (match any).
+  * **Mixed criteria:** name, tag, and company groups are combined with **AND**.
+* **Allowed-tag validation:** if any requested tag is **not** in `TagRegistry`, the command **shows a warning** and **does not** update the filtered list.
 
-1. Initial launch
+#### Key classes (no new abstractions introduced)
 
-   1. Download the jar file and copy into an empty folder
+* `FindCommand`
 
-   1. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
+  * Holds the composed `Predicate<Person>` and a `List<String> requestedTags` used only for the registry check and message formatting.
+  * On `execute(model)`, if `requestedTags` is non-empty:
 
-1. Saving window preferences
+    1. Calls `model.getTagRegistry().isAllowed(tag)` for each.
+    2. If any invalid → returns warning `CommandResult` (no call to `updateFilteredPersonList`).
+    3. Else → `model.updateFilteredPersonList(predicate)` and returns summary via `Messages.getMessageForPersonListShownSummary(count)`.
+* `FindCommandParser`
 
-   1. Resize the window to an optimum size. Move the window to a different location. Close the window.
+  * Tokenizes with `PREFIX_TAG (t/)` and `PREFIX_COMPANY (c/)`.
+  * Builds three predicates:
 
-   1. Re-launch the app by double-clicking the jar file.<br>
-       Expected: The most recent window size and location is retained.
+    * `NameContainsKeywordsPredicate` (OR across keywords).
+    * Tag predicate (requires contact’s `Set<Tag>` **contains all** required tags).
+    * Company predicate (OR across substrings).
+  * Combines present predicates with **AND**.
+  * Validates **tag format** using `Tag.isValidTagName` (parser-level); **allowed-list** is validated in `FindCommand.execute`.
+  * Returns `new FindCommand(combinedPredicate, rawTags)` (passes raw tag names for the runtime registry check).
 
-1. _{ more test cases …​ }_
+> Design choice: **format vs. policy**. We keep *format* validation (e.g., illegal characters in a tag) in the parser, and *policy* validation (allowed vs. disallowed tag names) in the command at runtime so we can produce a non-fatal, user-friendly warning without throwing a parse error.
 
-### Deleting a person
+#### Edge cases & behaviours
 
-1. Deleting a person while all persons are being shown
+* **Empty query:** if no keywords, no tags, and no companies → parser throws usage error.
+* **Empty `t/` or `c/` values:** parser throws usage error (e.g., `find t/  `).
+* **Invalid tag format:** parser throws `ParseException` with `Tag.MESSAGE_CONSTRAINTS`.
+* **Disallowed tag(s):** command returns
 
-   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+  ```
+  Cannot filter by invalid tag(s): <names>. Allowed tags: [<registry contents>]
+  ```
 
-   1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+  and leaves the list unchanged.
+* **Equality and tests:** `FindCommand.equals` includes both the predicate and the `requestedTags` list to avoid accidental equality between semantically different invocations.
 
-   1. Test case: `delete 0`<br>
-      Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
+#### Testability
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
-      Expected: Similar to previous.
+* **Parser tests:** cover
 
-1. _{ more test cases …​ }_
+  * name-only, tag-only, company-only, and mixed queries,
+  * multiple tag AND semantics,
+  * multiple company OR semantics,
+  * empty/invalid inputs (usage + constraints).
+* **Command tests:** cover
 
-### Saving data
+  * allowed tags → filtered list updates + correct summary,
+  * disallowed tags → warning `CommandResult`, **no** update to `FilteredList`,
+  * `toString()` includes `requestedTags` (e.g., empty list `[]` for name-only).
 
-1. Dealing with missing/corrupted data files
+#### Minimal call flow
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+1. `LogicManager#execute("find …")`
+2. `AddressBookParser#parseCommand` → `FindCommandParser#parse`
+3. `FindCommand` created with composed `Predicate<Person>` + `requestedTags`
+4. `FindCommand#execute(model)`:
 
-1. _{ more test cases …​ }_
+   * validate tags against `TagRegistry` → warn or
+   * `model.updateFilteredPersonList(predicate)` → summary via `Messages.getMessageForPersonListShownSummary(count)`
