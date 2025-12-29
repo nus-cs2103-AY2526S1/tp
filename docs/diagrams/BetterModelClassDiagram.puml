@@ -6,13 +6,11 @@ skinparam classBackgroundColor MODEL_COLOR
 
 AddressBook *-right-> "1" UniquePersonList
 AddressBook *-right-> "1" UniqueTagList
-UniqueTagList -[hidden]down- UniquePersonList
-UniqueTagList -[hidden]down- UniquePersonList
+AddressBook *-right-> "1" UniquePrescriptionList
 
-UniqueTagList -right-> "*" Tag
 UniquePersonList -right-> Person
+UniquePrescriptionList -right-> Prescription
 
-Person -up-> "*" Tag
 
 Person *--> Name
 Person *--> Phone

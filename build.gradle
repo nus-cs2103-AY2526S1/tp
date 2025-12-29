@@ -20,9 +20,15 @@ checkstyle {
     toolVersion = '11.0.0'
 }
 
+tasks.named('run') {
+    jvmArgs '-ea'
+}
+
 test {
     useJUnitPlatform()
     finalizedBy jacocoTestReport
+
+    jvmArgs '-ea'
 }
 
 task coverage(type: JacocoReport) {
@@ -65,8 +71,13 @@ dependencies {
     testRuntimeOnly group: 'org.junit.jupiter', name: 'junit-jupiter-engine', version: jUnitVersion
 }
 
+application {
+    mainClass = 'seedu.address.Main'
+    applicationDefaultJvmArgs = ['-ea']
+}
+
 shadowJar {
-    archiveFileName = 'addressbook.jar'
+    archiveFileName = 'HospitalContactsXPM.jar'
 }
 
 defaultTasks 'clean', 'test'

@@ -8,15 +8,24 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
-import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AddAppointmentCommand;
+import seedu.address.logic.commands.AddPatientInfoCommand;
+import seedu.address.logic.commands.AddPrescriptionCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.Command;
+import seedu.address.logic.commands.DeleteAppointmentCommand;
 import seedu.address.logic.commands.DeleteCommand;
-import seedu.address.logic.commands.EditCommand;
+import seedu.address.logic.commands.DeletePatientInfoCommand;
+import seedu.address.logic.commands.DeletePrescriptionCommand;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.ListPrescriptionsCommand;
+import seedu.address.logic.commands.ViewAppointmentsCommand;
+import seedu.address.logic.commands.ViewDoctorsCommand;
+import seedu.address.logic.commands.ViewPatientCommand;
+import seedu.address.logic.commands.ViewPrescriptionsCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -53,11 +62,11 @@ public class AddressBookParser {
 
         switch (commandWord) {
 
-        case AddCommand.COMMAND_WORD:
-            return new AddCommandParser().parse(arguments);
+        case AddAppointmentCommand.COMMAND_WORD:
+            return new AddAppointmentCommandParser().parse(arguments);
 
-        case EditCommand.COMMAND_WORD:
-            return new EditCommandParser().parse(arguments);
+        case DeleteAppointmentCommand.COMMAND_WORD:
+            return new DeleteAppointmentCommandParser().parse(arguments);
 
         case DeleteCommand.COMMAND_WORD:
             return new DeleteCommandParser().parse(arguments);
@@ -76,6 +85,33 @@ public class AddressBookParser {
 
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
+
+        case ViewDoctorsCommand.COMMAND_WORD:
+            return new ViewDoctorsCommand();
+
+        case AddPrescriptionCommand.COMMAND_WORD:
+            return new AddPrescriptionCommandParser().parse(arguments);
+
+        case ViewAppointmentsCommand.COMMAND_WORD:
+            return new ViewAppointmentsCommandParser().parse(arguments);
+
+        case ViewPrescriptionsCommand.COMMAND_WORD:
+            return new ViewPrescriptionsCommandParser().parse(arguments);
+
+        case DeletePrescriptionCommand.COMMAND_WORD:
+            return new DeletePrescriptionCommandParser().parse(arguments);
+
+        case ViewPatientCommand.COMMAND_WORD:
+            return new ViewPatientCommandParser().parse(arguments);
+
+        case ListPrescriptionsCommand.COMMAND_WORD:
+            return new ListPrescriptionsCommand();
+
+        case AddPatientInfoCommand.COMMAND_WORD:
+            return new AddPatientInfoCommandParser().parse(arguments);
+
+        case DeletePatientInfoCommand.COMMAND_WORD:
+            return new DeletePatientInfoCommandParser().parse(arguments);
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);

@@ -12,13 +12,18 @@ Class AddressBook
 Class ModelManager
 Class UserPrefs
 
-Class UniquePersonList
-Class Person
+Class UniquePatientList
+Class Patient
+Class UniquePrescriptionList
+Class Prescription
 Class Address
 Class Email
 Class Name
 Class Phone
-Class Tag
+
+Class UniqueAppointmentList
+Class Appointment
+Class AppointmentDateTime
 
 Class I #FFFFFF
 }
@@ -35,20 +40,28 @@ ModelManager -left-> "1" AddressBook
 ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
-AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+AddressBook *--> "1" UniquePatientList
+AddressBook *--> "1" UniquePrescriptionList
+UniquePrescriptionList --> "~*all" Prescription
+UniquePatientList --> "~* all" Patient
+Patient *--> Name
+Patient *--> Phone
+Patient *--> Email
+Patient *--> Address
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+
+AddressBook *--> "1" UniqueAppointmentList
+UniqueAppointmentList --> "~* all" Appointment
+Appointment *--> AppointmentDateTime
+
+Patient -[hidden]up--> I
+UniquePatientList -[hidden]right-> I
+UniqueAppointmentList -[hidden]right-> Appointment
 
 Name -[hidden]right-> Phone
 Phone -[hidden]right-> Address
 Address -[hidden]right-> Email
 
-ModelManager --> "~* filtered" Person
+ModelManager --> "~* filtered" Patient
+ModelManager -right-> "\n\n\n~* filtered" Prescription
 @enduml
