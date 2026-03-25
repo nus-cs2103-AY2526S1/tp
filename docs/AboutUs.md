@@ -1,59 +1,62 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
+
+You can reach us at the email `contact[at]nusgreyhats.org`
 
 ## Project team
 
-### John Doe
+### Aloysius Goo
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/mug1wara26.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[homepage](https://aloysius.dev)]
+[[github](https://github.com/mug1wara26)]
 
-* Role: Project Advisor
+- Role: Developer
+- Responsibilites: Features
 
-### Jane Doe
+### Chua Che Khai
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ckhai01.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/ckhai01)]
+[[portfolio](team/chekhai.md)]
 
-* Role: Team Lead
-* Responsibilities: UI
+- Role: Developer
+- Responsibilities: Features
 
-### Johnny Doe
+### Wu Yuewei
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/sunshinefactoryyy.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/sunshinefactoryyy)]
+[[portfolio](team/yuewei.md)]
 
-* Role: Developer
-* Responsibilities: Data
+- Role: Developer
+- Responsibilities: Features + UI
 
-### Jean Doe
+### Lyris Ng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/sirylcereal.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/sirylcereal)]
+[[portfolio](team/lyrisng.md)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+- Role: Developer
+- Responsibilities: Features
 
-### James Doe
+### Lee Kai Xuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/themythologist.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/TheMythologist)]
+[[portfolio](team/leekaixuan.md)]
 
-* Role: Developer
-* Responsibilities: UI
+- Role: Developer
+- Responsibilities: Features
