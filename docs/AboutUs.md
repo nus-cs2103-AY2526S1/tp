@@ -1,59 +1,63 @@
 ---
-layout: page
-title: About Us
+layout: default.md
+title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### ChuckYang123
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/chuckyang123.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[homepage](https://chuckyang123.github.io/)]
+[[github](https://github.com/chuckyang123)]
+[[portfolio](team/chuckyang123.md)]
 
-* Role: Project Advisor
+* Role: Deliverables and deadlines & Scheduling and tracking
+* Responsibilities: Data
 
-### Jane Doe
+### Junrong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/junronggg.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/Junronggg)]
+[[portfolio](https://junronggg.github.io/)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: UI/UX design & deadlines tracking
+* Responsibilities: UI/UX and Data
 
-### Johnny Doe
+### Jiayi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/broccoli0616.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/broccoli0616)] [[homepage](https://broccoli0616.github.io/Zhang-Jiayi-page/)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Letian
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/fisherskyi.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[homepage](https://fisherskyi.github.io/)]
+[[github](https://github.com/FisherSkyi)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Testing + Integration
 
-### James Doe
+### Yu Xin
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/watermelonisred.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/watermelonisred)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Documentation

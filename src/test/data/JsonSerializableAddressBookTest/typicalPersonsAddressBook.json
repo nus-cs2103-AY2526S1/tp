@@ -3,44 +3,71 @@
   "persons" : [ {
     "name" : "Alice Pauline",
     "phone" : "94351253",
-    "email" : "alice@example.com",
-    "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "email" : "alice@u.nus.edu",
+    "nusnetid": "E1234567",
+    "telegram": "@alicece",
+    "groupId": "T01"
   }, {
     "name" : "Benson Meier",
     "phone" : "98765432",
-    "email" : "johnd@example.com",
-    "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "email" : "johnd@u.nus.edu",
+    "nusnetid": "E1234568",
+    "telegram": "@benson",
+    "groupId": "T01"
   }, {
     "name" : "Carl Kurz",
     "phone" : "95352563",
-    "email" : "heinz@example.com",
-    "address" : "wall street",
-    "tags" : [ ]
+    "email" : "heinz@u.nus.edu",
+    "nusnetid": "E1234569",
+    "telegram": "@carllll",
+    "groupId": "T15"
   }, {
     "name" : "Daniel Meier",
     "phone" : "87652533",
-    "email" : "cornelia@example.com",
-    "address" : "10th street",
-    "tags" : [ "friends" ]
+    "email" : "cornelia@u.nus.edu",
+    "nusnetid": "E1234566",
+    "telegram": "@ddddddanial",
+    "groupId": "T11"
   }, {
     "name" : "Elle Meyer",
     "phone" : "9482224",
-    "email" : "werner@example.com",
-    "address" : "michegan ave",
-    "tags" : [ ]
+    "email" : "werner@u.nus.edu",
+    "nusnetid": "E1234562",
+    "telegram": "@_meyer",
+    "groupId": "T18"
   }, {
     "name" : "Fiona Kunz",
     "phone" : "9482427",
-    "email" : "lydia@example.com",
-    "address" : "little tokyo",
-    "tags" : [ ]
+    "email" : "lydia@u.nus.edu",
+    "nusnetid": "E1234561",
+    "telegram": "@KKK0",
+    "groupId": "T12"
   }, {
     "name" : "George Best",
     "phone" : "9482442",
-    "email" : "anna@example.com",
-    "address" : "4th street",
-    "tags" : [ ]
+    "email" : "anna@u.nus.edu",
+    "nusnetid": "E1234560",
+    "telegram": "@besttttttt",
+    "groupId": "T48"
+  } ],
+  "consultations" : [ ],
+  "groups" : [ {
+    "groupId" : "T01",
+    "studentNusnetids" : [ "E1234567", "E1234568" ]
+  }, {
+    "groupId" : "T11",
+    "studentNusnetids" : [ "E1234566" ]
+  }, {
+    "groupId" : "T12",
+    "studentNusnetids" : [ "E1234561" ]
+  }, {
+    "groupId" : "T15",
+    "studentNusnetids" : [ "E1234569" ]
+  }, {
+    "groupId" : "T18",
+    "studentNusnetids" : [ "E1234562" ]
+  }, {
+    "groupId" : "T48",
+    "studentNusnetids" : [ "E1234560" ]
   } ]
 }

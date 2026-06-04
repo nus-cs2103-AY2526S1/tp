@@ -8,21 +8,27 @@ import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
+import seedu.address.model.Group;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.event.Consultation;
+import seedu.address.model.person.GroupId;
+import seedu.address.model.person.Nusnetid;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.exceptions.DuplicatePersonException;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -41,7 +47,7 @@ public class AddCommandTest {
 
         assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
                 commandResult.getFeedbackToUser());
-        assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+        assertEquals(Arrays.asList(validPerson), modelStub.filteredPersons);
     }
 
     @Test
@@ -139,12 +145,62 @@ public class AddCommandTest {
         }
 
         @Override
+        public boolean hasPerson(Nusnetid nusnetid) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Person findPerson(Nusnetid nusnetid) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateGroupWhenEditPersonId(Person oldPerson) throws CommandException {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
         public void deletePerson(Person target) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
         public void setPerson(Person target, Person editedPerson) {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public Person markAttendance(Nusnetid nusnetid, int week, seedu.address.model.person.AttendanceStatus status)
+                throws CommandException {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public void markAllAttendance(GroupId groupId, int week, seedu.address.model.person.AttendanceStatus status) {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public void addHomework(Nusnetid nusnetId, int assignmentId) throws CommandException {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteHomework(Nusnetid nusnetId, int assignmentId) throws CommandException {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public void markHomework(Nusnetid nusnetId, int assignmentId, String status) throws CommandException {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addConsultationToPerson(Nusnetid nusnetid, Consultation consultation) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Consultation deleteConsultationFromPerson(Nusnetid nusnetid) {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public void updateGroupWhenAddPerson(Person person) throws CommandException {
             throw new AssertionError("This method should not be called.");
         }
 
@@ -155,6 +211,96 @@ public class AddCommandTest {
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public List<Group> getGroupList() {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public void addGroup(Group group) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasConsultation(Consultation consultation) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasOverlappingConsultation(Consultation consultation) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addConsultation(Consultation consultation) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteConsultation(Consultation consultation) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<Consultation> getFilteredConsultationList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateFilteredConsultationList(Predicate<Consultation> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public Group getGroup(GroupId groupId) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateConsultationsForEditedPerson(Nusnetid oldNusnetid, Nusnetid newNusnetid) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void commitAddressBook() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void undoAddressBook() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void redoAddressBook() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean canUndoAddressBook() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean canRedoAddressBook() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasGroup(GroupId groupId) {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public Person getPersonByNusnetId(Nusnetid nusnetid) {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public void moveStudentToNewGroup(Person person, GroupId newGroupId) {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public Person getPersonByNusnetIdFullList(Nusnetid nusnetid) {
             throw new AssertionError("This method should not be called.");
         }
     }
@@ -181,24 +327,65 @@ public class AddCommandTest {
      * A Model stub that always accept the person being added.
      */
     private class ModelStubAcceptingPersonAdded extends ModelStub {
-        final ArrayList<Person> personsAdded = new ArrayList<>();
+        private final AddressBook addressBook = new AddressBook();
+        private final FilteredList<Person> filteredPersons =
+                new FilteredList<>(addressBook.getPersonList());
 
         @Override
         public boolean hasPerson(Person person) {
             requireNonNull(person);
-            return personsAdded.stream().anyMatch(person::isSamePerson);
+            return addressBook.hasPerson(person);
         }
 
         @Override
         public void addPerson(Person person) {
             requireNonNull(person);
-            personsAdded.add(person);
+            addressBook.addPerson(person);
+            updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
         }
 
         @Override
         public ReadOnlyAddressBook getAddressBook() {
-            return new AddressBook();
+            return addressBook;
+        }
+        /**
+         * This getGroup method always returns null to simulate that the group does not exist yet.
+         * @param groupId the groupId of the group to be retrieved
+         * @return null always
+         */
+        @Override
+        public Group getGroup(GroupId groupId) {
+            return null;
+        }
+        @Override
+        public boolean hasGroup(GroupId groupId) {
+            return false;
+        }
+        @Override
+        public void addGroup(Group group) {
+            // Do nothing
+        }
+        @Override
+        public void updateFilteredPersonList(Predicate<Person> predicate) {
+            filteredPersons.setPredicate(predicate);
+        }
+        @Override
+        public void updateGroupWhenAddPerson(Person person) throws CommandException {
+            requireNonNull(person);
+            try {
+                if (!this.hasGroup(person.getGroupId())) {
+                    Group newGroup = new Group(person.getGroupId());
+                    this.addGroup(newGroup);
+                    newGroup.addStudent(person);
+                } else {
+                    Group group = this.getGroup(person.getGroupId());
+                    assert group != null;
+                    group.addStudent(person);
+                }
+            } catch (DuplicatePersonException e) {
+                // This should not normally happen for a newly added person, but wrap just in case
+                throw new CommandException(e.getMessage());
+            }
         }
     }
-
 }

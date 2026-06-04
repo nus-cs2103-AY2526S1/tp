@@ -3,6 +3,8 @@
     "name": "Hans Muster",
     "phone": "9482424",
     "email": "invalid@email!3e",
-    "address": "4th street"
+    "nusnetid": "E1234564",
+    "telegram": "@valid",
+    "groupId": "T01"
   } ]
 }
